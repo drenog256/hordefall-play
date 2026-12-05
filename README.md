@@ -22,11 +22,11 @@ The vats of seedship Ω-7 breed orc pilots. What they get wrong, they flush into
 2. iPhone: tap **Share**, then **Add to Home Screen**. Android: menu, then **Add to Home screen** or **Install app**.
 3. Start HORDEFALL once from the new icon while online. After that it also works offline, full screen. Landscape plays best.
 
-Controls: drag anywhere to steer, hold **DRIFT** to slide, **GARAGE** and **II** (pause) at the bottom right.
+Controls: drag anywhere to steer, hold **DRIFT** to slide. Bottom right: the speaker button (sound on/off), **II** (pause) and **GARAGE**.
 
 ## Play on a computer
 
-Open the link in any browser. WASD or arrows to drive, Space to drift, G for the garage, Esc to pause.
+Open the link in any browser. WASD or arrows to drive, Space to drift, G for the garage, Esc to pause, M to turn the sound on or off.
 
 ## Your save
 
