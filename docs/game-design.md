@@ -1,6 +1,6 @@
 # HORDEFALL: game design notes
 
-State of version 0.8.0. These notes describe what the game does and why. The exact numbers live in `index.html`; the names in `code` point to them.
+State of version 0.8.1. These notes describe what the game does and why. The exact numbers live in `index.html`; the names in `code` point to them.
 
 ## The feel we are after
 
@@ -148,7 +148,7 @@ Scrap works like gold in Vampire Survivors: you see it drop, you pick it up, and
   - **Cost:** a level needs 300 / 700 / 1,200 / 1,800 / 2,500 XP, 250 / 600 / 1,100 / 1,800 / 2,700 scrap and 1 / 1 / 2 / 2 / 3 Brood Eggs.
   - **Odds:** the scrapyard ranks shift from 60 / 30 / 10 / 0 / 0 % (Junk to Legendary) at level 0 to 20 / 45 / 27 / 6.5 / 1.5 % at level 5.
 - **Achievements** unlock parts, weapons, ammo belts, radar, rerolls, banish, the workshop and the next world. Five are hidden (`hid`) and show as ??? until earned.
-- **Developer menu** (`DEV`, `DEVA`): scrap, eggs, unlocks, maxed upgrades, god mode, a start time and an XP multiplier, plus run cheats in the pause menu. It changes the save.
+- **Developer menu** (`DEV`, `DEVA`), at the bottom of the Options opened from the hub: scrap, eggs, unlocks, maxed upgrades, god mode, a start time and an XP multiplier, plus run cheats in the pause menu. It changes the save.
 - **Workshop:** pre-load non-weapon parts per chassis with credits.
 - **Veterans and lineage:** every pilot is recorded. Survivors can be taken out again as veterans.
 - **Gone in 0.5:** Vat Marks. Old saves get 30 scrap per mark, and the two mark perks became scrap upgrades.

@@ -345,7 +345,7 @@ body.touch .bd-tools{display:flex}
 'use strict';
 {
 /* ===== CORE: constants, palette, helpers, shuffle bags, options, input ===== */
-const VERSION = '0.8.0';
+const VERSION = '0.8.1';
 /* Sunset Wasteland by day, Glowmarsh by night. INK is the outline colour of everything drawn. */
 const C = { INK: '#2a1033', SAND: '#f2b66e', DUNE: '#d97a5c', SUN: '#ffe36a', ROSE: '#ff4f6d', AMBER: '#ffb347', TEAL: '#1fd1c1', ORNG: '#ff8a3d', CREAM: '#fff4e0',
   MINT: '#5effc8', VIOL: '#b48cff', FIRE: '#e6ff7a', ACID: '#86f05a', RD: '#ff3b3b', STEEL: '#9aa0a6', NIGHT: '#04131a', PINK: '#ff9ad8' };
@@ -3829,7 +3829,8 @@ function renderOptions(){
       <label>FPS COUNTER</label><div><button class="btn sm ${OPT.fps ? 'on' : ''}" id="o-fps"><span>${OPT.fps ? 'ON' : 'OFF'}</span></button> <span class="key">F3</span></div>
       ${OPT_BACK === 'hub' ? '<label>STRESS TEST</label><div><button class="btn sm" id="o-stress"><span>2,500 ENEMIES</span></button></div>' : ''}
       <label>YOUR SAVE</label><div class="row" style="justify-content:flex-start"><button class="btn sm" id="o-copy"><span>COPY SAVE</span></button><button class="btn sm" id="o-load"><span>LOAD SAVE…</span></button><button class="btn sm" id="o-reset" style="border-color:#ff3b3b"><span>RESET</span></button></div>
-      <span></span><div id="o-savebox"></div></div>
+      <span></span><div id="o-savebox"></div>
+      ${OPT_BACK === 'hub' ? '<label style="opacity:.6">DEVELOPER</label><div><button class="btn sm" id="o-dev" style="opacity:.75"><span>CHEATS…</span></button></div>' : ''}</div>
     <div class="row"><button class="btn on" id="o-back"><span>BACK <span class="key">ESC</span></span></button></div></div>`;
   $('#o-mute').onclick = () => toggleMute();
   $('#o-muson').onclick = () => { OPT.musicOn = !OPT.musicOn; saveOpt(); AU.setVol(); renderOptions(); };
@@ -3846,6 +3847,7 @@ function renderOptions(){
   $('#o-copy').onclick = () => { const t = exportSave(); $('#o-savebox').innerHTML = `<textarea readonly>${t}</textarea><p style="font-size:12px;margin:4px 0 0">Copied if your browser allows it. Otherwise select the text and copy it.</p>`; try { navigator.clipboard.writeText(t); } catch (e) {} };
   $('#o-load').onclick = () => { $('#o-savebox').innerHTML = `<textarea id="o-in" placeholder="Paste a save (HF2:...)"></textarea><div class="row" style="justify-content:flex-start;margin-top:6px"><button class="btn sm on" id="o-do"><span>LOAD IT</span></button></div>`;
     $('#o-do').onclick = () => { const ok = importSave($('#o-in').value); $('#o-savebox').innerHTML = `<p style="font-size:12px">${ok ? 'Save loaded.' : 'That does not look like a HORDEFALL save.'}</p>`; }; };
+  if ($('#o-dev')) $('#o-dev').onclick = () => { AU.click(); openDev(); };   // tucked away at the bottom of the options: the cheats change your save
   $('#o-reset').onclick = () => { $('#o-savebox').innerHTML = `<p style="font-size:12px;margin:0 0 6px">This wipes Scrap, upgrades, unlocks, veterans and the lineage. Options stay.</p><button class="btn sm" id="o-rs2" style="border-color:#ff3b3b"><span>YES, START OVER</span></button>`;
     $('#o-rs2').onclick = () => { resetMeta(); $('#o-savebox').innerHTML = '<p style="font-size:12px">Fresh start.</p>'; }; };
   if ($('#o-stress')) $('#o-stress').onclick = () => startStress();
@@ -3874,7 +3876,8 @@ function onKey(e){
     case 'hub': hubKey(k); break;
     case 'yard': case 'shop': case 'unl': case 'lin': case 'ws': if (k === 'escape') openHub(); else if (G.state === 'ws' && k === 'r') rotateHeld(); else if (G.state === 'yard' && ['1', '2', '3'].includes(k)) startFromYard(+k - 1); break;
     case 'extract': if (k === 'enter' || k === ' ' || k === 'escape') skipCut(); break;
-    case 'dev': case 'about': if (k === 'escape') openHub(); break;
+    case 'dev': if (k === 'escape') openOptions('hub'); break;
+    case 'about': if (k === 'escape') openHub(); break;
     case 'worlds': if (k === 'enter') openYard(); else if (k === 'escape') openHub(); else if (k === 'arrowright' || k === 'd') worldStep(1); else if (k === 'arrowleft' || k === 'a') worldStep(-1); break;
     case 'roadshop': if (k === 'enter') roadshopGo(); else if (k === 'escape') roadshopNo(); break;
     case 'play': if (k === 'escape' || k === 'p') pauseGame(); else if (k === 'g' && VEH.stash.length) openGarage(); break;
@@ -3898,7 +3901,7 @@ const curs = () => `<span class="cur"><i>⚙</i> ${fmtNum(M.scrap)} SCRAP</span>
 const backBtn = id => `<button class="btn sm" id="${id}"><span>◀ HUB <span class="key">ESC</span></span></button>`;
 let hubSel = 0;
 const HUBL = () => [['PLAY', WDEF[curWorld()].name, () => openWorlds()], ['UPGRADES', `${fmtNum(M.scrap)} ⚙`, () => openShop()], ['UNLOCKS', `${ACH.filter(a => M.ach[a.id]).length}/${ACH.length}`, () => openUnl()],
-  ['LINEAGE', `${M.life} PILOT${M.life === 1 ? '' : 'S'}`, () => openLin()], ['WORKSHOP', M.unl.workshop ? `${workshopCredits()} CREDITS` : '🔒 GET EXTRACTED', () => openWs()], ['DEVELOPER', 'CHEATS', () => openDev()], ['OPTIONS', 'SOUND · SAVE', () => openOptions('hub')], ['HOW TO PLAY', '', () => openHelp('hub')], ['ABOUT', 'WHO MADE THIS', () => openAbout()]];
+  ['LINEAGE', `${M.life} PILOT${M.life === 1 ? '' : 'S'}`, () => openLin()], ['WORKSHOP', M.unl.workshop ? `${workshopCredits()} CREDITS` : '🔒 GET EXTRACTED', () => openWs()], ['OPTIONS', 'SOUND · SAVE', () => openOptions('hub')], ['HOW TO PLAY', '', () => openHelp('hub')], ['ABOUT', 'WHO MADE THIS', () => openAbout()]];
 function openHub(){ G.pwB = 0; G.tow = null; AU.muffle(20000, .5); G.state = 'hub'; hudShow(false); AU.setIntensity(0); warn(false); document.body.classList.remove('night'); renderHub(); showScreen('hub'); }
 function renderHub(){
   const L = HUBL(), next = ACH.find(a => !M.ach[a.id]);
@@ -4015,7 +4018,7 @@ function openAbout(){ G.state = 'about'; const el = $('#scr-about');
   $('#ab-back').onclick = openHub; showScreen('about'); }
 function openDev(){ G.state = 'dev'; renderDev(); showScreen('dev'); }
 function renderDev(){ const d = DEV(), el = $('#scr-dev'), tg = (on, t, a) => `<button class="btn sm ${on ? 'on' : ''}" data-t="${a}"><span>${t}</span></button>`;
-  el.innerHTML = `<div class="hub"><div class="hdr"><h2 class="grad">DEVELOPER</h2><p>CHEATS. THEY CHANGE YOUR SAVE.</p><span class="sp"></span>${curs()}${backBtn('d-back')}</div>
+  el.innerHTML = `<div class="hub"><div class="hdr"><h2 class="grad">DEVELOPER</h2><p>CHEATS. THEY CHANGE YOUR SAVE.</p><span class="sp"></span>${curs()}<button class="btn sm" id="d-back"><span>◀ OPTIONS <span class="key">ESC</span></span></button></div>
     ${DEVA.map(([h, L], gi) => `<div class="sec">${h}</div><div class="row" style="justify-content:flex-start;flex-wrap:wrap">${L.map(([t], i) => `<button class="btn sm" data-a="${gi}.${i}"><span>${t}</span></button>`).join('')}</div>`).join('')}
     <div class="sec">EVERY RUN</div>
     <div class="row" style="justify-content:flex-start;flex-wrap:wrap">${tg(d.god, d.god ? 'GOD MODE: ON' : 'GOD MODE: OFF', 'god')}</div>
@@ -4024,7 +4027,7 @@ function renderDev(){ const d = DEV(), el = $('#scr-dev'), tg = (on, t, a) => `<
     <p class="hint">In a run, the pause menu gets dev buttons: +1 minute, level up, crate, boss.</p></div>`;
   el.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const [g, i] = b.dataset.a.split('.').map(Number); DEVA[g][1][i][1](); checkAch(); saveMeta(); AU.coin(20); renderDev(); });
   el.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { const a = b.dataset.t; if (a === 'god') d.god = !d.god; else if (a[0] === 't') d.t0 = +a.slice(1); else d.xp = +a.slice(1); saveMeta(); AU.click(); renderDev(); });
-  $('#d-back').onclick = openHub; }
+  $('#d-back').onclick = () => openOptions('hub'); }
 /* dev buttons in the pause menu */
 function devRun(a){ const t = G.t;
   if (a === 'min'){ devSkip(t + 60); }

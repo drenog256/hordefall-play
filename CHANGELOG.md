@@ -2,6 +2,10 @@
 
 All notable changes to HORDEFALL. Play the latest version at https://drenog256.github.io/hordefall-play/
 
+## 0.8.1 (2026-12-06)
+
+- The DEVELOPER menu moved out of the hub. It is now at the bottom of Options (opened from the hub).
+
 ## 0.8.0 (2026-12-06)
 
 ### Seedship Ω-7, the fourth world
@@ -71,7 +75,7 @@ All notable changes to HORDEFALL. Play the latest version at https://drenog256.g
 - A new ABOUT page in the hub: who made HORDEFALL and why, with a link to VATBORN.
 
 ### Developer menu
-- A new DEVELOPER entry in the hub: scrap and egg cheats, unlock worlds, races, parts or everything, max upgrades and prestige, god mode, a later start time and more XP. In the pause menu: skip a minute, level up, drop a crate, call the boss, heal. **The cheats change your save.**
+- A new DEVELOPER menu: scrap and egg cheats, unlock worlds, races, parts or everything, max upgrades and prestige, god mode, a later start time and more XP. In the pause menu: skip a minute, level up, drop a crate, call the boss, heal. **The cheats change your save.**
 
 ## 0.7.0 (2026-12-06)
 

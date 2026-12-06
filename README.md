@@ -38,7 +38,7 @@ Open the link in any browser. W or ↑ for gas, S or ↓ to brake and reverse, A
 
 ## Developer menu
 
-The hub has a **DEVELOPER** entry with cheats: scrap, Brood Eggs, unlocks, god mode, a later start time and more XP. It is there for testing and for fun. The cheats change your save, so copy your save first (Options → Copy save) if you want to keep it as it is.
+At the bottom of **Options** (opened from the hub) is **DEVELOPER**, with cheats: scrap, Brood Eggs, unlocks, god mode, a later start time and more XP. It is there for testing and for fun. The cheats change your save, so copy your save first (Options → Copy save) if you want to keep it as it is.
 
 ## Your save
 
