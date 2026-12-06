@@ -146,7 +146,7 @@ body.night #h-clock b{background:linear-gradient(180deg,#fff,var(--mint));-webki
 <div id="scr-yard" class="scr" hidden></div>
 <div id="scr-worlds" class="scr" hidden></div>
 <div id="scr-dev" class="scr" hidden></div>
-<div id="scr-about" class="scr" hidden></div>
+<div id="scr-about" class="scr" hidden></div><div id="scr-end" class="scr" hidden></div><div id="endflash"></div>
 <div id="scr-shop" class="scr" hidden></div>
 <div id="scr-unl" class="scr" hidden></div>
 <div id="scr-lin" class="scr" hidden></div>
@@ -332,6 +332,18 @@ body.touch .bd-tools{display:flex}
 .li{display:flex;gap:10px;border:2px solid rgba(255,244,224,.2);background:rgba(42,16,51,.9);padding:10px}
 .li.ret{border-color:var(--mint)}
 .li img{width:44px;height:53px;image-rendering:pixelated;flex:none;filter:grayscale(.85)}.li.ret img{filter:none}
+#scr-end{overflow:hidden;background:#000;touch-action:none;cursor:pointer}#endc{position:absolute;inset:0;width:100%;height:100%;display:block}
+.end-txt{position:absolute;left:0;right:0;top:15%;text-align:center;pointer-events:none;transition:opacity 2.5s}.end-txt.off{opacity:0}
+.end-txt p{font:italic clamp(22px,3.8vw,44px) var(--fa);color:#fff6e6;text-shadow:0 2px 18px rgba(40,10,40,.75);margin:.35em 0;opacity:0;transform:translateY(8px);transition:opacity 3s,transform 3s}.end-txt p.on{opacity:1;transform:none}
+.credits{position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity 2s}.credits.on{opacity:1}
+.roll{position:absolute;left:0;right:0;top:0;text-align:center;color:#fff6e6;text-shadow:0 2px 12px rgba(20,5,30,.95);will-change:transform;padding:0 16px}
+.roll h1{font:italic clamp(44px,8vw,96px) var(--fa);margin:0 0 .25em;text-shadow:none;filter:drop-shadow(0 3px 14px rgba(20,5,30,.9))}.roll .by{font:700 clamp(15px,2.2vw,22px) var(--fm);letter-spacing:.12em;margin:.2em 0}.roll .by.sm{font:600 clamp(12px,1.6vw,16px) var(--fm);letter-spacing:.06em;opacity:.9}
+.roll .sec{font:700 12px var(--fm);letter-spacing:.32em;margin:80px 0 14px;color:var(--amber)}.roll .cr{margin:20px 0}.roll .cr small{display:block;font:600 11px var(--fm);letter-spacing:.14em;opacity:.75;text-transform:uppercase}
+.roll .cr b{display:block;font:italic clamp(18px,2.6vw,28px) var(--fa);margin-top:2px}
+.end-fin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;opacity:0;pointer-events:none;transition:opacity 2.5s;text-align:center;padding:16px}
+.end-fin.on{opacity:1;pointer-events:auto}.end-fin h2{font:italic clamp(30px,5.5vw,64px) var(--fa);color:#fff6e6;margin:0;text-shadow:0 2px 18px rgba(40,10,40,.75)}.end-fin p{font:italic 18px var(--fa);color:#ffd9b0;margin:0 0 12px}
+.end-skip{position:absolute;right:14px;bottom:10px;font:600 10px var(--fm);color:rgba(255,246,230,.45);letter-spacing:.1em;pointer-events:none}
+#endflash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:40;transition:opacity 1.2s ease-in}#endflash.on{opacity:1}#endflash.out{opacity:0;transition:opacity 3.5s ease-out}
 .li[data-li]{cursor:pointer}.li[data-li]:hover{border-color:var(--amber)}.cdl{font-style:normal;filter:drop-shadow(0 0 4px #ffb347)}
 .prof{display:flex;gap:22px;align-items:flex-start;border:2px solid rgba(255,244,224,.2);background:rgba(42,16,51,.9);padding:18px;max-width:640px}
 .prof img{width:132px;height:159px;image-rendering:pixelated;flex:none}.prof.fell img{filter:grayscale(.85)}
@@ -359,7 +371,7 @@ body.touch .bd-tools{display:flex}
 'use strict';
 {
 /* ===== CORE: constants, palette, helpers, shuffle bags, options, input ===== */
-const VERSION = '0.8.1';
+const VERSION = '0.9.0';
 /* Sunset Wasteland by day, Glowmarsh by night. INK is the outline colour of everything drawn. */
 const C = { INK: '#2a1033', SAND: '#f2b66e', DUNE: '#d97a5c', SUN: '#ffe36a', ROSE: '#ff4f6d', AMBER: '#ffb347', TEAL: '#1fd1c1', ORNG: '#ff8a3d', CREAM: '#fff4e0',
   MINT: '#5effc8', VIOL: '#b48cff', FIRE: '#e6ff7a', ACID: '#86f05a', RD: '#ff3b3b', STEEL: '#9aa0a6', NIGHT: '#04131a', PINK: '#ff9ad8' };
@@ -1145,6 +1157,7 @@ const TH = {
   forestN: { bpm: 96, ch: [[40, [59, 62, 64, 67]], [41, [57, 60, 64, 65]], [40, [59, 62, 66, 67]], [47, [57, 60, 63, 66]]], dr: 5, arp: 2, drone: 1, vox: 1, lead: 32, amb: [1400, .012, 0], fx: 'crickets' },
   ship: { bpm: 126, ch: [[41, [56, 60, 65, 67]], [37, [56, 60, 61, 65]], [46, [58, 61, 65, 68]], [48, [58, 61, 64, 67]]], dr: 6, arp: 1, acid: 1, lead: 41, amb: [110, .07, .035], fx: 'alarm' },
   shipN: { bpm: 126, ch: [[41, [56, 60, 63, 65]], [42, [58, 61, 65, 66]], [41, [56, 60, 63, 67]], [40, [58, 61, 64, 67]]], dr: 6, arp: 2, acid: 1, drone: 1, vox: 1, lead: 42, amb: [100, .08, .04], fx: 'alarm' },
+  peace: { bpm: 54, ch: [[41, [57, 60, 64, 69]], [45, [59, 60, 64, 67]], [38, [57, 60, 62, 65]], [40, [56, 59, 62, 64]]], dr: 0, arp: 2, vox: 1, drone: 1, lead: 61, amb: [520, .05, 0] },
   boss: { bpm: 138, ch: [[41, [56, 60, 63, 65]], [42, [58, 61, 65, 66]], [44, [56, 59, 63, 68]], [40, [58, 61, 64, 67]]], dr: 7, arp: 1, acid: 2, drone: 1, vox: 1, lead: 51, amb: [100, .08, .05] },
 };
 /* drum patterns: k kick, s snare, g ghost, t tom, m metal hit, h hats (1 eighths, 2 sixteenths) */
@@ -1189,7 +1202,7 @@ const AU = {
     this.hum = ctx.createOscillator(); this.hum.frequency.value = 55; this.humG = ctx.createGain(); this.humG.gain.value = 0; this.hum.connect(this.humG); this.humG.connect(this.sfx); this.hum.start();
     this.next = ctx.currentTime + .1; this.timer = setInterval(() => this.tick(), 25);
   },
-  themeKey(){ if (this.want === 0) return 'menu'; if (OV) return 'boss'; return (WDEF[WORLD] ? WORLD : 'wastes') + (G.D > .55 ? 'N' : ''); },
+  themeKey(){ if (this.endT) return 'peace'; if (this.want === 0) return 'menu'; if (OV) return 'boss'; return (WDEF[WORLD] ? WORLD : 'wastes') + (G.D > .55 ? 'N' : ''); },
   /* a new theme starts on the next bar: the old pad fades, the tempo and the echo follow */
   setTheme(k, t){ this.thk = k; const th = this.th = TH[k]; if (!th.at) th.at = mkLead(th); S16 = 60 / th.bpm / 4; this.step = 0;
     this.dly.delayTime.setTargetAtTime(S16 * 3, t, .4); for (const g of this.padG){ g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, .5); } this.padG = [];
@@ -1327,6 +1340,10 @@ const AU = {
   spit(){ if (!this.ok('spit', .12)) return; this.noiseHit(this.ctx.currentTime, 'bandpass', 900, 2, .16, .16, this.sfx); this.tone('sine', 320, 110, .14, .07); },
   ezap(){ if (this.ok('ezap', .1)) this.tone('square', 1300, 320, .1, .025); },
   growl(){ if (!this.ok('growl', .25)) return; this.tone('sawtooth', 150, 62, .3, .07); this.noiseHit(this.ctx.currentTime, 'lowpass', 600, 1, .1, .2, this.sfx); },
+  rift(){ if (!this.ctx || OPT.mute) return; const ctx = this.ctx, t = ctx.currentTime, o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(40, t); o.frequency.exponentialRampToValueAtTime(220, t + 3);
+    f.type = 'bandpass'; f.Q.value = 4; f.frequency.setValueAtTime(200, t); f.frequency.exponentialRampToValueAtTime(1800, t + 3); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.12, t + 1.5); g.gain.exponentialRampToValueAtTime(.001, t + 4);
+    o.connect(f); f.connect(g); g.connect(this.sfx); g.connect(this.rev); o.start(t); o.stop(t + 4.1); this.noiseHit(t, 'lowpass', 300, .5, 2.5, .3, this.sfx); },
+  riftIn(){ if (!this.ctx || OPT.mute) return; this.noiseHit(this.ctx.currentTime, 'bandpass', 900, .7, 2.2, .45, this.sfx); [69, 76, 81, 88].forEach((n, i) => setTimeout(() => this.ctx && this.tone('sine', mtof(n), mtof(n), 1.8, .05), 600 + i * 140)); },
   ping(){ if (!this.ok('ping', .3)) return; this.tone('sine', 1760, 1760, .16, .05); setTimeout(() => this.ctx && this.tone('sine', 2637, 2637, .28, .035), 95); },
   crack(){ if (this.ok('crack', .08)) this.noiseHit(this.ctx.currentTime, 'highpass', 2800, 2, .12, .14, this.sfx); },
   glass(){ if (!this.ok('glass', .08)) return; this.noiseHit(this.ctx.currentTime, 'highpass', 3200, 1.4, .4, .22, this.sfx); this.noiseHit(this.ctx.currentTime, 'lowpass', 500, .8, .35, .2, this.sfx);
@@ -2201,7 +2218,7 @@ function lightBuild(){
   if (VEH.st.search) lgCone(PL.x, PL.y, G.searchA, 560 * (1 + .15 * (VEH.st.search - 1)), .17, .95);
   for (const l of LIGHTS) lgCircle(l.x, l.y, l.col === 'boom' ? l.r * Math.max(.2, l.t / l.life) : l.r * Math.min(1, l.t / 1.2), l.col === 'boom' ? .95 : .8);
   for (const f of FLARES) if (f.land) lgCircle(f.x, f.y, f.r * Math.min(1, f.t / 1.5), 1);
-  if (G.D > .3){ const k = sstep(.3, .55, G.D); for (const d of DRUMS) lgCircle(d.x, d.y, 150 + Math.sin(G.t * 9 + d.ph) * 8, .8 * k); for (const v of VATS) lgCircle(v.x, v.y - 18, 115, .6 * k); }
+  if (G.D > .3){ const k = sstep(.3, .55, G.D); for (const d of DRUMS) lgCircle(d.x, d.y, 150 + Math.sin(G.t * 9 + d.ph) * 8, .8 * k); for (const v of VATS) lgCircle(v.x, v.y - 18, 115, .6 * k); if (G.rift && G.rift.r > 1) lgCircle(G.rift.x, G.rift.y, G.rift.r * 3, 1); }
   if (WORLD !== 'wastes' && G.D > .3){ const k = sstep(.3, .6, G.D); eachChunk(LG.x0 - 200, LG.y0 - 200, LG.x0 + w * cs + 200, LG.y0 + h * cs + 200, (d, ox, oy) => {
     for (const L of d.lamps) if (lampOn(L)) lgCircle(ox + L[0], oy + L[1], WORLD === 'ship' ? 150 : 175, (WORLD === 'ship' ? .6 : .85) * k);
     if (WORLD === 'ship') for (const ob of d.obs){ if (ob.k === 'vat' && !ob.v) lgCircle(ob.x, ob.y - 20, 115, .65 * k); else if (ob.k === 'reactor') lgCircle(ob.x, ob.y - 30, 300, .9 * k); }
@@ -2430,7 +2447,7 @@ function newRun(cfg){
   G.pwB = 0; G.tow = null; G.die = null; G.lowHp = false; G.evo = {}; $('#fade').classList.remove('on'); AU.muffle(20000, .2);
   RUN = cfg; setupVehicle(cfg.veh, cfg.kit, cfg.preset); for (const m of VEH.mods) m.weld = true;
   const S = metaFx(), heat = cfg.heat || 0;
-  Object.assign(G, { t: 0, kills: 0, nightKills: 0, elites: 0, colossi: 0, nightColossi: 0, dealt: 0, hpMul: 1, dmgMul: 1, spdMul: 1, spawnAcc: 0, nextElite: 100, nextHorde: 210, nextSupply: 90, eliteDrops: 0, eggs: 0, jam: {}, tire: { k: cfg.veh.t.drive, lv: TIRE.sets.includes(cfg.veh.t.drive) ? cfg.veh.tireLv || 1 : 0 }, scrap: 0, scrapF: 0, drumT: 6, vatT: 22, ping: null, flame: null, giantIx: 0, warned: -1, bossAlive: 0,
+  Object.assign(G, { t: 0, kills: 0, nightKills: 0, elites: 0, colossi: 0, nightColossi: 0, dealt: 0, hpMul: 1, dmgMul: 1, spdMul: 1, spawnAcc: 0, nextElite: 100, nextHorde: 210, nextSupply: 90, eliteDrops: 0, eggs: 0, jam: {}, tire: { k: cfg.veh.t.drive, lv: TIRE.sets.includes(cfg.veh.t.drive) ? cfg.veh.tireLv || 1 : 0 }, scrap: 0, scrapF: 0, drumT: 6, vatT: 22, ping: null, rift: null, ending: false, vs: 1, flame: null, giantIx: 0, warned: -1, bossAlive: 0,
     wl: {}, wcd: {}, mod: { might: 1, rate: 1, area: 1, dur: 1, magnet: 1, speed: 1, regen: S.regen, armor: 0, luck: S.luck, drift: 0 }, cardLv: {},
     rerolls: (M.unl.reroll ? 1 + S.rerolls : 0) + VEH.st.rerolls, banish: M.unl.banish ? 1 : 0, banned: new Set(), banMode: false, pendingLv: 0,
     crates: 0, installs: 0, sinceEpic: 0, rarBag: new Bag([[0, 6], [1, 3], [2, 1]]), ocBag: new Bag([['n', 7], ['r', 3]]), lastOffer: [], held: null, drones: null, plow: null, droneA: 0,
@@ -2692,7 +2709,7 @@ function contactUpdate(){
 /* ax, ay: the direction the hit comes from. It lands on the outer cell on that side: armor catches most of it, a plow shrugs it off,
    a bare weapon can jam, a bare acid tank can leak, a bare ammo rack can go off. Bare hull takes it all */
 function damagePlayer(d, ax, ay){
-  if (M.dev && M.dev.god) return;
+  if ((M.dev && M.dev.god) || G.rift) return;
   const st = VEH.st; let dmg = d * st.taken * (1 - G.mod.armor), blk = false;
   const f = ax !== undefined && st.face ? st.face[(((Math.round(angWrap(Math.atan2(ay, ax) - PL.h) / TAU * SHELL_N)) % SHELL_N) + SHELL_N) % SHELL_N] : null;
   if (f){ const c = Math.cos(PL.h), s = Math.sin(PL.h), lx = (f.x + .5 - GC / 2) * VCS, ly = (f.y + .5 - GR / 2) * VCS, hx = PL.x + lx * c - ly * s, hy = PL.y + lx * s + ly * c, m = f.m;
@@ -2743,9 +2760,9 @@ function directorUpdate(dt){
     if (t >= gt){ G.giantIx++; const [x, y] = spawnPoint(); const i = spawnEnemy(4, x, y); if (i >= 0){ E.hp[i] = E.mhp[i] = ETYPE[4].hp * (1 + G.giantIx * .9) * G.hpMul * .6; } G.bossAlive++; warn(false); } }
   if (G.phase === 0 && t >= G.dusk0){ G.phase = 1; banner('THE SUN GOES DOWN', C.AMBER); }
   if (G.phase === 1 && t >= G.nightAt - 20){ G.phase = 2; banner('NIGHT FALLS · YOU ONLY SEE WHAT YOUR LIGHTS HIT', C.MINT); AU.night(); }
-  if (G.phase === 2 && t >= RUN_END - 40){ G.phase = 3; banner('FALSE DAWN · HOLD ON', C.PINK); }
+  if (G.phase === 2 && t >= RUN_END - 40){ G.phase = 3; banner(WORLD === 'ship' ? 'NO DROPSHIP COMES HERE · ONLY THROUGH THE EYE' : 'FALSE DAWN · HOLD ON', C.PINK); }
   AU.setIntensity(G.bossAlive > 0 || t > 600 ? 2 : 1);
-  if (t >= RUN_END && !G.extract) startExtract();
+  if (t >= RUN_END && !G.extract && WORLD !== 'ship') startExtract();
 }
 function enemiesUpdate(dt){
   const px = PL.x, py = PL.y, far = G.viewR + 520, farB = G.viewR + 240, kd = Math.exp(-7 * dt), night = G.D > .55, pvx = PL.vx, pvy = PL.vy, psp = Math.hypot(pvx, pvy), wob = G.t * 1.7;
@@ -2866,7 +2883,117 @@ function overseerDown(x, y){ G.bossAlive = Math.max(0, G.bossAlive - 1); G.ovDon
   dropCrate(x, y, 'boss'); dropScrap(x, y, SCRAPV.colossus * 4); dropCrate(x + 60, y + 20, 'egg'); dropCrate(x - 60, y + 24, 'egg'); for (let k = 0; k < 30; k++) dropGem(x + rr(-90, 90), y + rr(-90, 90), 12);
   for (let k = 0; k < 7; k++) setTimeout(() => { if (G.state !== 'play') return; boomFx(x + rr(-60, 60), y - OVH + rr(-50, 50), rr(60, 120)); AU.boom(1.1); shake(8); burst(x, y - OVH, 14, 3, 300); }, k * 170);
   boomFx(x, y - OVH, 200); burst(x, y - OVH, 80, 3, 380); shake(24); AU.ovDie();
-  if (!G.extract) startExtract(); banner('THE OVERSEER FALLS · THE WAY OUT IS OPEN', '#e04dff'); }
+  if (WORLD === 'ship'){ G.extract = null; G.rift = { x, y, t: -1.6, r: 0, a: 0, ct: 0 }; banner('THE OVERSEER FALLS · SOMETHING TEARS OPEN', '#e04dff'); }
+  else { if (!G.extract) startExtract(); banner('THE OVERSEER FALLS · THE WAY OUT IS OPEN', '#e04dff'); } }
+/* ===== THE END: on the seedship the Overseer's death tears a rift open where it fell. It swallows the horde, pulls the machine in
+   and drops the pilot on a beach somewhere no one has been. A few words, then the credits roll ===== */
+function riftUpdate(dt){ const R = G.rift; if (!R) return; R.t += dt; R.a += dt; if (R.t < 0) return;
+  if (!R.open){ R.open = true; AU.rift(); shake(10); EB = []; G.nextElite = G.nextHorde = G.nextSupply = 1e9; }
+  R.r = Math.min(140, R.t * 70); G.spawnAcc = -1e9;
+  const pull = 60 + Math.min(1, R.t / 3) * 380;
+  for (let i = 0; i < E.top; i++){ if (!E.on[i]) continue; const dx = R.x - E.x[i], dy = R.y - E.y[i], d = Math.hypot(dx, dy) || 1;
+    if (d < R.r * .45 + 10){ if (rnd() < .3) burst(E.x[i], E.y[i], 3, 3, 120); removeEnemy(i); continue; }
+    const s = Math.min(d, pull * dt * (1 + 600 / (d + 200))); E.x[i] += dx / d * s; E.y[i] += dy / d * s; }
+  const dx = R.x - PL.x, dy = R.y - PL.y, d = Math.hypot(dx, dy) || 1;
+  if (R.t > 3.5){ const s = Math.min(d, (R.t - 3.5) * 45 * dt * (1 + 400 / (d + 100))); PL.x += dx / d * s; PL.y += dy / d * s; }
+  if (d < 60 && R.t > 1.2) riftEnter();
+  if (R.t > 2 && !R.told){ R.told = true; banner('THE RIFT PULLS · DRIVE IN', '#7ef0ff'); } }
+function riftEnter(){ if (G.state !== 'play') return; G.state = 'rift'; G.rift.ct = 0; hudShow(false); warn(false); IN.keys.clear(); IN.joy = null; PL.vx = PL.vy = 0; AU.riftIn(); }
+function riftCutUpdate(dt){ const R = G.rift; if (!R) return; R.ct += dt; R.a += dt * 1.6; const k = 1 - Math.exp(-3 * dt);
+  PL.x += (R.x - PL.x) * k; PL.y += (R.y - PL.y) * k; PL.h += dt * (3 + R.ct * 7); G.vs = Math.max(0, 1 - R.ct / 2.2); cam.x += (PL.x - cam.x) * k; cam.y += (PL.y - cam.y) * k; shake(2);
+  if (R.ct > 1.8 && !R.flash){ R.flash = true; $('#endflash').className = 'on'; }
+  if (R.ct > 3.1) openEnding(); }
+function drawRift(){ const R = G.rift, r = R.r, x = R.x, y = R.y, a = R.a; if (r <= 1) return;
+  X.save(); X.globalCompositeOperation = 'lighter'; const g = X.createRadialGradient(x, y, r * .2, x, y, r * 2.4);
+  g.addColorStop(0, 'rgba(224,77,255,.55)'); g.addColorStop(.5, 'rgba(80,200,255,.16)'); g.addColorStop(1, 'rgba(80,200,255,0)'); X.fillStyle = g; X.beginPath(); X.arc(x, y, r * 2.4, 0, TAU); X.fill(); X.restore();
+  X.save(); X.translate(x, y); X.lineCap = 'round';
+  for (let s = 0; s < 6; s++){ X.strokeStyle = s % 2 ? 'rgba(126,240,255,.85)' : 'rgba(224,77,255,.9)'; X.lineWidth = 6 - s * .7; X.beginPath();
+    for (let k = 0; k <= 42; k++){ const q = k / 42, an = -a * 3 + s * TAU / 6 + q * 4.4, rd = r * (1.2 - q * 1.05), px = Math.cos(an) * rd, py = Math.sin(an) * rd; if (k) X.lineTo(px, py); else X.moveTo(px, py); } X.stroke(); }
+  X.fillStyle = '#05010a'; X.beginPath(); X.arc(0, 0, r * .36, 0, TAU); X.fill(); X.strokeStyle = '#f3c4ff'; X.lineWidth = 3; X.stroke(); X.restore();
+  for (let k = 0; k < 28; k++){ const ph = (a * .5 + k * .137) % 1, an = k * 2.39 + a * 1.2, rd = r * 2.6 * (1 - ph); X.globalAlpha = ph; X.fillStyle = k % 2 ? '#7ef0ff' : '#e04dff'; X.fillRect(x + Math.cos(an) * rd - 1.5, y + Math.sin(an) * rd - 1.5, 3, 3); } X.globalAlpha = 1; }
+
+/* the beach beyond the rift: green headland with tree ferns and a pohutukawa, snowy alps far off, a sea stack, a turquoise bay at golden hour, and the pilot on the sand */
+const END_TXT = ['Finally, I’m at peace…', '…or am I?', '…will you miss me?'];
+const CRED_NAMES = ['Mr Komodowaran', 'Herr Sandokan', 'Drenog der Orcschamane', 'Mit Liebe von der Hexemeisterin Tifly', 'Endlos Teile??', 'Vielleicht sieht das ja auch der Chief?', 'Beinhold Relz', 'Banger-T', 'Beton',
+  'Rainbow Trader 307', 'Die Härte', 'El-Dat', 'Terminator', 'Biwak Enjoyer', 'Künstler aus der Regenstadt', 'Iraq Lobster', 'Dessen Name nicht Willi ist', 'Borat Enjoyer', 'Benja', 'Der Bär', 'Adonisreiling', 'Fibizam',
+  'persian assasin of love', 'Gentzlich Unbekannt'];
+const CRED_JOBS = ['Lead Vat Inspector', 'Chief Scrap Officer', 'Head of Horde Relations', 'Senior Mud Physicist', 'Night Shift Lamp Holder', 'Director of Explosions', 'Junior Tentacle Wrangler', 'Overseer Eye Doctor',
+  'Principal Bug Breeder', 'Tow Crate Insurance', 'Brine Sommelier', 'Wheel Reinvention Department', 'Ogre Footwear Designer', 'Goblin Rights Activist', 'Hover Skirt Tailor', 'Acid Puddle Quality Assurance', 'Chief Morale Officer',
+  'Minister of Sludge', 'Professional Respect Payer', 'Ammo Belt Fashion Advisor', 'Rock Placement Artist', 'Wormhole Navigator', 'Railgun Safety Inspector', 'Seedship Janitor', 'Tesla Coil Hairdresser', 'Emotional Support Orc',
+  'Catering (Mostly Brine)', 'Head of Darkness', 'Power Grid Accountant', 'Beach Scout'];
+let EN = null;
+function openEnding(){ if (G.state === 'end') return; G.state = 'end'; G.ending = true; M.ending = (M.ending || 0) + 1; hudShow(false); warn(false);
+  const sh = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }, jobs = sh(CRED_JOBS), names = sh(CRED_NAMES);
+  const el = $('#scr-end');
+  el.innerHTML = `<canvas id="endc"></canvas><div class="end-txt">${END_TXT.map((t, i) => `<p id="et${i}">${t}</p>`).join('')}</div>
+    <div class="credits" id="credits"><div class="roll" id="roll"><h1 class="grad">HORDEFALL</h1><div class="by">BUILT BY CLAUDE</div><div class="by sm">with the fantasy and creativity and input from SASCH</div>
+      <div class="sec">THE CREW</div>${names.map((n, i) => `<div class="cr"><small>${jobs[i % jobs.length]}</small><b>${esc(n)}</b></div>`).join('')}
+      <div class="sec">ALSO STARRING</div><div class="cr"><b>The Orcs · The Goblins · The Lizardfolk · The Ogres</b></div><div class="cr"><small>as itself</small><b>The Horde</b></div><div class="cr"><small>in memoriam</small><b>The Overseer</b></div>
+      <div class="sec">WITH THANKS</div><div class="cr"><small>for never letting go</small><b>Vampire Survivors</b></div><div class="cr"><small>where the vats come from</small><b>VATBORN</b></div><div class="cr"><small>and every pilot in your lineage</small><b>${M.life + 1} so far</b></div></div></div>
+    <div class="end-fin" id="endfin"><h2>THANK YOU FOR PLAYING</h2><p>Sincerely, your Sasch &lt;3</p><button class="btn on" id="end-go"><span>CONTINUE <span class="key">ENTER</span></span></button></div>
+    <div class="end-skip">${TOUCH ? 'TAP' : 'ESC'} · SKIP</div>`;
+  showScreen('end'); EN = { t: 0, last: performance.now(), shown: 0, sp: RUN && RUN.pilot ? RUN.pilot.sp : 'orc' };
+  el.onclick = e => { if (e.target.closest('#end-go')) return; if (EN && EN.t > 2.5) endSkip(); }; $('#end-go').onclick = endDone;
+  const f = $('#endflash'); f.className = 'on'; requestAnimationFrame(() => { f.className = 'out'; });
+  AU.endT = true; AU.muffle(20000, .3); AU.pauseDuck(false); AU.setIntensity(0); if (AU.ctx) AU.setTheme('peace', AU.ctx.currentTime);
+  requestAnimationFrame(endLoop); }
+function endLoop(){ if (!EN || G.state !== 'end') return; const now = performance.now(), dt = Math.min(.1, (now - EN.last) / 1000); EN.last = now; EN.t += dt;
+  const cv = $('#endc'); if (!cv) return; const W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)){ cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); drawBeach(c, W, H, EN.t, EN.sp, EN.dim || 0);
+  for (let i = 0; i < 3; i++) if (EN.t >= 2.5 + i * 4.5 && EN.shown <= i){ EN.shown = i + 1; $('#et' + i).classList.add('on'); }
+  if (EN.t >= 17.5 && !EN.txtOff){ EN.txtOff = true; document.querySelector('.end-txt').classList.add('off'); }
+  if (EN.t >= 19.5 && EN.y === undefined){ EN.y = H; $('#credits').classList.add('on'); }
+  if (EN.y !== undefined && !EN.fin){ EN.dim = Math.min(1, (EN.dim || 0) + dt / 3); EN.y -= dt * 34; const roll = $('#roll'); roll.style.transform = `translateY(${EN.y}px)`; if (EN.y + roll.offsetHeight < -20) endFin(); }
+  if (AU.ctx && AU.ambG && !OPT.mute) AU.ambG.gain.setTargetAtTime(.035 + .03 * Math.sin(EN.t * .45), AU.ctx.currentTime, .4);
+  requestAnimationFrame(endLoop); }
+function endSkip(){ if (!EN) return; if (EN.fin){ endDone(); return; }
+  if (EN.y === undefined){ EN.t = Math.max(EN.t, 17.5); for (let i = 0; i < 3; i++) $('#et' + i).classList.add('on'); EN.shown = 3; return; }
+  endFin(); }
+function endFin(){ if (!EN || EN.fin) return; EN.fin = true; EN.dim = 1; $('#credits').classList.remove('on'); $('#endfin').classList.add('on'); }
+function endDone(){ if (!EN) return; EN = null; AU.endT = false; $('#endflash').className = ''; G.vs = 1; gameOver(true); }
+function drawBeach(c, W, H, t, sp, dim){
+  const y0 = H * .5, sx = W * .7, sy = y0 - H * .075, shore = x => y0 + H * .2 + Math.sin(x / W * 3.2 + .6) * H * .025;
+  let g = c.createLinearGradient(0, 0, 0, y0); g.addColorStop(0, '#3b4d86'); g.addColorStop(.55, '#b9809e'); g.addColorStop(1, '#ffcf9e'); c.fillStyle = g; c.fillRect(0, 0, W, y0 + 2);
+  g = c.createRadialGradient(sx, sy, 0, sx, sy, H * .5); g.addColorStop(0, 'rgba(255,236,190,.9)'); g.addColorStop(.12, 'rgba(255,210,160,.45)'); g.addColorStop(1, 'rgba(255,190,150,0)'); c.fillStyle = g; c.fillRect(0, 0, W, y0);
+  c.fillStyle = '#fff3d0'; c.beginPath(); c.arc(sx, sy, H * .055, 0, TAU); c.fill();
+  c.fillStyle = 'rgba(255,222,212,.32)'; for (let k = 0; k < 6; k++){ const cx = ((k * .23 * W + t * (4 + k)) % (W + 400)) - 200, cy = H * (.07 + .055 * (k % 3)); c.beginPath(); c.ellipse(cx, cy, W * .09, H * .016, 0, 0, TAU); c.ellipse(cx + W * .05, cy - H * .011, W * .055, H * .018, 0, 0, TAU); c.fill(); }
+  const ridge = (amp, f, col, seed, x1) => { const pts = []; c.fillStyle = col; c.beginPath(); c.moveTo(0, y0);
+    for (let x = 0; x <= x1; x += W / 140){ const q = x / W, fall = 1 - Math.pow(Math.max(0, (x - x1 * .65) / (x1 * .35)), 1.4), h = amp * fall * (Math.abs(Math.sin(q * f + seed)) * .6 + Math.abs(Math.sin(q * f * 2.7 + seed * 2)) * .3 + Math.abs(Math.sin(q * f * 6.1 + seed)) * .1); pts.push([x, y0 - h]); c.lineTo(x, y0 - h); }
+    c.lineTo(x1, y0); c.closePath(); c.fill(); return pts; };
+  const far = ridge(H * .21, 5, '#7c86b4', 1.3, W * .64);
+  c.fillStyle = 'rgba(255,255,255,.88)'; c.beginPath(); for (let i = 2; i < far.length - 2; i++){ const [x, y] = far[i]; if (y < y0 - H * .14 && far[i - 2][1] > y && far[i + 2][1] > y){ c.moveTo(x, y); c.lineTo(x - W * .02, y + H * .04); c.lineTo(x - W * .006, y + H * .03); c.lineTo(x + W * .006, y + H * .042); c.lineTo(x + W * .018, y + H * .036); c.closePath(); } } c.fill();
+  ridge(H * .1, 8, '#5b6f98', 4.1, W * .56);
+  g = c.createLinearGradient(0, y0, 0, y0 + H * .25); g.addColorStop(0, '#2c6fa8'); g.addColorStop(.5, '#2f9fbf'); g.addColorStop(1, '#4fd0c8'); c.fillStyle = g; c.fillRect(0, y0, W, H * .3);
+  for (let k = 0; k < 40; k++){ const yy = y0 + 3 + (k / 40) ** 1.6 * H * .18, w = W * .045 * (1 - k / 60) * (.35 + .65 * Math.abs(Math.sin(t * 2 + k * 1.7))); c.fillStyle = `rgba(255,240,200,${Math.max(0, .55 - k / 80)})`; c.fillRect(sx - w / 2 + Math.sin(t * .8 + k) * 6, yy, w, 1.6); }
+  { const bx = W * .86, by = y0 + H * .07, s = H * .16; c.fillStyle = '#8f7f6a'; c.beginPath(); c.moveTo(bx - s * .7, by); c.lineTo(bx - s * .6, by - s * .72); c.quadraticCurveTo(bx, by - s * 1.05, bx + s * .55, by - s * .78); c.lineTo(bx + s * .72, by);
+    c.lineTo(bx + s * .26, by); c.quadraticCurveTo(bx, by - s * .52, bx - s * .26, by); c.closePath(); c.fill();
+    c.fillStyle = '#5d8a4a'; c.beginPath(); c.ellipse(bx - s * .02, by - s * .9, s * .52, s * .11, -.08, 0, TAU); c.fill(); c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(bx - s * .76, by - 1, s * 1.52, 2.5); }
+  const hx = [0, W * .12, W * .22, W * .37], hy = [y0 - H * .17, y0 - H * .21, y0 - H * .05, shore(W * .37) + 2], bz = (u, P) => (1 - u) ** 3 * P[0] + 3 * (1 - u) ** 2 * u * P[1] + 3 * (1 - u) * u * u * P[2] + u ** 3 * P[3];
+  g = c.createLinearGradient(0, y0 - H * .2, 0, H * .8); g.addColorStop(0, '#5a9449'); g.addColorStop(1, '#1f4a2a'); c.fillStyle = g; c.beginPath(); c.moveTo(0, H); c.lineTo(0, hy[0]); c.bezierCurveTo(hx[1], hy[1], hx[2], hy[2], hx[3], hy[3]); c.lineTo(W * .3, H); c.closePath(); c.fill();
+  for (let k = 0; k < 90; k++){ const u = (k * .618) % 1 * .96, d = ((k * 37) % 100) / 100, px = bz(u, hx) + ((k * 13) % 7 - 3) * 3, top = bz(u, hy), py = top + H * (.012 + d * d * .3), r = W * (.006 + ((k * 53) % 10) / 10 * .012);
+    if (py > shore(px) - 4) continue; c.fillStyle = k % 4 === 0 ? 'rgba(140,190,100,.22)' : 'rgba(28,66,32,.42)'; c.beginPath(); c.arc(px, py, r, 0, TAU); c.arc(px + r * .9, py + r * .25, r * .75, 0, TAU); c.arc(px - r * .8, py + r * .3, r * .65, 0, TAU); c.fill(); }
+  { const u = .3, fx = bz(u, hx), fy = bz(u, hy) + 4, th = H * .1; c.strokeStyle = '#2b2a24'; c.lineWidth = 3; c.beginPath(); c.moveTo(fx, fy); c.lineTo(fx + 2, fy - th); c.stroke(); c.strokeStyle = '#3d6e3a'; c.lineWidth = 2.5;
+    for (let k = 0; k < 9; k++){ const an = -Math.PI / 2 + (k - 4) * .38 + Math.sin(t * .7 + k) * .03, L = H * (.05 + .012 * (k % 2)); c.beginPath(); c.moveTo(fx + 2, fy - th); c.quadraticCurveTo(fx + 2 + Math.cos(an) * L * .7, fy - th + Math.sin(an) * L * .7 - 6, fx + 2 + Math.cos(an) * L, fy - th + Math.sin(an) * L + L * .35); c.stroke(); } }
+  { const u = .72, tx = bz(u, hx), ty = bz(u, hy) + 6, s = H * .09; c.strokeStyle = '#3a2a24'; c.lineWidth = 4; c.beginPath(); c.moveTo(tx, ty); c.quadraticCurveTo(tx + s * .3, ty - s * .5, tx + s * .7, ty - s * .65); c.stroke();
+    for (const [ox, oy, r] of [[.5, -.75, .32], [.85, -.8, .3], [.68, -1, .3], [.3, -.62, .24], [1.05, -.62, .22]]){ c.fillStyle = '#2b5a2c'; c.beginPath(); c.ellipse(tx + ox * s, ty + oy * s, r * s, r * s * .7, 0, 0, TAU); c.fill(); }
+    for (let k = 0; k < 26; k++){ const a2 = k * 2.4, rr2 = s * .45 * ((k * 37 % 10) / 10); c.fillStyle = k % 3 ? '#d33a3a' : '#ff6a52'; c.fillRect(tx + s * .68 + Math.cos(a2) * rr2 * 1.3, ty - s * .8 + Math.sin(a2) * rr2 * .6, 2.6, 2.6); } }
+  g = c.createLinearGradient(0, y0 + H * .18, 0, H); g.addColorStop(0, '#ecd7aa'); g.addColorStop(1, '#d6b688'); c.fillStyle = g; c.beginPath(); c.moveTo(0, H); for (let x = 0; x <= W + 8; x += 8) c.lineTo(x, shore(x)); c.lineTo(W, H); c.closePath(); c.fill();
+  const p = (Math.sin(t * .55) + 1) / 2, wl = x => shore(x) + p * H * .045 + Math.sin(x * .018 + t * 1.3) * H * .004;
+  c.fillStyle = 'rgba(190,160,118,.55)'; c.beginPath(); c.moveTo(0, shore(0)); for (let x = 0; x <= W + 8; x += 8) c.lineTo(x, wl(x) + H * .02); for (let x = W + 8; x >= 0; x -= 8) c.lineTo(x, shore(x)); c.closePath(); c.fill();
+  c.fillStyle = 'rgba(79,208,200,.6)'; c.beginPath(); c.moveTo(0, shore(0) - 2); for (let x = 0; x <= W + 8; x += 8) c.lineTo(x, wl(x)); for (let x = W + 8; x >= 0; x -= 8) c.lineTo(x, shore(x) - 2); c.closePath(); c.fill();
+  c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 2.5; c.beginPath(); for (let x = 0; x <= W + 8; x += 8){ const y = wl(x); if (x) c.lineTo(x, y); else c.moveTo(x, y); } c.stroke();
+  { const q = (t * .25) % 1; c.strokeStyle = `rgba(255,255,255,${.5 * (1 - q)})`; c.lineWidth = 2; c.beginPath(); for (let x = 0; x <= W + 8; x += 8){ const y = shore(x) - H * .03 + q * H * .028 + Math.sin(x * .02 - t) * 2; if (x) c.lineTo(x, y); else c.moveTo(x, y); } c.stroke(); }
+  const px = W * .56, py = shore(W * .56) + H * .17, s = H * .075;
+  c.fillStyle = 'rgba(120,90,70,.35)'; for (let k = 0; k < 9; k++){ const q = k / 9, fx = lerp(W * .2, px - s * .5, q) + (k % 2 ? 5 : -5), fy = lerp(H * .98, py + s * .05, q); c.beginPath(); c.ellipse(fx, fy, 3 + (1 - q) * 2, 1.6 + (1 - q), 0, 0, TAU); c.fill(); }
+  c.fillStyle = 'rgba(60,30,40,.25)'; c.beginPath(); c.ellipse(px + s * .45, py + s * .04, s * .75, s * .12, 0, 0, TAU); c.fill();
+  c.fillStyle = '#2a1a2e'; c.beginPath(); c.ellipse(px, py - s * .45, s * (sp === 'ogre' ? .4 : .32), s * .42, 0, 0, TAU); c.fill(); c.beginPath(); c.arc(px, py - s * .98, s * (sp === 'ogre' ? .26 : .21), 0, TAU); c.fill();
+  if (sp === 'lizard'){ c.beginPath(); c.moveTo(px - s * .06, py - s * 1.18); c.lineTo(px, py - s * 1.36); c.lineTo(px + s * .06, py - s * 1.16); c.fill(); }
+  else { c.beginPath(); c.moveTo(px - s * .17, py - s * 1.03); c.lineTo(px - s * (sp === 'goblin' ? .55 : .4), py - s * 1.16); c.lineTo(px - s * .19, py - s * .92); c.moveTo(px + s * .17, py - s * 1.03); c.lineTo(px + s * (sp === 'goblin' ? .55 : .4), py - s * 1.16); c.lineTo(px + s * .19, py - s * .92); c.fill(); }
+  c.beginPath(); c.ellipse(px, py - s * .07, s * .46, s * .13, 0, 0, TAU); c.fill();
+  c.strokeStyle = '#3a2a40'; c.lineWidth = 2; for (let k = 0; k < 3; k++){ const bx = ((t * (14 + k * 3) + k * W * .33) % (W + 120)) - 60, by = H * (.17 + .05 * k) + Math.sin(t * .8 + k) * 8, f = 4 + Math.sin(t * 6 + k * 2) * 3; c.beginPath(); c.moveTo(bx - 9, by - f); c.quadraticCurveTo(bx - 4, by - f * .4, bx, by); c.quadraticCurveTo(bx + 4, by - f * .4, bx + 9, by - f); c.stroke(); }
+  g = c.createRadialGradient(W / 2, H * .55, H * .3, W / 2, H * .55, Math.max(W, H) * .8); g.addColorStop(0, 'rgba(10,4,20,0)'); g.addColorStop(1, 'rgba(10,4,20,.5)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  if (dim > 0){ c.fillStyle = `rgba(10,4,20,${.42 * dim})`; c.fillRect(0, 0, W, H); } }
 /* the eye: tentacles behind, membrane, veined sclera, an iris that follows you, lids when it shuts */
 const OVVEIN = Array.from({ length: 14 }, (_, k) => [k / 14 * TAU + Math.random() * .3, .55 + Math.random() * .3]);
 function drawOverseer(){ const O = OV; if (!O) return; const i = O.i, x = E.x[i], gy = E.y[i], t = G.t, bob = Math.sin(t * 1.6) * 6, y = gy - OVH + bob, R = 44, fl = E.fl[i] > 0, nt = G.D > .5, A = O.atk;
@@ -2947,7 +3074,7 @@ function step(dt){
   playerUpdate(dt); directorUpdate(dt); if (G.state !== 'play') return;
   enemiesUpdate(dt); hashBuild(); separate(); enemyObstacles(dt); lightBuild(); contactUpdate(); if (G.state !== 'play') return; towUpdate(dt); lowHpUpdate(dt);
   ovUpdate(dt); if (G.state !== 'play') return; ebUpdate(dt); if (G.state !== 'play') return;
-  weaponsUpdate(dt); stompUpdate(dt); projUpdate(dt); puddlesUpdate(dt); minesUpdate(dt); shockUpdate(dt); gemsUpdate(dt); scrapUpdate(dt); drumsUpdate(dt); vatsUpdate(dt); armorUpdate(dt); exhaustUpdate(dt); effectsUpdate(dt); cratesUpdate(dt); if (G.state === 'play') roadshopCheck(); if (G.state === 'play') extractUpdate(dt);
+  weaponsUpdate(dt); stompUpdate(dt); projUpdate(dt); puddlesUpdate(dt); minesUpdate(dt); shockUpdate(dt); gemsUpdate(dt); scrapUpdate(dt); drumsUpdate(dt); vatsUpdate(dt); riftUpdate(dt); armorUpdate(dt); exhaustUpdate(dt); effectsUpdate(dt); cratesUpdate(dt); if (G.state === 'play') roadshopCheck(); if (G.state === 'play') extractUpdate(dt);
   if (G.state === 'play' && G.pendingLv > 0) openLevelUp();
 }
 
@@ -3070,6 +3197,7 @@ const ACH = [
   { id: 'fuse4', name: 'ARSENAL OF THE VATS', hid: 1, desc: 'Find all four super weapons', val: () => Object.keys(M.evos || {}).length, need: 4, unl: [], eggs: 2, rtxt: '+2 Brood Eggs' },
   { id: 'cells', name: 'POWER HUNGRY', hid: 1, desc: 'Run three power cells at once', val: () => M.maxCells || 0, need: 3, unl: [], eggs: 1, rtxt: '+1 Brood Egg' },
   { id: 'hoard', name: 'HOARDER', hid: 1, desc: 'Reach a dropship with a full tow crate', val: () => M.hoard || 0, need: 1, unl: [], eggs: 1, rtxt: '+1 Brood Egg' },
+  { id: 'peace', name: 'AT PEACE', hid: 1, desc: 'Find what lies beyond the rift', val: () => M.ending || 0, need: 1, unl: [], eggs: 2, rtxt: '+2 Brood Eggs' },
   { id: 'respect', name: 'LEST WE FORGET', hid: 1, desc: 'Pay your respect to a fallen pilot', val: () => M.respect || 0, need: 1, unl: [], scrap: 500, rtxt: '+500 scrap' },
   { id: 'pulse', name: 'HEARTBEAT', hid: 1, desc: 'Drive a whole minute on under a quarter hull in one run', val: () => M.lowBest || 0, need: 60, time: 1, unl: [], eggs: 1, rtxt: '+1 Brood Egg' },
 ];
@@ -3314,7 +3442,7 @@ function render(now){
       for (const m of TRAIL){ if ((Math.min(3.99, m.t / 3 * 4) | 0) !== k) continue; if (m.a === undefined){ X.fillRect(m.x - 3, m.y - 2, 6, 4); continue; } const c = Math.cos(m.a) * 5, s = Math.sin(m.a) * 5; X.moveTo(m.x - c, m.y - s); X.lineTo(m.x + c, m.y + s); any = true; }
       if (any) X.stroke(); }
     X.globalAlpha = 1; }
-  drawObstacles(x0, y0, x1, y1); if (G.extract) drawLZ(); drawDrums(x0, y0, x1, y1); drawVats(x0, y0, x1, y1);
+  drawObstacles(x0, y0, x1, y1); if (G.extract) drawLZ(); if (G.rift) drawRift(); drawDrums(x0, y0, x1, y1); drawVats(x0, y0, x1, y1);
   if (D < .5){ drawGems(x0, y0, x1, y1, 0); drawScrap(x0, y0, x1, y1); }
   for (const k of CRATES){ const b = Math.sin(k.t * 4) * 3;
     if (k.kind === 'egg'){ X.fillStyle = 'rgba(180,140,255,.22)'; X.beginPath(); X.moveTo(k.x - 10, k.y); X.lineTo(k.x - 26, k.y - 240); X.lineTo(k.x + 26, k.y - 240); X.lineTo(k.x + 10, k.y); X.fill();
@@ -3439,7 +3567,7 @@ function drawGems(x0, y0, x1, y1, night){ const set = SPR.gem[night];
   for (let i = 0; i < GM.top; i++){ if (!GM.on[i]) continue; const x = GM.x[i], y = GM.y[i]; if (x < x0 - 20 || x > x1 + 20 || y < y0 - 20 || y > y1 + 20) continue;
     const s = set[GM.v[i] >= 20 ? 2 : GM.v[i] >= 5 ? 1 : 0]; X.drawImage(s.c, x - s.ax, y - s.ay, s.w, s.h); } }
 function edgeArrows(){ const pts = CRATES.map(k => [k.x, k.y, k.kind === 'boss' || k.kind === 'egg' ? C.VIOL : k.kind === 'elite' ? C.TEAL : C.AMBER]);
-  if (G.ping && G.ping.t > 0 && !G.ping.o.gone) pts.push([G.ping.o.x, G.ping.o.y, '#e8c35a']);
+  if (G.ping && G.ping.t > 0 && !G.ping.o.gone) pts.push([G.ping.o.x, G.ping.o.y, '#e8c35a']); if (G.rift && G.rift.t > 0) pts.push([G.rift.x, G.rift.y, '#e04dff']);
   for (let i = 0; i < E.top; i++) if (E.on[i] && ETYPE[E.t[i]].boss) pts.push([E.x[i], E.y[i], C.ROSE]);
   for (const [wx, wy, col] of pts){ const sx = (wx - cam.x) * RS + CV.width / 2, sy = (wy - cam.y) * RS + CV.height / 2; if (sx > 0 && sy > 0 && sx < CV.width && sy < CV.height) continue;
     const a = Math.atan2(sy - CV.height / 2, sx - CV.width / 2), m = 40 * DPR, ex = clamp(sx, m, CV.width - m), ey = clamp(sy, m + 70 * DPR, CV.height - m - 90 * DPR);
@@ -3456,7 +3584,7 @@ function drawVehicle(){
   if (G.D > .02 && G.D < .4){ const dk = sstep(.02, .25, G.D); X.save(); X.globalCompositeOperation = 'lighter'; const g = X.createRadialGradient(vx, vy, 20, vx, vy, 220); g.addColorStop(0, `rgba(255,240,200,${.12 * dk})`); g.addColorStop(1, 'rgba(255,240,200,0)');   // lights come on at dusk, off by day
     X.fillStyle = g; X.beginPath(); X.moveTo(vx, vy); X.arc(vx, vy, 220, a - .3, a + .3); X.closePath(); X.fill(); X.restore(); }
   if (G.plow && sp > VEH.st.speed * .3){ X.save(); X.strokeStyle = 'rgba(255,244,224,.6)'; X.lineWidth = 3; X.beginPath(); X.arc(PL.x, PL.y, VEH.st.rad + 26, a - .9, a + .9); X.stroke(); X.restore(); }
-  X.save(); X.translate(vx, vy); X.rotate(a); if (PL.inv > 0 && (G.t * 20 | 0) % 2) X.globalAlpha = .55;
+  X.save(); X.translate(vx, vy); X.rotate(a); if (G.vs < 1) X.scale(Math.max(.01, G.vs), Math.max(.01, G.vs)); if (PL.inv > 0 && (G.t * 20 | 0) % 2) X.globalAlpha = .55;
   const gw = GC * VCS, gh = GR * VCS; X.fillStyle = 'rgba(42,16,51,.3)'; X.beginPath(); X.roundRect(-gw / 2 + 4, -gh / 2 + 6, gw, gh, 8); X.fill();
   PL.odo = (PL.odo || 0) + sp / 6000; drawLoco(X, VEH.v, VCS, -gw / 2, -gh / 2, PL.odo, { steer: PL.steer || 0, phL: PL.odoL, phR: PL.odoR });
   X.translate(clamp(-(PL.aF || 0) / 150, -3, 3), clamp(-(PL.aL || 0) / 190, -2.5, 2.5)); // the body sits back when it accelerates and leans out in a turn
@@ -3919,8 +4047,8 @@ function gameOver(win, slow){
       ${rewards(res)}${statsHtml}${unl(res)}${buttons}</div>`;
     bind(); showScreen('over'); return; }
   const vet = RUN.vet !== undefined ? M.vets[RUN.vet] : null, nextRank = RANKS[Math.min(4, RUN.veh.rank + 1)], heat = (vet ? vet.heat : 0) + 1;
-  el.innerHTML = `<div class="pan" style="width:min(820px,100%);text-align:center"><h2 class="ttl grad">EXTRACTED</h2>
-    <p class="sub">${esc(p.name)} #${p.serial} MADE IT TO THE SEEDSHIP. THE OVERSEER IS WATCHING.</p>${rewards(res)}${statsHtml}${unl(res)}
+  el.innerHTML = `<div class="pan" style="width:min(820px,100%);text-align:center"><h2 class="ttl grad">${G.ending ? 'AT PEACE' : 'EXTRACTED'}</h2>
+    <p class="sub">${esc(p.name)} #${p.serial} ${G.ending ? 'WENT THROUGH THE RIFT. THE OVERSEER IS GONE.' : 'MADE IT TO THE SEEDSHIP. THE OVERSEER IS WATCHING.'}</p>${rewards(res)}${statsHtml}${unl(res)}
     <div class="choice"><button id="ch-stay" style="--c:${C.AMBER}"><h3>STAY IN SERVICE</h3><p>+1 veteran star. ${esc(RUN.veh.name)} becomes <b style="color:${nextRank.col}">${nextRank.name}</b>. Heat ${heat}: tougher, earlier nights, +${heat * 20}% scrap. If ${esc(p.name)} dies, both are gone.</p></button>
       <button id="ch-ret" style="--c:${C.MINT}"><h3>RETIRE</h3><p>${prest(RUN.veh.sp).lv < PREST.max ? `+${retireXp()} ${SPECIES[RUN.veh.sp].name.slice(0, -1)} PRESTIGE. ` : ''}${esc(p.name)} retires into the lineage and passes the best vehicle trait on as an heirloom: your next scrapyard roll gets it.</p></button></div></div>`;
   showScreen('over');
@@ -3997,6 +4125,7 @@ function onKey(e){
     case 'extract': if (k === 'enter' || k === ' ' || k === 'escape') skipCut(); break;
     case 'dev': if (k === 'escape') openOptions('hub'); break;
     case 'about': if (k === 'escape') openHub(); break;
+    case 'end': if (k === 'escape' || k === 'enter' || k === ' ') endSkip(); break;
     case 'worlds': if (k === 'enter') openYard(); else if (k === 'escape') openHub(); else if (k === 'arrowright' || k === 'd') worldStep(1); else if (k === 'arrowleft' || k === 'a') worldStep(-1); break;
     case 'roadshop': if (k === 'enter') roadshopGo(); else if (k === 'escape') roadshopNo(); break;
     case 'play': if (k === 'escape' || k === 'p') pauseGame(); else if (k === 'g' && VEH.stash.length) openGarage(); break;
@@ -4232,7 +4361,7 @@ let FPS = 60, lastT = performance.now();
 function frame(now){
   const dt = Math.min(.05, Math.max(0, (now - lastT) / 1000)); lastT = now; FDT = dt || FDT;
   if (dt > 0) FPS = lerp(FPS, 1 / dt, .05);
-  if (G.state === 'play') step(dt); else if (G.state === 'extract') cutUpdate(dt); else if (G.state === 'dying') dieUpdate(dt);
+  if (G.state === 'play') step(dt); else if (G.state === 'extract') cutUpdate(dt); else if (G.state === 'rift') riftCutUpdate(dt); else if (G.state === 'dying') dieUpdate(dt);
   if (VEH.dirty && G.state !== 'build' && VEH.v && ['play', 'pause', 'levelup', 'crate', 'over', 'dying'].includes(G.state)) bakeVehicle(RS);
   render(now); hudUpdate(dt);
   requestAnimationFrame(frame);
@@ -4253,7 +4382,7 @@ function boot(){
   requestAnimationFrame(frame);
 }
 window.HFT = { getChunk, roadHy, roadDist, terrainAt, OBS: () => OBS, biomeAt, mudAt, heightAt, slopeAt, hRaw, cam };
-window.HF = { kitFor, VATS: () => VATS, vatHurt, vatsArea, FIT, fitWhy, finderSt, openLinP, payRespect, openWorlds, endRun, showScreen, openGarage, setWorld, getChunk, W: () => WORLD, OBSL: () => OBS, cpt, worldOpen, curWorld, WORLDS, obsHit, DRIVE, dWt, PA, DN: () => DN, makeOffer, cardInfo, pickR, STATC, TIRE, PR, ETYPE, spawnPoint, damagePlayer, shellCells, ARM, plateMax, canPlace, SCRAPV, dropScrap, SCRAP: () => SCRAP, DRUMS: () => DRUMS, migrateMarks, TJ, applyCard, hurtEnemy, inputDir, inputTick, yardOdds, prestUp, openOptions, gameOver, keyCar, RUTS: () => RUTS, TRAIL: () => TRAIL, G, PL, E, VEH, GM, OPT, M, AU, IN, BD, RUN: () => RUN, CRATES: () => CRATES, LG, newRun, step, spawnEnemy, vehCompute, bakeVehicle, openGarage, closeGarage, openCrate, openLevelUp, pickCard, takeMod, bdClick, rotateHeld,
+window.HF = { openEnding, endSkip, riftUpdate, get EN(){ return EN; }, kitFor, VATS: () => VATS, vatHurt, vatsArea, FIT, fitWhy, finderSt, openLinP, payRespect, openWorlds, endRun, showScreen, openGarage, setWorld, getChunk, W: () => WORLD, OBSL: () => OBS, cpt, worldOpen, curWorld, WORLDS, obsHit, DRIVE, dWt, PA, DN: () => DN, makeOffer, cardInfo, pickR, STATC, TIRE, PR, ETYPE, spawnPoint, damagePlayer, shellCells, ARM, plateMax, canPlace, SCRAPV, dropScrap, SCRAP: () => SCRAP, DRUMS: () => DRUMS, migrateMarks, TJ, applyCard, hurtEnemy, inputDir, inputTick, yardOdds, prestUp, openOptions, gameOver, keyCar, RUTS: () => RUTS, TRAIL: () => TRAIL, G, PL, E, VEH, GM, OPT, M, AU, IN, BD, RUN: () => RUN, CRATES: () => CRATES, LG, newRun, step, spawnEnemy, vehCompute, bakeVehicle, openGarage, closeGarage, openCrate, openLevelUp, pickCard, takeMod, bdClick, rotateHeld,
   render, resize, crateOffer, makeOffer, MOD, placeMod, liftMod, canPlace, newMod, gainXp, damagePlayer, pauseGame, openHub, openYard, openShop, openUnl, openLin, openWs, startFromYard, startVet, genVehicle, genPilot,
   rollYard, setupVehicle, autoPlace, skipCrate, openWorlds, renderLevelUp, endRun, prestigeStay, prestigeRetire, checkAch, saveMeta, resetMeta, metaFx, lightBuild, canSee, litAt, CHASSIS, SPECIES, ETYPE, buySpecies, buyShop, wsClick, gameOver, resumePlay,
   get FPS(){ return FPS; }, get RS(){ return RS; }, get ZOOM(){ return ZOOM; }, spawnOverseer, get OV(){ return OV; }, get EB(){ return EB; }, TH, bdDraw, openDev, openEvo, fuseEvo, evoReady, EVO };

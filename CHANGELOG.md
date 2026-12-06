@@ -2,6 +2,34 @@
 
 All notable changes to HORDEFALL. Play the latest version at https://drenog256.github.io/hordefall-play/
 
+## 0.9.0 (2026-12-06)
+
+### Fitting, after EVE Online
+- Power is now **fitting**: every machine has a **powergrid** (MW) and a **CPU** (TF), and every weapon, light and gadget needs some of both (turret 3 MW / 1 TF, tesla 5 / 2, rockets 4 / 3, railgun 6 / 3, drones 2 / 3, laser sight 0 / 2 …). Armor, tanks, engines and ammo belts need nothing.
+- The races differ: ogres have a big grid and little CPU, goblins and lizardfolk the other way round. Rank adds to both, and every 5 levels in a run gives +2 MW and +1 TF.
+- The garage shows **both bars**, with the part you hold as a preview (red if it will not fit), and a **FITTING** list with every part, what it needs and an ONLINE / OFFLINE switch. Take a part offline to free its share; switching it back on never knocks another part off.
+- An offline part says exactly why: "TESLA COIL IS OFFLINE · NEEDS 5 MW GRID (1 FREE)". Level-up cards and part tags show MW and TF too.
+- **Power Cell** adds grid (4 / 5 / 6 MW). New **Co-Processor** adds CPU (2 / 3 / 4 TF). Crates offer the one you lack.
+- Every starting machine fits its kit.
+
+### Walkers no longer slide
+- The crab and the walker now walk where they face. The body turns toward the stick (quicker when slow), a hard turn slows the walk and past about 100° they turn almost on the spot. No more sliding sideways or moonwalking backwards into a turn. On keys, S walks backwards slowly.
+
+### Scrap Finder and vats
+- **Scrap Finder**, a gadget in a weapon slot: no damage, but a little more scrap per level (value and drops), drums and vats turn up a bit more often, and a ping marks the nearest drum or vat with a gold arrow.
+- **Vats** from VATBORN stand around the worlds (more on the seedship). Shots and blasts crack them, and every crack spills a bolt. Run one over or break it and it spills scrap, a brine puddle that burns the horde, and sometimes whatever was growing inside. They glow green at night.
+
+### The end
+- No dropship comes to the seedship. When **the Overseer** falls there, a rift tears open, swallows the horde and pulls you in… to a place no one has been. Then the credits roll.
+- A new, slower and sadder theme plays there.
+
+### Lineage
+- Tap a pilot in the lineage to open their profile: portrait, machine, world, time, kills, how they fell and a short epitaph.
+- There is something you can do for the fallen.
+
+### Other
+- A finished run leads back to the **hub** (ENTER). The scrapyard is the second button (Y).
+
 ## 0.8.1 (2026-12-06)
 
 - The DEVELOPER menu moved out of the hub. It is now at the bottom of Options (opened from the hub).

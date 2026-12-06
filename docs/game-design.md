@@ -1,6 +1,6 @@
 # HORDEFALL: game design notes
 
-State of version 0.8.1. These notes describe what the game does and why. The exact numbers live in `index.html`; the names in `code` point to them.
+State of version 0.9.0. These notes describe what the game does and why. The exact numbers live in `index.html`; the names in `code` point to them.
 
 ## The feel we are after
 
@@ -12,6 +12,8 @@ Early Vampire Survivors, on wheels. You start squishy and do not know what to do
 - **Day and night.** Dusk starts at 06:00 and full night falls at 09:00, both 30 s earlier per heat level. At night aimed weapons only hit what is lit: headlights, flares, glowing spores, acid, burning oil drums.
 - **Vat colossi** arrive at 04:00, 08:00 and 12:00 (`COLOSSI`). Each drops a hoard crate, scrap and, half the time, a Brood Egg (always from 11:30 on). On the seedship the Overseer wakes at 10:00 instead of the third colossus.
 - **Extraction.** At 15:00 a dropship lands nearby. Drive into its zone and hold on to be lifted out. A survivor can then stay in service (veteran star, higher rank, more heat) or retire (heirloom trait for the next scrapyard roll, prestige for the race).
+- **The end** (`riftUpdate`, `openEnding`, `drawBeach`): no dropship comes to the seedship. When the Overseer dies there, a rift tears open where it fell. It swallows the horde, pulls the machine in (no damage from then on) and drops the pilot on a beach somewhere no one has been: green headland with tree ferns and a pohutukawa, snowy alps, a sea stack, a turquoise bay at golden hour. A few lines fade in, then the credits roll slowly (the crew get random job titles each time), then the results show AT PEACE. Hidden achievement AT PEACE (+2 Brood Eggs).
+- **After a run** the results lead back to the hub (ENTER); the scrapyard is a second button (Y).
 - **Death** ends the pilot. The pilot joins the lineage either way. The machine explodes and burns out in slow motion (`startDeath`, `dieUpdate`), the music sinks under a low-pass filter, and the results fade in after about 3 s. Under a quarter hull the music muffles and a heartbeat plays (`lowHpUpdate`).
 
 ## Worlds (`WORLDS`, `WDEF`)
@@ -63,7 +65,9 @@ Every world has the same run: 15 minutes, dusk at 06:00, night at 09:00, colossi
 - **Four races, nine chassis.** Orcs: buggy, hauler (wheels), crawler (treads). Goblins: kart (wheels), crab (legs). Lizardfolk: skimmer, dart (hover). Ogres: walker (legs), fortress (treads). Orcs are free; the others cost 150, 400 and 900 scrap.
 - **Generated in the scrapyard.** Three offers per visit, rolled from trade-off traits and ranked Junk to Legendary. The rank odds depend on the race's prestige (see below).
 - **Grid building.** Parts from crates are puzzle pieces on the chassis grid. Once you drive on, they are welded in place. Roadside garages let you rearrange for scrap.
-- **Power** (`PWR`, `CHPW`, `RKPW`, `CELLPW`): weapons and lights cost ⚡ 1 to 3 (turret 2, tesla, rockets and rail 3). A chassis gives 4 or 5, the rank +0 to +3, and every 5 levels in a run +1 (`G.pwB`). Power cells (crate parts, offered more when you are short) add 3 / 4 / 5 by rarity, weigh 6 and take 1.8× damage when hit. When power runs out, the parts bolted on last go dark.
+- **Fitting, after EVE Online** (`FIT`, `CHFIT`, `RKFIT`, `CELLPG`, `CPUTF`, `LVFIT`): every machine has a **powergrid** (MW) and a **CPU** (TF). Each weapon, light and gadget needs some of both, for example turret 3 MW / 1 TF, tesla 5 / 2, rockets 4 / 3, railgun 6 / 3, drones 2 / 3, scrap finder 0 / 2, laser sight 0 / 2. Armor, tanks, engines and ammo belts need nothing.
+  - **Output:** the chassis gives a base (ogres are grid-rich and CPU-poor, goblins and lizardfolk the other way round: buggy 8 / 5, kart 6 / 7, skimmer 7 / 8, fortress 11 / 4), the rank adds up to +4 MW / +2 TF, and every 5 levels in a run adds +2 MW / +1 TF (`G.pwB`). A **Power Cell** adds 4 / 5 / 6 MW by rarity (weight 6, takes 1.8× damage); a **Co-Processor** adds 2 / 3 / 4 TF (one cell, fragile). Crates offer the one you lack.
+  - **Online and offline:** parts go online in the order they were bolted on. One that does not fit stays offline and says what it lacks (`fitWhy`: "needs 5 MW, 1 free"). The garage shows both bars, with the held part as a preview (red if it will not fit), and a FITTING list where every part can be switched offline by hand to free its share. Switching a part back on puts it last in line, so it never knocks another part off. Every starting machine fits its kit.
 - **Starter weapons** (`STARTW`, `kitFor`): each race has a pool, each yard offer rolls one weapon from the unlocked ones, and the kit around it depends on the race.
 - **Tow crate** (`G.tow`, `TOWD`, `towUpdate`): spare parts ride in a crate on a rope behind the machine, packed on a small grid. It has HP, enemies and shots wear it down, and when it breaks the parts are lost. Its load adds weight and costs up to 30% acceleration. Dropping it in the garage gives XP. The TOW CRATE upgrade grows it from 2×2 (50 HP) to 4×3 (150 HP); the last level is a trunk inside the machine.
 - **Fusions** (`EVO`): two weapons at level 8, both powered and side by side, can fuse. The next supply crate then offers it 65% of the time (always after a miss) with an animation. Acid Mines, Arc Cannon, Napalm Pod and Tremor Ram. Fused parts glow and get a star in the HUD.
@@ -76,7 +80,7 @@ Every world has the same run: 15 minutes, dusk at 06:00, night at 09:00, colossi
 - **Wheels:** a tire model with grip that can break into a slide, plus a driver layer. They pull strongly from a stop and ease off toward top speed. The driver brakes into tight corners, commits to a U-turn direction and backs out when pinned.
 - **Treads:** skid steering, can pivot on the spot, pull hard from a standstill, mud hurts less.
 - **Hover:** thrust along the heading that spools up with a lag, capped side grip, so it drifts in fast turns and ignores mud.
-- **Legs:** no slip. They walk toward the stick, ogres wade through mud.
+- **Legs** (`legSub`): the body turns toward the stick, quicker when slow, and the machine walks where the body points, so it never slides. A hard turn slows the walk; past about 100° it turns almost on the spot (no walking backwards into a turn). A shove knocks it aside for a moment, then the feet grip again. On keys, S walks backwards slowly. Ogres wade through mud. The crab turns a 90° corner in under 0.4 s, the walker in about 0.6 s.
 - **Collisions:** the machine is three circles along its axis. Rock contacts give an impulse at the contact point, so a clipped corner spins you. Enemies have a small mass, and crowds slow and nudge you.
 - **Mud** is a depth field from 0 to 1. The slowdown comes from grip and drag, not a speed cap.
 - **Hills:** a heightfield shades the ground (hillshade, lit from the top left). Slopes do not change the driving yet. When they do, check the slope force: with the softer pull, the test slope (.15) slows a fortress to about 27 px/s.
@@ -86,7 +90,7 @@ Every world has the same run: 15 minutes, dusk at 06:00, night at 09:00, colossi
 
 ## Fighting
 
-- **Weapons fire on their own:** Twin Turret, Tesla Coil, Rocket Pod, Acid Sprayer, Drone Bay, Ram Plow, Flamer, Mine Layer, Railgun and Thumper. Level-ups offer new weapons and weapon levels (up to 6 weapons), plus passive items.
+- **Weapons fire on their own:** Twin Turret, Tesla Coil, Rocket Pod, Acid Sprayer, Drone Bay, Ram Plow, Flamer, Mine Layer, Railgun and Thumper. The **Scrap Finder** is a gadget in a weapon slot: no damage, but +2.5% scrap per level (value and kill drops), oil drums and vats turn up a little more often, and a ping every few seconds marks the nearest drum or vat with a gold arrow. Level-ups offer new weapons and weapon levels (up to 6 weapons), plus passive items.
 - **Twin Turret** starts at 8 damage every 0.82 s and grows with levels. **Ammo belts** (`feeds`) next to a turret change all of its rounds:
 
   | Belt | Effect | Unlock |
@@ -134,10 +138,12 @@ Scrap works like gold in Vampire Survivors: you see it drop, you pick it up, and
 | Colossus | 15, plus its hoard crate |
 | Supply / elite / hoard crate | 2 / 5 / 12 when opened |
 | Oil drum (ram it) | one pickup: bolt 50 : gear 10 : big gear 1 |
+| Vat (shoot or ram it) | a bolt per crack (two cracks), then one pickup: bolt 40 : gear 14 : big gear 1 |
 | Extraction | 50 from the dropship |
 
 - **Oil drums** turn up around the player every 10 to 18 s, at most 5 at a time, 520 to 900 px away. They are the main source, like the braziers in Vampire Survivors. At night they burn and light the area.
-- **Bonuses:** Greed, vehicle traits, heat (+20% each), ULTRA (×1.75) and HUNTED (×1.3) multiply each pickup.
+- **Vats** (`VATS`, `VATV`): glass breeding tanks from VATBORN, about every 40 s (twice as often and one more at a time on the seedship), at most 2. Shots and blasts crack them; ramming or breaking one spills scrap, a brine puddle that burns the horde, and 30% of the time whatever was growing inside. They glow green at night.
+- **Bonuses:** Greed, vehicle traits, heat (+20% each), ULTRA (×1.75), HUNTED (×1.3) and the Scrap Finder multiply each pickup.
 - **Target:** a weak 15-minute run brings about 80 scrap, a strong extraction run a few hundred. Upgrades start at 40 to 150 and every purchase makes all of them pricier, so a normal run buys about one.
 
 ## Between runs
@@ -147,10 +153,10 @@ Scrap works like gold in Vampire Survivors: you see it drop, you pick it up, and
   - **XP:** each run gives the race you drove seconds ÷ 6, +40 for extraction and +15 per colossus, ×1.5 on ULTRA. Retiring a pilot adds 80 + 40 per veteran star.
   - **Cost:** a level needs 300 / 700 / 1,200 / 1,800 / 2,500 XP, 250 / 600 / 1,100 / 1,800 / 2,700 scrap and 1 / 1 / 2 / 2 / 3 Brood Eggs.
   - **Odds:** the scrapyard ranks shift from 60 / 30 / 10 / 0 / 0 % (Junk to Legendary) at level 0 to 20 / 45 / 27 / 6.5 / 1.5 % at level 5.
-- **Achievements** unlock parts, weapons, ammo belts, radar, rerolls, banish, the workshop and the next world. Five are hidden (`hid`) and show as ??? until earned.
+- **Achievements** unlock parts, weapons, ammo belts, radar, rerolls, banish, the workshop and the next world. Seven are hidden (`hid`) and show as ??? until earned.
 - **Developer menu** (`DEV`, `DEVA`), at the bottom of the Options opened from the hub: scrap, eggs, unlocks, maxed upgrades, god mode, a start time and an XP multiplier, plus run cheats in the pause menu. It changes the save.
 - **Workshop:** pre-load non-weapon parts per chassis with credits.
-- **Veterans and lineage:** every pilot is recorded. Survivors can be taken out again as veterans.
+- **Veterans and lineage:** every pilot is recorded. Survivors can be taken out again as veterans. A tap on a pilot in the lineage opens their profile (portrait, machine, world, time, kills, cause, a short epitaph). Fallen pilots have a quiet "press to pay respect" (or F): a candle stays by their name, and the first time unlocks the hidden LEST WE FORGET (+500 scrap).
 - **Gone in 0.5:** Vat Marks. Old saves get 30 scrap per mark, and the two mark perks became scrap upgrades.
 
 ## Look and text
@@ -164,7 +170,7 @@ Scrap works like gold in Vampire Survivors: you see it drop, you pick it up, and
 
 ## Sound
 
-- **Music** (`TH`): original and made in code, in minor keys. A theme for the menus, one per world, a night version of each, and one for the Overseer. Each has its tempo, four chords, a drum pattern and a lead line generated from its chords (`mkLead`). Themes change on a bar line.
+- **Music** (`TH`): original and made in code, in minor keys. A theme for the menus, one per world, a night version of each, one for the Overseer and a slow, bittersweet one for the beach at the end (with the surf rising and falling). Each has its tempo, four chords, a drum pattern and a lead line generated from its chords (`mkLead`). Themes change on a bar line.
 - **Under the music:** wind, city rumble, leaves or the ship's hum, and at night a siren, crickets or alarms.
 - **Sounds** for every new enemy and every Overseer move. When the hull breaks the music sinks under a low-pass filter.
 
