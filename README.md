@@ -4,19 +4,20 @@
 
 **▶ Play: https://drenog256.github.io/hordefall-play/**
 
-> **Really early prototype (v0.4).** Rough edges everywhere: expect bugs, balance changes and missing pieces.
+> **Really early prototype (v0.5).** Rough edges everywhere: expect bugs, balance changes and missing pieces.
 
 The vats of seedship Ω-7 breed orc pilots. What they get wrong, they flush into the desert: the Spill. Sludge, husks, bloats, bog trolls and vat colossi crawl toward anything that moves. You pick a machine from the scrapyard, bolt parts onto its grid and hold out 15 minutes. Then a dropship lands somewhere nearby, and you have to reach it. Around six minutes in the sun goes down, and the wasteland wakes up as a glowing marsh where you only see what your headlights hit.
 
 ## What you do
 
-- **Drive and ram.** Your weapons fire on their own. You steer around rocks, wrecks and the horde.
+- **Drive and ram.** Your weapons fire on their own. You steer around rocks, wrecks and the horde. Every machine handles by its weight and drive: wheels grip and slide, treads turn on the spot, hovers drift, walkers wade.
 - **Generated vehicles.** Every machine in the scrapyard is rolled from traits (paint, drive, front, roof, decal, wear) that trade one strength for another. Ranks go from Junk to Legendary. Orcs, goblins, lizardfolk and ogres each bring their own chassis and grid.
 - **Build on a grid.** Crates give parts shaped like puzzle pieces. They only work when linked to the cockpit, and once you drive on they are welded in place, so choose the spot well.
-- **A wasteland with ground to it.** Sand, salt flats, red canyons and scrap fields, with rocks and wrecks in the way, roads that are faster and mud that slows you.
+- **A wasteland with ground to it.** Sand, salt flats, red canyons and scrap fields over rolling hills, with rocks and wrecks in the way, roads that are faster and deep mud that drags you down.
 - **Survive the night.** At night aimed weapons only shoot what you can see. Lights, flares, acid that makes enemies glow and a laser sight help.
 - **Get out.** At 15:00 a dropship comes down. Drive into its zone and hold on, and it lifts you to the seedship in orbit.
-- **Grow between runs.** Scrap buys upgrades, Vat Marks buy perks, achievements unlock parts, radar and the workshop. Survivors can stay in service or retire and pass on an heirloom. Every pilot ends up in the lineage.
+- **Scrap you pick up.** Bolts and gears drop from the horde, from crates and from oil drums you ram. What you pick up is yours, even if you die.
+- **Grow between runs.** Scrap buys upgrades. Every race earns prestige for better machines in the scrapyard, paid with scrap and Brood Eggs that colossi drop. Achievements unlock parts, radar and the workshop. Survivors can stay in service or retire and pass on an heirloom. Every pilot ends up in the lineage.
 
 ## Play on your phone
 
@@ -24,11 +25,11 @@ The vats of seedship Ω-7 breed orc pilots. What they get wrong, they flush into
 2. iPhone: tap **Share**, then **Add to Home Screen**. Android: menu, then **Add to Home screen** or **Install app**.
 3. Start HORDEFALL once from the new icon while online. After that it also works offline, full screen. Landscape plays best.
 
-Controls: drag anywhere to steer. Bottom right: **STASH** (when unplaced parts wait there), the speaker button (sound on/off) and **II** (pause).
+Controls: put your thumb down anywhere and drag to steer. The stick stays where your thumb landed. Bottom right: **STASH** (when unplaced parts wait there), the speaker button (sound on/off) and **II** (pause).
 
 ## Play on a computer
 
-Open the link in any browser. WASD or arrows to drive, G for the stash, Esc to pause, M to turn the sound on or off.
+Open the link in any browser. W or ↑ for gas, S or ↓ to brake and reverse, A/D or ←/→ to steer (Options → Keys switches to driving where you press). G for the stash, Esc to pause, M to turn the sound on or off.
 
 ## Your save
 
@@ -36,10 +37,10 @@ The game saves in your browser. Each browser, and the app on your phone, keeps i
 
 ## Status
 
-**Really early prototype (v0.4).** Expect bugs and balance changes, and a future version may need a fresh save. The built-in music is original and made in code; you can also play your own audio file (it stays on your device). No account, no ads, no tracking.
+**Really early prototype (v0.5).** Expect bugs and balance changes, and a future version may need a fresh save. The built-in music is original and made in code; you can also play your own audio file (it stays on your device). No account, no ads, no tracking.
 
 ## Feedback
 
 This is a really early prototype by **Sasch**, built entirely by vibe coding with Claude. Bugs, balance, ideas: please tell me, and critical feedback is very welcome!
 
-*This repository holds only the playable files.*
+*This repository holds the playable game, the [changelog](CHANGELOG.md), the [design notes](docs/game-design.md) and a driving test (`tools/test/drive.mjs`).*

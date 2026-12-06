@@ -1,0 +1,85 @@
+# HORDEFALL: game design notes
+
+State of version 0.5.0. These notes describe what the game does and why. The exact numbers live in `index.html`; the names in `code` point to them.
+
+## The feel we are after
+
+Early Vampire Survivors, on wheels. You start squishy and do not know what to do yet. There is a lot to find out, progress is slow and money is scarce, so every small gain matters. A run is tight and a bit frightening: standing still gets you killed, and no single weapon carries a run. The game explains little. The player finds things out.
+
+## A run
+
+- **15 minutes** (`RUN_END = 900`). One wave per minute, each with a name (`WAVES`). On phones a short call announces each wave.
+- **Day and night.** Dusk starts at 06:00 and full night falls at 09:00, both 30 s earlier per heat level. At night aimed weapons only hit what is lit: headlights, flares, glowing spores, acid, burning oil drums.
+- **Vat colossi** arrive at 04:00, 08:00 and 12:00 (`COLOSSI`). Each drops a hoard crate, scrap and, half the time, a Brood Egg (always from 11:30 on).
+- **Extraction.** At 15:00 a dropship lands nearby. Drive into its zone and hold on to be lifted out. A survivor can then stay in service (veteran star, higher rank, more heat) or retire (heirloom trait for the next scrapyard roll, prestige for the race).
+- **Death** ends the pilot. The pilot joins the lineage either way.
+
+## Machines
+
+- **Four races, nine chassis.** Orcs: buggy, hauler (wheels), crawler (treads). Goblins: kart (wheels), crab (legs). Lizardfolk: skimmer, dart (hover). Ogres: walker (legs), fortress (treads). Orcs are free; the others cost 150, 400 and 900 scrap.
+- **Generated in the scrapyard.** Three offers per visit, rolled from trade-off traits and ranked Junk to Legendary. The rank odds depend on the race's prestige (see below).
+- **Grid building.** Parts from crates are puzzle pieces on the chassis grid and only work when linked to the cockpit. Once you drive on, they are welded in place. Roadside garages let you rearrange for scrap.
+
+## Driving (the v2 model, `DRIVE`)
+
+- **Fixed 120 Hz physics substeps**, drawn interpolated.
+- **Wheels:** a tire model with grip that can break into a slide, plus a driver layer. The driver brakes into tight corners, commits to a U-turn direction and backs out when pinned.
+- **Treads:** skid steering, can pivot on the spot, mud hurts less.
+- **Hover:** thrust along the heading, capped side grip, so it drifts in fast turns and ignores mud.
+- **Legs:** no slip. They walk toward the stick, ogres wade through mud.
+- **Collisions:** the machine is three circles along its axis. Rock contacts give an impulse at the contact point, so a clipped corner spins you. Enemies have a small mass, and crowds slow and nudge you.
+- **Mud** is a depth field from 0 to 1. The slowdown comes from grip and drag, not a speed cap.
+- **Hills:** a heightfield shades the ground (hillshade, lit from the top left). Slopes do not change the driving yet.
+- **Controls:** the touch stick appears where the thumb lands and stays there. It only follows a thumb that wanders more than 2.6 ring widths away. Its angle is smoothed near the centre. Desktop keys are car-style by default, with map-style in Options.
+- **Legacy model:** the 0.4 handling stays available as `?drive=legacy` for comparison.
+- **Test:** `tools/test/drive.mjs` measures every chassis in both models.
+
+## Fighting
+
+- **Weapons fire on their own:** Twin Turret, Tesla Coil, Rocket Pod, Acid Sprayer, Drone Bay, Ram Plow, Flamer, Mine Layer, Railgun and Thumper. Level-ups offer new weapons and weapon levels (up to 6 weapons), plus passive items.
+- **Passive items** show with their level under the weapons: Overcharge, Coolant Loop, Wide Load, Reinforced Hull, Auto-Repair, Tractor Field, Blast Plating, Slow Burn and Lucky Dice.
+- **The horde:** sludgelings, husks, bloats (split on death), bog trolls (regenerate), droplets and sporelings (glow at night). Elites are bigger and drop crates, every other one or every one when HUNTED.
+- **XP shards** are blue, and the pickup range starts small.
+
+## Scrap: the one currency
+
+Scrap works like gold in Vampire Survivors: you see it drop, you pick it up, and you keep it even if you die (`SCRAPV`). Each pickup is a bolt (1), a gear (5) or a big gear (20).
+
+| Source | Scrap |
+|---|---|
+| Small enemy | 1.5% chance of a bolt |
+| Bloat, troll | 7% chance of a bolt |
+| Elite | 6 |
+| Colossus | 15, plus its hoard crate |
+| Supply / elite / hoard crate | 2 / 5 / 12 when opened |
+| Oil drum (ram it) | one pickup: bolt 50 : gear 10 : big gear 1 |
+| Extraction | 50 from the dropship |
+
+- **Oil drums** turn up around the player every 10 to 18 s, at most 5 at a time, 520 to 900 px away. They are the main source, like the braziers in Vampire Survivors. At night they burn and light the area.
+- **Bonuses:** Greed, vehicle traits, heat (+20% each), ULTRA (×1.75) and HUNTED (×1.3) multiply each pickup.
+- **Target:** a weak 15-minute run brings about 80 scrap, a strong extraction run a few hundred. Upgrades start at 40 to 150 and every purchase makes all of them pricier, so a normal run buys about one.
+
+## Between runs
+
+- **Upgrades (scrap):** hull, damage, magnet, engine tune, repair kit, plating, luck, cooldown, greed, headlights, rerolls, Yard Favours, Workshop Bench and Second Wind. Most unlock through achievements.
+- **Race prestige:** 5 levels per race (`PREST`).
+  - **XP:** each run gives the race you drove seconds ÷ 6, +40 for extraction and +15 per colossus, ×1.5 on ULTRA. Retiring a pilot adds 80 + 40 per veteran star.
+  - **Cost:** a level needs 300 / 700 / 1,200 / 1,800 / 2,500 XP, 250 / 600 / 1,100 / 1,800 / 2,700 scrap and 1 / 1 / 2 / 2 / 3 Brood Eggs.
+  - **Odds:** the scrapyard ranks shift from 60 / 30 / 10 / 0 / 0 % (Junk to Legendary) at level 0 to 20 / 45 / 27 / 6.5 / 1.5 % at level 5.
+- **Achievements** unlock parts, weapons, radar, rerolls, banish and the workshop.
+- **Workshop:** pre-load non-weapon parts per chassis with credits.
+- **Veterans and lineage:** every pilot is recorded. Survivors can be taken out again as veterans.
+- **Gone in 0.5:** Vat Marks. Old saves get 30 scrap per mark, and the two mark perks became scrap upgrades.
+
+## Look and text
+
+- **Style:** sunset synthwave by day, a glowing marsh at night.
+- **Little text:** the HUD shows the hull, speed in km/h, weapons, passives, kills, scrap, the timer and the wave. Menus stay short.
+- **Light:** headlights only at dusk and night.
+- **Hillshade:** shades the ground by default; `?flat` turns it off.
+
+## Flags and tests
+
+- `?drive=legacy`: the 0.4 handling.
+- `?flat`: no hillshade.
+- `tools/test/drive.mjs [--quick] [--json out] [--only chassis] [--model v2|legacy] [--set key=value]`: needs `PLAYWRIGHT_CORE` pointing at a playwright-core install and a local Chrome.
