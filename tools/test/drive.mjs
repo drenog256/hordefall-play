@@ -26,7 +26,7 @@ async function bench({ ch, model, nanSec, set }){
   const run = (sec, fn) => { for (let f = 0, n = Math.round(sec * 60); f < n; f++){ quiet(); HF.step(1 / 60); if (fn && fn(f / 60)) return f / 60; } return null; };
   const r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100;
   // 1. top speed and 0 -> 90 %
-  at(); stick(1, 0); const tr = []; run(7, t => { tr.push([t, spd()]); }); const top = tr.slice(-30).reduce((a, x) => a + x[1], 0) / 30, t90 = (tr.find(x => x[1] >= top * .9) || [NaN])[0];
+  at(); stick(1, 0); const tr = []; run(7, t => { tr.push([t, spd()]); }); const top = tr.slice(-30).reduce((a, x) => a + x[1], 0) / 30, t90 = (tr.find(x => x[1] >= top * .9) || [NaN])[0], t50 = (tr.find(x => x[1] >= top * .5) || [NaN])[0];
   // 2. turn: full speed east, stick to north. Radius from how far the path swings before it points north
   at(top); stick(1, 0); run(1); let x0 = P.x, y0 = P.y; stick(0, -1);
   const tTurn = run(6, () => Math.abs(vdir() + Math.PI / 2) < .09 && spd() > 20), R90 = tTurn === null ? NaN : ((P.x - x0) + (y0 - P.y)) / 2, vTurn = spd();
@@ -47,6 +47,11 @@ async function bench({ ch, model, nanSec, set }){
     at(top); stick(1, 0); run(.3); const x0 = P.x, h0 = P.h; for (let k = 0; k < 30; k++) HF.spawnEnemy(0, x0 + 90 + (k % 10) * 26, sy + (Math.floor(k / 10) - 1) * 24 + (k % 3) * 4);
     let minV = 1e9; for (let f = 0; f < 90; f++){ G.spawnAcc = -1e9; P.hp = P.mhp; HF.step(1 / 60); minV = Math.min(minV, spd()); }
     crowdV = Math.round(minV / top * 100); crowdH = Math.round(Math.abs(P.h - h0) * 573) / 10; quiet(); }
+  // 9. pinned: nose against a big boulder, stick straight into it. Seconds until the machine has got round it (past its far side), max 12
+  let esc = null; {
+    const C2 = HF.CHASSIS[ch], hl = C2.mask[0].length * 9 / 2, R = 70, rx = sx + 200 + hl + R, ry = sy, cx = Math.floor(rx / 512), cy = Math.floor(ry / 512), ob = { id: 'test', k: 'mesa', x: rx, y: ry, lc: [[0, 0, R]], rad: R, bb: [-R, -R, R, R] }, circ = [rx, ry, R, ob];
+    HFT.getChunk(cx, cy).circ.push(circ); at(); P.x = sx + 200 - 6; quiet(); HF.step(1 / 60); stick(1, 0);
+    const t = run(12, () => P.x > rx + R); esc = t === null ? 12 : r2(t); const hc = HFT.getChunk(cx, cy).circ; hc.splice(hc.indexOf(circ), 1); P.x = sx + 9000; quiet(); HF.step(1 / 60); }
   // 6. ten minutes of random stick input among rocks: no NaN, yaw rate stays sane
   let nan = 0, maxYaw = 0, hits = 0, maxSp = 0;
   if (nanSec){ if (D){ D.test = null; D.stats = { hits: 0 }; }
@@ -58,7 +63,7 @@ async function bench({ ch, model, nanSec, set }){
       if (!Number.isFinite(P.x + P.y + P.vx + P.vy + P.h)){ nan++; P.x = cx; P.y = cy; P.vx = P.vy = 0; P.h = 0; } }
     if (D){ hits = D.stats.hits; D.hb = false; } }
   stick(null); if (D) D.test = null;
-  return { ch, model, wt: HF.dWt ? Math.round(HF.dWt() * 10) / 10 : null, W: HF.VEH.st.W, spec: Math.round(HF.VEH.st.speed), top: r1(top), t90: r2(t90), R90: r1(R90), vTurn: r1(vTurn), t180: t180 === null ? null : r2(t180), mud: mud === null ? null : r1(mud), up: up === null ? null : r1(up), down: down === null ? null : r1(down), road: road === null ? null : r1(road), nan, maxYaw: r1(maxYaw), hits, maxSp: r1(maxSp), clipYaw, clipV, crowdV, crowdH };
+  return { ch, model, wt: HF.dWt ? Math.round(HF.dWt() * 10) / 10 : null, W: HF.VEH.st.W, spec: Math.round(HF.VEH.st.speed), top: r1(top), t50: r2(t50), t90: r2(t90), R90: r1(R90), vTurn: r1(vTurn), t180: t180 === null ? null : r2(t180), mud: mud === null ? null : r1(mud), up: up === null ? null : r1(up), down: down === null ? null : r1(down), road: road === null ? null : r1(road), nan, maxYaw: r1(maxYaw), hits, maxSp: r1(maxSp), clipYaw, clipV, esc, crowdV, crowdH };
 }
 
 (async () => { await new Promise(ok => srv.listen(0, ok)); const b = await pw.chromium.launch({ channel: 'chrome', headless: true }); const p = await b.newPage({ viewport: { width: 1280, height: 720 } }); const errs = []; p.on('pageerror', e => errs.push(e.message));
@@ -67,10 +72,10 @@ async function bench({ ch, model, nanSec, set }){
   const rows = []; const t0 = Date.now();
   for (const ch of info.ch) for (const model of info.models){ if (ONLY && !ONLY.split(',').includes(ch) || MODEL && model !== MODEL) continue; rows.push(await p.evaluate(bench, { ch, model, nanSec: QUICK ? 0 : 600, set: SET })); process.stderr.write('.'); }
   process.stderr.write(` ${((Date.now() - t0) / 1000).toFixed(0)} s\n`);
-  const cols = [['ch', 'chassis', 9], ['model', 'model', 7], ['wt', 'wt', 5], ['spec', 'spec', 5], ['top', 'top', 6], ['t90', '0-90%', 6], ['R90', 'R90°', 6], ['vTurn', 'v@90°', 6], ['t180', 't180', 5], ['mud', 'mud', 6], ['up', 'uphill', 6], ['down', 'down', 6], ['road', 'road', 6], ['clipYaw', 'clipR', 6], ['clipV', 'clipV%', 6], ['crowdV', 'crowd%', 7], ['crowdH', 'nudge°', 7], ['nan', 'NaN', 4], ['hits', 'hits', 5], ['maxYaw', 'maxYaw', 7]];
+  const cols = [['ch', 'chassis', 9], ['model', 'model', 7], ['wt', 'wt', 5], ['spec', 'spec', 5], ['top', 'top', 6], ['t50', '0-50%', 6], ['t90', '0-90%', 6], ['R90', 'R90°', 6], ['vTurn', 'v@90°', 6], ['t180', 't180', 5], ['mud', 'mud', 6], ['up', 'uphill', 6], ['down', 'down', 6], ['road', 'road', 6], ['clipYaw', 'clipR', 6], ['clipV', 'clipV%', 6], ['esc', 'esc', 5], ['crowdV', 'crowd%', 7], ['crowdH', 'nudge°', 7], ['nan', 'NaN', 4], ['hits', 'hits', 5], ['maxYaw', 'maxYaw', 7]];
   const fmt = (v, w) => String(v === null || v === undefined || Number.isNaN(v) ? '-' : v).padStart(w);
   console.log(cols.map(c => c[1].padStart(c[2])).join(' ')); for (const r of rows) console.log(cols.map(c => fmt(r[c[0]], c[2])).join(' '));
-  console.log('units: px and px/s. spec = the machine\'s listed top speed. R90 = swing radius after a 90° stick change at full speed. t180 = seconds until it drives the other way. mud/uphill/down/road = settled speed. clipR = peak yaw rate (rad/s) after clipping a rock with the front corner, clipV% = speed kept. crowd% = lowest speed while ploughing through 30 sludges, nudge° = heading change.');
+  console.log('units: px and px/s. spec = the machine\'s listed top speed. R90 = swing radius after a 90° stick change at full speed. t180 = seconds until it drives the other way. mud/uphill/down/road = settled speed. clipR = peak yaw rate (rad/s) after clipping a rock with the front corner, clipV% = speed kept. crowd% = lowest speed while ploughing through 30 sludges, nudge° = heading change. esc = seconds to get round a boulder you are pinned against, stick held into it (12 = never).');
   if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify(rows, null, 1));
   if (errs.length) console.log('page errors', errs.slice(0, 5));
   await b.close(); srv.close(); })().catch(e => { console.error(e); process.exit(1); });

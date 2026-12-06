@@ -2,6 +2,23 @@
 
 All notable changes to HORDEFALL. Play the latest version at https://drenog256.github.io/hordefall-play/
 
+## Unreleased (branch feel-v6)
+
+### Driving
+- Every machine pulls away at its own pace. 0 to 90% of top speed now takes from about 1 s (crab) to 2.7 s (fortress), where all of them took under 0.9 s before. Top speeds and brakes stay the same.
+- Each drive pulls in its own way: wheels ease off toward top speed, treads pull hard from a standstill, hovers spool up with a lag, walkers reach their pace quickly. Roads still give 8% more top speed.
+
+### Damage and armor
+- Hits come from a side. Each one lands on the outermost part on that side of the machine.
+- Armor plates catch 60% of a hit on their side (more for rarer plates), with a tink, sparks and a grey number. They dent, break when worn through and fix themselves after a quiet moment. Plates no longer cut damage from every side, so they belong on the outside.
+- A ram plow up front takes half of a frontal hit. A weapon hit on the outside can jam for a moment, an acid tank can leak, an ammo rack can go off.
+- The garage draws the shell around the grid, steel where armor covers it and red where it is bare, and shows how much of it is covered. Fragile parts on the outside get a warning.
+- The starting kit puts its armor on the outside but leaves the nose and tail free for plows, flamers, lights and mines.
+
+### Look
+- Parts look like mounted hardware instead of coloured tiles: steel plates with rivets whose rim stands past the hull, a plow blade and flamer nozzle past the nose, a striped mine hatch at the tail, engines with exhaust pipes that smoke when you accelerate.
+- The rocket pod turns toward its targets like the other gun heads. The tesla coil crackles. The scrapyard cards show the gun heads too.
+
 ## 0.5.0 (2026-12-06)
 
 ### Driving

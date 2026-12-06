@@ -1,6 +1,6 @@
 # HORDEFALL: game design notes
 
-State of version 0.5.0. These notes describe what the game does and why. The exact numbers live in `index.html`; the names in `code` point to them.
+State of version 0.5.0, plus the branch `feel-v6` (pull-away, damage model, part looks). These notes describe what the game does and why. The exact numbers live in `index.html`; the names in `code` point to them.
 
 ## The feel we are after
 
@@ -19,17 +19,19 @@ Early Vampire Survivors, on wheels. You start squishy and do not know what to do
 - **Four races, nine chassis.** Orcs: buggy, hauler (wheels), crawler (treads). Goblins: kart (wheels), crab (legs). Lizardfolk: skimmer, dart (hover). Ogres: walker (legs), fortress (treads). Orcs are free; the others cost 150, 400 and 900 scrap.
 - **Generated in the scrapyard.** Three offers per visit, rolled from trade-off traits and ranked Junk to Legendary. The rank odds depend on the race's prestige (see below).
 - **Grid building.** Parts from crates are puzzle pieces on the chassis grid and only work when linked to the cockpit. Once you drive on, they are welded in place. Roadside garages let you rearrange for scrap.
+- **Looks.** In the game and on the scrapyard cards, parts are drawn as hardware on mounts: plates whose rim stands proud of the hull, gun heads that turn toward their target (turret, rail, tesla, rocket pod, searchlight), a plow blade and flamer nozzle past the nose, a mine hatch at the tail, engines with exhaust pipes that smoke under throttle. The garage keeps the plain coloured tiles so the grid stays readable.
 
 ## Driving (the v2 model, `DRIVE`)
 
 - **Fixed 120 Hz physics substeps**, drawn interpolated.
-- **Wheels:** a tire model with grip that can break into a slide, plus a driver layer. The driver brakes into tight corners, commits to a U-turn direction and backs out when pinned.
-- **Treads:** skid steering, can pivot on the spot, mud hurts less.
-- **Hover:** thrust along the heading, capped side grip, so it drifts in fast turns and ignores mud.
+- **Pull-away:** each chassis has its own pull (`CHASSIS[].pull`): how hard it accelerates, apart from top speed and brakes. Time to 90% of top speed on flat ground runs from about 1 s (crab) to 2.7 s (fortress). Roads give +8% top speed.
+- **Wheels:** a tire model with grip that can break into a slide, plus a driver layer. They pull strongly from a stop and ease off toward top speed. The driver brakes into tight corners, commits to a U-turn direction and backs out when pinned.
+- **Treads:** skid steering, can pivot on the spot, pull hard from a standstill, mud hurts less.
+- **Hover:** thrust along the heading that spools up with a lag, capped side grip, so it drifts in fast turns and ignores mud.
 - **Legs:** no slip. They walk toward the stick, ogres wade through mud.
 - **Collisions:** the machine is three circles along its axis. Rock contacts give an impulse at the contact point, so a clipped corner spins you. Enemies have a small mass, and crowds slow and nudge you.
 - **Mud** is a depth field from 0 to 1. The slowdown comes from grip and drag, not a speed cap.
-- **Hills:** a heightfield shades the ground (hillshade, lit from the top left). Slopes do not change the driving yet.
+- **Hills:** a heightfield shades the ground (hillshade, lit from the top left). Slopes do not change the driving yet. When they do, check the slope force: with the softer pull, the test slope (.15) slows a fortress to about 27 px/s.
 - **Controls:** the touch stick appears where the thumb lands and stays there. It only follows a thumb that wanders more than 2.6 ring widths away. Its angle is smoothed near the centre. Desktop keys are car-style by default, with map-style in Options.
 - **Legacy model:** the 0.4 handling stays available as `?drive=legacy` for comparison.
 - **Test:** `tools/test/drive.mjs` measures every chassis in both models.
@@ -40,6 +42,24 @@ Early Vampire Survivors, on wheels. You start squishy and do not know what to do
 - **Passive items** show with their level under the weapons: Overcharge, Coolant Loop, Wide Load, Reinforced Hull, Auto-Repair, Tractor Field, Blast Plating, Slow Burn and Lucky Dice.
 - **The horde:** sludgelings, husks, bloats (split on death), bog trolls (regenerate), droplets and sporelings (glow at night). Elites are bigger and drop crates, every other one or every one when HUNTED.
 - **XP shards** are blue, and the pickup range starts small.
+
+## Damage and armor (`damagePlayer`, `ARM`)
+
+Every hit comes from a direction: contact from the enemy that hits hardest, crashes from the front, a colossus stomp from its centre. The hit lands on the outer cell of the hull on that side (`shellCells`: 32 directions, worked out per chassis).
+
+| What sits there | What happens |
+|---|---|
+| Armor plate | catches 60% of the hit (+5% per rarity step), sparks and a tink, the number shows grey |
+| Ram plow | catches 50% |
+| A weapon | 40% chance it jams for 0.9 s |
+| Acid tank | 30% chance it leaks (more with some vehicle traits) |
+| Ammo rack | 30% chance it goes off: the hit does 1.5× |
+| Bare hull or anything else | the full hit |
+
+- **Plates wear.** Each has (12 + 10 per cell) × rarity HP. Hits use it up and dents show. At 0 the plate is breached and stops catching hits. After 2.5 s without a hit it repairs itself at 5 HP/s.
+- **Placement matters.** Armor only helps on the side it sits on, so a plate belongs on the outside. Fragile parts on the outside get a warning, and so do they in the garage. The garage draws the shell around the grid: steel where armor covers it, red dashes where it is bare, and shows the share of the shell covered.
+- **Still global:** chassis armor, vehicle traits, the Plating upgrade and Reinforced Hull cut every hit.
+- **Auto-placement** (starting kit) puts armor where it closes most of the shell, the front counting extra, but keeps it off the nose and tail cells so plows, flamers, lights and mines still fit.
 
 ## Scrap: the one currency
 
