@@ -1801,7 +1801,7 @@ const DRIVE = {
   stuckV: 10, stuckT: .25, backT: .9, backPow: .7, backTop: .4, pivT: .8, pivR: 2.6, commitA: 2.4, // pinned (throttle on, under stuckV for stuckT s): back out for up to backT s, nose swinging toward the stick; blocked behind too: pivot on the spot (pivR rad/s)
   hb: false, test: null, stats: { hits: 0 }, shove: 210,          // shove: a colossus stomp's push for a machine of weight 8 (heavier ones move less) stats: { hits: 0 }, acc: 0, hv: 0,
 };
-{ const q = new URLSearchParams(location.search).get('drive'); if (q && DRIVE.models.includes(q)) DRIVE.model = q; }
+{ const u = new URLSearchParams(location.search), q = u.get('drive'); if (q && DRIVE.models.includes(q)) DRIVE.model = q; if (u.has('hillshade')) DRIVE.hillshade = true; }   // ?drive=legacy, ?hillshade
 const dWt = () => { const ch = CHASSIS[VEH.ch]; return (ch.wt + (VEH.st.W - ch.wt) / 3) * DRIVE.weight; };   // parts count a third
 const dIz = () => { const L = VEH.st.rad * 1.4; return L * L / 4 * (.9 + dWt() * .04); };
 /* the ground under a point: mud depth 0..1, road, slope (the height gradient; off until the terrain look is in) */
@@ -2972,7 +2972,7 @@ function boot(){
   document.addEventListener('visibilitychange', () => { if (!AU.ctx) return;
     if (document.hidden){ try { AU.ctx.suspend(); } catch (e) {} if (AU.fileEl) AU.fileEl.pause(); }
     else { try { AU.ctx.resume(); } catch (e) {} if (AU.fileEl) AU.fileEl.play().catch(() => {}); } });
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) && document.querySelector('link[rel=manifest]')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && !/githack\.com$/.test(location.hostname) && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) && document.querySelector('link[rel=manifest]')) navigator.serviceWorker.register('sw.js').catch(() => {});
   requestAnimationFrame(frame);
 }
 window.HFT = { getChunk, roadHy, roadDist, terrainAt, OBS: () => OBS, biomeAt, mudAt, heightAt, slopeAt, hRaw, cam };
