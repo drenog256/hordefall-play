@@ -2,7 +2,7 @@
 
 All notable changes to HORDEFALL. Play the latest version at https://drenog256.github.io/hordefall-play/
 
-## Unreleased (branch feel-v6)
+## 0.6.0 (2026-12-06)
 
 ### Driving
 - Every machine pulls away at its own pace. 0 to 90% of top speed now takes from about 1 s (crab) to 2.7 s (fortress), where all of them took under 0.9 s before. Top speeds and brakes stay the same.
@@ -18,6 +18,9 @@ All notable changes to HORDEFALL. Play the latest version at https://drenog256.g
 ### Look
 - Parts look like mounted hardware instead of coloured tiles: steel plates with rivets whose rim stands past the hull, a plow blade and flamer nozzle past the nose, a striped mine hatch at the tail, engines with exhaust pipes that smoke when you accelerate.
 - The rocket pod turns toward its targets like the other gun heads. The tesla coil crackles. The scrapyard cards show the gun heads too.
+
+### Updates
+- On a slow connection the app could keep starting an old version: after 4 s it showed the saved copy and dropped the download. Now the download finishes in the background and replaces the saved copy, so the next start has the new version.
 
 ## 0.5.0 (2026-12-06)
 
