@@ -1,7 +1,7 @@
 {
   "name": "HORDEFALL",
   "short_name": "HORDEFALL",
-  "description": "Machines vs. the horde: drive generated vehicles through the Sunset Wasteland and survive the Glowmarsh night.",
+  "description": "Machines vs. the horde: drive generated vehicles through four worlds, survive the night and face the Overseer.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

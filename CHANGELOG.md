@@ -2,6 +2,77 @@
 
 All notable changes to HORDEFALL. Play the latest version at https://drenog256.github.io/hordefall-play/
 
+## 0.8.0 (2026-12-06)
+
+### Seedship Ω-7, the fourth world
+- **Seedship Ω-7** opens when you reach the dropship in Thornwood (achievement DEEP ROOTS). It is an abnormally big ship: corridors on a grid, landing bays, rows of breeding vats, pillar halls, cargo bays, machinery, reactors and glass floors over open space. At night the lights go red, the vats glow green and the reactors pulse.
+- Enemies have +40% health there, and scrap pays +60%.
+- **The Overseer** wakes at 10:00 on the seedship, in place of the last vat colossus. It is a huge floating eye with lilac tentacles, and it is hard to kill:
+  - It sweeps a gaze beam across the deck (red dashes warn you first).
+  - It slams tentacles down on marked circles that follow where you are going.
+  - It fires rings of eye bolts, opens the vats to call in drones and wardens, and pulls you in.
+  - While its eye is shut it takes almost no damage.
+  - At two thirds and one third of its health it gets faster and meaner. In the last third it fires two beams.
+- A boss bar shows its health. Aimed weapons go for it when it is in range, and shots aimed at it fly over the horde.
+- Killing it drops a hoard crate, a lot of scrap and two Brood Eggs, and the dropship comes at once (achievement OVERSEER DOWN, +3 eggs).
+
+### New enemies per world
+- **Old Haven:** gutter hounds that lunge at you, and spitters that keep their distance and spit acid.
+- **Thornwood:** spore moths that fly over everything and glow, and barkbacks that shrug off half of every hit unless they burn.
+- **Seedship:** vat drones that fly and shoot bolts, and armored wardens that charge. Gutter hounds are aboard too.
+- Elites can be world types. Enemy shots are stopped by rocks and walls, and they can hit your tow crate.
+
+### Power instead of the cockpit link
+- Parts no longer need to touch the cockpit. Weapons and lights need **power** instead (⚡ 1 to 3 each).
+- Every chassis brings 4 or 5 power, better ranks bring up to 3 more, and every 5 levels in a run add 1.
+- **Power cells** come from crates, more often when you are short on power. They give +3, +4 or +5 power by rarity, but they are heavy, and a hit on one does 1.8× damage.
+- Without enough power, the parts bolted on last go dark (NO POWER in the garage).
+
+### Starter weapons per race
+- Each race starts with its own weapons, and every machine in the scrapyard comes with one of them (from the ones you have unlocked): orcs an acid sprayer, turret, flamer, plow or mines; goblins a turret, rockets, mines or flamer; lizardfolk drones, a tesla coil, turret, acid sprayer or railgun; ogres a plow, thumper, turret or flamer. A worse machine can be worth it for the weapon.
+
+### Tow crate
+- Parts you are not using ride in a **tow crate** on a rope behind your machine, on a small grid.
+- The horde can hit the crate. If it breaks, the parts in it are lost. A roadside garage builds a new one.
+- A loaded crate is heavy and slows your acceleration. It leaves drag marks.
+- Drop it in the garage for XP if you do not want it any more.
+- The new upgrade TOW CRATE makes it bigger and tougher (2×2 up to 4×3). At the top level it becomes a built-in trunk that nothing can reach.
+
+### Super weapons
+- Max out two matching weapons, put them next to each other with power, and the next supply crate may hold a fusion: **UPGRADE AVAILABLE · SUPER WEAPON**, with a short animation.
+- Four fusions are hidden in the game. Finding them is up to you.
+
+### Achievements
+- New: DEEP ROOTS, OVERSEER DOWN, and five hidden ones. Hidden achievements show as ??? until you get them.
+
+### Death and sound
+- When your hull breaks, your machine explodes and burns out, time slows, the music sinks under water, and the screen fades slowly into the results.
+- Under a quarter hull the music muffles and you hear your heartbeat.
+- **New music, darker and in minor keys:** one theme for the menus, one for each world, a night version of each, and one for the Overseer. Each world has its own sound underneath: wind, city rumble, rustling leaves, the ship's hum. At night: a siren over the city, crickets in the forest, alarms on the ship.
+- New sounds for the new enemies and every move of the Overseer.
+
+### Scrapyard
+- Each offer shows its stats with numbers and bars: hull, speed, acceleration, handling, lights, power and weight. Green and red show how it compares with the other two.
+- The starter weapon shows on each card. Prestige shows its level, XP and rank odds in numbers.
+- A locked race shows what it brings before you recruit it.
+
+### Driving
+- Tires leave skid marks on sand, salt flats, forest floor and grass.
+
+### Phone
+- The camera is a little closer, and the HUD is a little smaller.
+- **Garage:** the part you hold sits on the grid as a ghost, with its name on top. Drag it with your finger and let go to bolt it on. Tap a loose part to pick it up. The grid keeps its size, and on a phone on its side it stays on the left while the rest scrolls on the right.
+- The page itself no longer zooms when you tap quickly or pinch.
+
+### Options
+- MAX ENEMIES is gone. The game decides how many enemies there are.
+
+### About
+- A new ABOUT page in the hub: who made HORDEFALL and why, with a link to VATBORN.
+
+### Developer menu
+- A new DEVELOPER entry in the hub: scrap and egg cheats, unlock worlds, races, parts or everything, max upgrades and prestige, god mode, a later start time and more XP. In the pause menu: skip a minute, level up, drop a crate, call the boss, heal. **The cheats change your save.**
+
 ## 0.7.0 (2026-12-06)
 
 ### Worlds

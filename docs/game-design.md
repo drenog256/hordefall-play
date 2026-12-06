@@ -1,6 +1,6 @@
 # HORDEFALL: game design notes
 
-State of version 0.7.0. These notes describe what the game does and why. The exact numbers live in `index.html`; the names in `code` point to them.
+State of version 0.8.0. These notes describe what the game does and why. The exact numbers live in `index.html`; the names in `code` point to them.
 
 ## The feel we are after
 
@@ -10,9 +10,9 @@ Early Vampire Survivors, on wheels. You start squishy and do not know what to do
 
 - **15 minutes** (`RUN_END = 900`). One wave per minute, each with a name (`WAVES`). On phones a short call announces each wave.
 - **Day and night.** Dusk starts at 06:00 and full night falls at 09:00, both 30 s earlier per heat level. At night aimed weapons only hit what is lit: headlights, flares, glowing spores, acid, burning oil drums.
-- **Vat colossi** arrive at 04:00, 08:00 and 12:00 (`COLOSSI`). Each drops a hoard crate, scrap and, half the time, a Brood Egg (always from 11:30 on).
+- **Vat colossi** arrive at 04:00, 08:00 and 12:00 (`COLOSSI`). Each drops a hoard crate, scrap and, half the time, a Brood Egg (always from 11:30 on). On the seedship the Overseer wakes at 10:00 instead of the third colossus.
 - **Extraction.** At 15:00 a dropship lands nearby. Drive into its zone and hold on to be lifted out. A survivor can then stay in service (veteran star, higher rank, more heat) or retire (heirloom trait for the next scrapyard roll, prestige for the race).
-- **Death** ends the pilot. The pilot joins the lineage either way.
+- **Death** ends the pilot. The pilot joins the lineage either way. The machine explodes and burns out in slow motion (`startDeath`, `dieUpdate`), the music sinks under a low-pass filter, and the results fade in after about 3 s. Under a quarter hull the music muffles and a heartbeat plays (`lowHpUpdate`).
 
 ## Worlds (`WORLDS`, `WDEF`)
 
@@ -23,8 +23,9 @@ Every world has the same run: 15 minutes, dusk at 06:00, night at 09:00, colossi
 | Mal-Bago | sand, salt flats, red canyons, scrap fields, winding roads, mud | from the start | ×1 | ×1 |
 | Old Haven | a ruined city on a street grid | you reach the dropship on Mal-Bago | ×1.12 | ×1.2 |
 | Thornwood | an old forest with dirt trails and bogs | you reach the dropship in Old Haven | ×1.25 | ×1.4 |
+| Seedship Ω-7 | vat decks on a corridor grid | you reach the dropship in Thornwood | ×1.4 | ×1.6 |
 
-- **Unlocks** are the achievements EXTRACTED (Mal-Bago) and CITY LIGHTS (Old Haven). Extractions are counted per world (`M.wext`), and so is the best time (`M.wbest`). Saves from before 0.7 count their old extractions as Mal-Bago ones. `?worlds` opens every world for testing.
+- **Unlocks** are the achievements EXTRACTED (Mal-Bago), CITY LIGHTS (Old Haven) and DEEP ROOTS (Thornwood). Extractions are counted per world (`M.wext`), and so is the best time (`M.wbest`). Saves from before 0.7 count their old extractions as Mal-Bago ones. `?worlds` opens every world for testing.
 - **Old Haven:**
   - **Streets** run along every chunk edge, 92 px wide plus sidewalks, and every third one is a 140 px avenue. Each chunk is one block: a tower, two or four buildings with alleys of about 60 to 85 px between them, a park, a car lot (now and then a garage), or a ruin with rubble. The four blocks around the start are a plaza.
   - **Buildings** are boxes: they collide as rectangles with rounded corners (`cpt`), and their roofs sit a little above the footprint with the street face showing below. They are drawn as shapes every frame, not as sprites, to save memory on phones.
@@ -33,13 +34,39 @@ Every world has the same run: 15 minutes, dusk at 06:00, night at 09:00, colossi
   - **Biomes:** glades (open, flowers), woods, deep woods (trees closer together) and bogs (mud pools, dead trees).
   - **Obstacles:** trees keep a gap a machine fits through, and a few are mossy rocks and fallen logs. Ogres smash trees, logs and planters like rocks.
   - **At night,** firefly swarms drift about and light up the ground around them.
-- **Spawning:** enemies, drums, crates and the dropship zone never appear inside a building or tree. In the city the dropship lands on a crossing.
+- **Seedship Ω-7** (`shipBlock`, `shipChunk`, `drawShipChunk`):
+  - **Blocks** on the city's corridor grid: a landing bay around the start, breeding vats (some broken, leaking acid), pillar halls, cargo bays with containers (now and then a garage), machinery, reactors ringed by pillars, and windows: glass floor over stars and now and then a planet.
+  - **At night,** red emergency lamps sit on the corners (some dead, some flickering), the vats glow green and the reactors pulse cyan.
+  - **The Overseer** (`spawnOverseer`, `ovUpdate`, `drawOverseer`) wakes at 10:00 (`G.ovAt`). Health 3,400 × 0.6 × `G.hpMul` (about 21k at 10:00). It hovers on an orbit about 265 px from you and ignores walls. Attacks, picked at random without repeating:
+    - gaze beam: a dashed warning line, then a sweeping beam, two beams in the last third
+    - tentacle slams: 4 to 8 marked circles, the first on where you are going
+    - eye bolts: rings of 16 to 24, one more ring per phase
+    - the vats open: drones and wardens appear, and its eye shuts (damage ×0.15)
+    - tractor pull: from phase 2
+  - **Phases** at 66% and 33% health make it faster and call a wave. Aimed weapons favour it in range (`nearest`), and shots aimed at it fly over the horde and the walls. The kill drops a hoard crate, 4× colossus scrap and two eggs, and starts the extraction.
+- **World enemies** (`WFAM`): each world adds two types to the families, weighted up over the run. Elites can be world types too.
+
+  | Enemy | World | Health | Trait |
+  |---|---|---|---|
+  | Gutter hound | Old Haven, seedship | 30 | lunges when close |
+  | Spitter | Old Haven | 52 | keeps its distance, spits acid (8) |
+  | Spore moth | Thornwood | 26 | flies over everything, glows |
+  | Barkback | Thornwood | 150 | takes half damage unless it burns |
+  | Vat drone | seedship | 40 | flies, shoots bolts (7) |
+  | Warden | seedship | 170 | armor 40%, charges |
+
+  Enemy shots (`EB`) are stopped by walls and rocks and can hit the tow crate.
+- **Spawning:** enemies, drums, crates and the dropship zone never appear inside a building or tree. In the city and on the ship the dropship lands on a crossing.
 
 ## Machines
 
 - **Four races, nine chassis.** Orcs: buggy, hauler (wheels), crawler (treads). Goblins: kart (wheels), crab (legs). Lizardfolk: skimmer, dart (hover). Ogres: walker (legs), fortress (treads). Orcs are free; the others cost 150, 400 and 900 scrap.
 - **Generated in the scrapyard.** Three offers per visit, rolled from trade-off traits and ranked Junk to Legendary. The rank odds depend on the race's prestige (see below).
-- **Grid building.** Parts from crates are puzzle pieces on the chassis grid and only work when linked to the cockpit. Once you drive on, they are welded in place. Roadside garages let you rearrange for scrap.
+- **Grid building.** Parts from crates are puzzle pieces on the chassis grid. Once you drive on, they are welded in place. Roadside garages let you rearrange for scrap.
+- **Power** (`PWR`, `CHPW`, `RKPW`, `CELLPW`): weapons and lights cost ⚡ 1 to 3 (turret 2, tesla, rockets and rail 3). A chassis gives 4 or 5, the rank +0 to +3, and every 5 levels in a run +1 (`G.pwB`). Power cells (crate parts, offered more when you are short) add 3 / 4 / 5 by rarity, weigh 6 and take 1.8× damage when hit. When power runs out, the parts bolted on last go dark.
+- **Starter weapons** (`STARTW`, `kitFor`): each race has a pool, each yard offer rolls one weapon from the unlocked ones, and the kit around it depends on the race.
+- **Tow crate** (`G.tow`, `TOWD`, `towUpdate`): spare parts ride in a crate on a rope behind the machine, packed on a small grid. It has HP, enemies and shots wear it down, and when it breaks the parts are lost. Its load adds weight and costs up to 30% acceleration. Dropping it in the garage gives XP. The TOW CRATE upgrade grows it from 2×2 (50 HP) to 4×3 (150 HP); the last level is a trunk inside the machine.
+- **Fusions** (`EVO`): two weapons at level 8, both powered and side by side, can fuse. The next supply crate then offers it 65% of the time (always after a miss) with an animation. Acid Mines, Arc Cannon, Napalm Pod and Tremor Ram. Fused parts glow and get a star in the HUD.
 - **Looks.** In the game and on the scrapyard cards, parts are drawn as hardware on mounts: plates whose rim stands proud of the hull, gun heads that turn toward their target (turret, rail, tesla, rocket pod, searchlight), a plow blade and flamer nozzle past the nose, a mine hatch at the tail, engines with exhaust pipes that smoke under throttle. The hull has chamfered corners, a bevel lit from the top left, panel seams, wheel arches or track skirts or leg joints, tail lights and a rear bumper, and a grille when the nose is bare. The garage keeps the plain coloured tiles so the grid stays readable.
 
 ## Driving (the v2 model, `DRIVE`)
@@ -73,7 +100,7 @@ Every world has the same run: 15 minutes, dusk at 06:00, night at 09:00, colossi
 - **Magnet:** the pickup range is small and only grows with a Scrap Magnet on the machine. Tractor Field is only offered with one, and the Magnet Coils upgrade strengthens it.
 - **Tires** (`TIRE`) are level-up cards. Each one either fits another set (Offroad, Slicks, Spiked or Monster) or improves the one you have, up to level 3. Each level adds half the positive effect again, and the drawback stays. The name follows the drive: tires, tracks, feet or skirt. The set shows with the passives.
 - **Passive items** show with their level under the weapons: Overcharge, Coolant Loop, Wide Load, Reinforced Hull, Auto-Repair, Tractor Field, Blast Plating, Slow Burn and Lucky Dice.
-- **The horde:** sludgelings (20 HP), husks (44), bloats (66, split on death), bog trolls (196, regenerate), droplets (10) and sporelings (43, glow at night). Health grows over the run (`G.hpMul`).
+- **The horde:** sludgelings (20 HP), husks (44), bloats (66, split on death), bog trolls (196, regenerate), droplets (10) and sporelings (43, glow at night), plus the world types (see Worlds). Health grows over the run (`G.hpMul`). How many there are at once is fixed by the game (`ECAP`: 1,500 on touch screens, 3,000 elsewhere).
 - **How they come at you:** each enemy has a role. Some chase you, some aim where you will be, and some come round the side. Each one sways a little, so the horde spreads out instead of trailing you as one blob. Enemies left behind off-screen while you drive away come back from around you, often from ahead. Elites are bigger and drop crates, every other one or every one when HUNTED.
 - **XP shards** are blue, and the pickup range starts small.
 
@@ -120,7 +147,8 @@ Scrap works like gold in Vampire Survivors: you see it drop, you pick it up, and
   - **XP:** each run gives the race you drove seconds ÷ 6, +40 for extraction and +15 per colossus, ×1.5 on ULTRA. Retiring a pilot adds 80 + 40 per veteran star.
   - **Cost:** a level needs 300 / 700 / 1,200 / 1,800 / 2,500 XP, 250 / 600 / 1,100 / 1,800 / 2,700 scrap and 1 / 1 / 2 / 2 / 3 Brood Eggs.
   - **Odds:** the scrapyard ranks shift from 60 / 30 / 10 / 0 / 0 % (Junk to Legendary) at level 0 to 20 / 45 / 27 / 6.5 / 1.5 % at level 5.
-- **Achievements** unlock parts, weapons, ammo belts, radar, rerolls, banish, the workshop and the next world.
+- **Achievements** unlock parts, weapons, ammo belts, radar, rerolls, banish, the workshop and the next world. Five are hidden (`hid`) and show as ??? until earned.
+- **Developer menu** (`DEV`, `DEVA`): scrap, eggs, unlocks, maxed upgrades, god mode, a start time and an XP multiplier, plus run cheats in the pause menu. It changes the save.
 - **Workshop:** pre-load non-weapon parts per chassis with credits.
 - **Veterans and lineage:** every pilot is recorded. Survivors can be taken out again as veterans.
 - **Gone in 0.5:** Vat Marks. Old saves get 30 scrap per mark, and the two mark perks became scrap upgrades.
@@ -131,6 +159,14 @@ Scrap works like gold in Vampire Survivors: you see it drop, you pick it up, and
 - **Little text:** the HUD shows the hull, speed in km/h, weapons, passives, kills, scrap, the timer and the wave. Menus stay short.
 - **Light:** headlights only at dusk and night.
 - **Hillshade:** shades the ground by default; `?flat` turns it off.
+- **Skid marks** (`softAt`, `RUTS`): wheels and treads mark sand, salt, forest floor and grass; the tow crate leaves drag marks.
+- **Phones:** the camera zoom is fixed (a little closer than on desktop), the HUD is drawn at 84%, and the page never zooms. In the garage the held part shows as a ghost you drag; the cell size only changes with the screen width.
+
+## Sound
+
+- **Music** (`TH`): original and made in code, in minor keys. A theme for the menus, one per world, a night version of each, and one for the Overseer. Each has its tempo, four chords, a drum pattern and a lead line generated from its chords (`mkLead`). Themes change on a bar line.
+- **Under the music:** wind, city rumble, leaves or the ship's hum, and at night a siren, crickets or alarms.
+- **Sounds** for every new enemy and every Overseer move. When the hull breaks the music sinks under a low-pass filter.
 
 ## Flags and tests
 
