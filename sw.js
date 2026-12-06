@@ -1,6 +1,6 @@
 /* HORDEFALL offline worker. The game page is fetched fresh whenever there is a connection (so a new version
    arrives on the next start) and served from the cache when there is none. Icons and fonts come from the cache. */
-const CACHE='hordefall-0.3.0',FONTS='hordefall-fonts';
+const CACHE='hordefall-0.4.0',FONTS='hordefall-fonts';
 const CORE=['./','./index.html','./manifest.webmanifest','./icons/apple-touch-icon.png','./icons/icon-192.png','./icons/icon-512.png','./icons/favicon-32.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 /* the game's fonts (Latin letters only) are fetched into the cache once, so the app keeps its look offline */
