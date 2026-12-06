@@ -17,7 +17,7 @@
   --sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);color-scheme:dark}
 body.night{--edge:linear-gradient(90deg,var(--mint),var(--viol))}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:var(--ink2);color:var(--cream);font:500 14px/1.45 var(--fm);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+html,body{margin:0;height:100%;background:var(--ink2);color:var(--cream);font:500 14px/1.45 var(--fm);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 #game{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
 button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
@@ -39,11 +39,11 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .ovl>.pan{margin:auto 0}
 @media (hover:none){.key{display:none}}
 .cur{display:inline-flex;align-items:center;gap:6px;font:italic 16px var(--fa);padding:6px 12px;background:rgba(42,16,51,.86);border:2px solid var(--amber)}
-.cur.mk{border-color:var(--viol)}.cur.eg{border-color:var(--viol)}
+.cur.eg{border-color:var(--viol)}
 .prest{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0 2px;font:700 11px var(--fm);letter-spacing:.16em}.prest .pips{margin:0}.prest small{font:700 9px var(--fm);letter-spacing:.2em;opacity:.7;margin-right:-6px}
 .prest .pxp{width:120px;height:8px;background:rgba(255,255,255,.14);transform:skewX(-20deg)}.prest .pxp u{display:block;height:100%;background:var(--sun)}
 .prest .odds{display:flex;width:150px;height:8px;transform:skewX(-20deg);outline:2px solid var(--ink)}.prest .odds i{display:block;height:100%}
-.cur i{font-style:normal;color:var(--sun)}.cur.mk i{color:var(--viol)}
+.cur i{font-style:normal;color:var(--sun)}
 </style></head><body>
 <canvas id="game"></canvas>
 <style>
@@ -84,6 +84,7 @@ body.night #h-wave small{color:var(--mint)}
 #h-kills small{display:block;font:700 10px var(--fm);letter-spacing:.2em;color:var(--amber)}
 body.night #h-kills small{color:var(--mint)}
 #h-kills b{font:italic 30px/1 var(--fa)}
+#h-scr{display:flex;align-items:center;gap:7px;padding:5px 14px}#h-scr i{font-style:normal;font-size:16px;color:var(--sun)}#h-scr b{font:italic 22px/1 var(--fa)}#h-scr.pop b{animation:spop .3s ease-out}@keyframes spop{40%{transform:scale(1.3);color:var(--sun)}}
 #radar{width:132px;height:132px;display:block}
 #h-dbg{font:600 11px var(--fm);color:var(--sun);text-align:right;background:rgba(29,11,42,.7);padding:2px 6px}
 #h-clock{position:absolute;left:50%;transform:translateX(-50%);bottom:max(12px,var(--sb));text-align:center;filter:drop-shadow(3px 3px 0 var(--ink))}
@@ -99,7 +100,7 @@ body.night #h-clock b{background:linear-gradient(180deg,#fff,var(--mint));-webki
 #h-pause{width:46px;height:46px;font:italic 18px var(--fa)}
 #h-drift{position:absolute;right:max(14px,var(--sr));bottom:calc(max(14px,var(--sb)) + 64px);width:84px;height:84px;border-radius:50%;font:italic 15px var(--fa);touch-action:none}#h-drift.on{background:var(--rose);color:var(--ink)}
 #h-mute{width:46px;height:46px;padding:0}#h-mute.off{border-color:var(--rose);color:var(--rose)}
-@media (max-width:900px),(max-height:560px){#h-xp{width:150px}#h-clock b{font-size:44px}#h-bars{width:190px}#radar{width:100px;height:100px}#h-kills b{font-size:22px}#h-wave{font-size:14px}}
+@media (max-width:900px),(max-height:560px){#h-xp{width:150px}#h-clock b{font-size:44px}#h-bars{width:190px}#radar{width:100px;height:100px}#h-kills b{font-size:22px}#h-scr b{font-size:18px}#h-scr{padding:3px 10px}#h-wave{font-size:14px}}
 @media (max-height:480px) and (min-width:641px){#h-l{padding:6px 10px;gap:8px}#h-pilot{width:36px;height:43px}#h-xp{width:120px;margin:4px 0 5px}#h-l .lv{font-size:17px}#h-wp div{width:22px;height:22px}#h-wp div svg{width:13px;height:13px}#h-pv{margin-top:5px}#h-pv div{width:15px;height:15px}#h-pv div svg{width:10px;height:10px}#h-wavet{display:block;top:calc(max(16px,var(--st)) + 34px);font-size:24px}#h-wavet small{display:none}
   #h-wave{font-size:12px;padding:4px 10px}#h-wave small{display:none}#h-clock b{font-size:32px}#h-clock small{font-size:8px}#h-bars{width:170px;padding:6px 10px}#h-kills{padding:4px 10px}#h-kills b{font-size:20px}#radar{width:84px;height:84px}#h-banner{top:34%;font-size:22px}
   #h-garage{min-height:40px;padding:0 12px;font-size:14px}#h-garage small{display:none}#h-pause,#h-mute{width:40px;height:40px}#h-brake{width:76px;height:76px;bottom:calc(max(14px,var(--sb)) + 54px)}}
@@ -113,7 +114,7 @@ body.night #h-clock b{background:linear-gradient(180deg,#fff,var(--mint));-webki
   <div id="h-warn" hidden><span>⚠ VAT COLOSSUS INCOMING ⚠</span></div>
   <div id="h-banner"></div>
   <div id="h-wavet"><span></span><small></small></div>
-  <div id="h-r"><div id="h-kills" class="pn"><small>KILLS</small><b>0</b></div><canvas id="radar" width="150" height="150" hidden></canvas><div id="h-dbg" hidden></div></div>
+  <div id="h-r"><div id="h-kills" class="pn"><small>KILLS</small><b>0</b></div><div id="h-scr" class="pn"><i>⚙</i><b>0</b></div><canvas id="radar" width="150" height="150" hidden></canvas><div id="h-dbg" hidden></div></div>
   <div id="h-wave" class="pn"><small>WAVE 01</small><span>THE SLUDGE</span></div>
   <div id="h-clock"><b class="grad" id="h-time">00:00</b></div>
   <div id="h-bars" class="pn">HULL <span id="h-hullt">60/60</span><i><u id="h-hull"></u></i><div class="sp">SPEED <span><b id="h-spdt">0</b> KM/H</span><i class="d"><u id="h-spd"></u></i></div></div>
@@ -346,7 +347,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && typ
 function keyCar(){ if (OPT.keys === 'map' || IN.joy !== null) return null; const k = IN.keys;
   const st = (k.has('d') || k.has('arrowright') ? 1 : 0) - (k.has('a') || k.has('arrowleft') ? 1 : 0), th = (k.has('w') || k.has('arrowup') ? 1 : 0) - (k.has('s') || k.has('arrowdown') ? 1 : 0);
   return st || th ? { st, th } : null; }
-const TJ = { r: 54, dz: 10, full: 34 };   // touch stick: radius, dead zone, full throttle (CSS px)
+const TJ = { r: 54, dz: 10, full: 34, leash: 2.6 };   // touch stick: radius, dead zone, full throttle (CSS px)
 /* once per game step: the finger's angle is noisy close to the anchor, so it is smoothed more there and followed quickly once the drag is long */
 function inputTick(dt){ if (IN.joy === null){ IN.sa = null; return; } const l = Math.hypot(IN.jx, IN.jy) * TJ.r, raw = Math.atan2(IN.jy, IN.jx);
   if (l < TJ.dz){ IN.sa = null; return; } if (IN.sa == null){ IN.sa = raw; return; }
@@ -1086,6 +1087,8 @@ const AU = {
   zap(){ if (this.ok('zap', .08)) { this.noiseHit(this.ctx.currentTime, 'bandpass', 3200, 2.5, .16, .12, this.sfx); this.tone('sawtooth', 900, 2400, .08, .03); } },
   boom(k = 1){ if (!this.ok('boom', .07)) return; const t = this.ctx.currentTime; this.noiseHit(t, 'lowpass', 700, .5, .35 * k, .45, this.sfx); this.tone('sine', 90, 38, .35, .4 * k); },
   hurt(){ if (this.ok('hurt', .12)) this.tone('sawtooth', 180, 60, .2, .18); },
+  coin(v = 1){ if (!this.ok('coin', .05)) return; const b = v >= 20 ? 1175 : v >= 5 ? 1568 : 1976; this.tone('triangle', b, b, .06, .07); setTimeout(() => this.ctx && this.tone('triangle', b * 1.5, b * 1.5, v >= 5 ? .22 : .1, .06), 45); },
+  clank(){ if (!this.ok('clank', .1)) return; this.noiseHit(this.ctx.currentTime, 'bandpass', 1500, 2.5, .4, .2, this.sfx); this.tone('square', 240, 80, .16, .07); },
   pickup(){ if (!this.ctx) return; const t = this.ctx.currentTime; if (t - this.streakT > .5) this.streak = 0; this.streakT = t; if (!this.ok('pick', .035)) return; this.streak = Math.min(this.streak + 1, 14); this.tone('sine', 880 * Math.pow(2, this.streak / 24), 1320 * Math.pow(2, this.streak / 24), .05, .045); },
   levelup(){ if (!this.ctx) return; [0, 4, 7, 12, 16].forEach((n, i) => setTimeout(() => this.tone('triangle', mtof(74 + n), mtof(74 + n), .16, .12), i * 55)); },
   crate(){ if (!this.ctx) return; this.tone('sawtooth', 200, 1600, .5, .08); [0, 7, 12].forEach((n, i) => setTimeout(() => this.tone('square', mtof(71 + n), mtof(71 + n), .25, .06), 300 + i * 70)); },
@@ -1338,7 +1341,8 @@ function killEnemy(i){
   if (T.split){ for (let k = 0; k < T.split; k++){ const j = spawnEnemy(5, x + rr(-12, 12), y + rr(-12, 12)); if (j >= 0){ E.kx[j] = rr(-140, 140); E.ky[j] = rr(-140, 140); } } }
   if (T.glow) LIGHTS.push({ x, y, r: 110, t: 4, life: 4, col: 'spore' });
   if (el && (G.hunted || G.eliteDrops++ % 2 === 0)) dropCrate(x, y, 'elite'); // every other elite (every one when hunted)
-  if (T.boss){ dropCrate(x, y, 'boss'); if (G.t >= 690 || rnd() < .5) dropCrate(x + 55, y + 20, 'egg');   /* a Brood Egg: half the time, always from the late colossi */ for (let k = 0; k < 14; k++) dropGem(x + rr(-60, 60), y + rr(-60, 60), 10); shake(16); AU.boom(1.6); boomFx(x, y, 220); G.bossAlive = Math.max(0, G.bossAlive - 1);
+  if (!T.boss && (el || rnd() < (T.mass >= 2.5 ? SCRAPV.big : SCRAPV.kill))) dropScrap(x, y, el ? SCRAPV.elite : 1);
+  if (T.boss){ dropCrate(x, y, 'boss'); dropScrap(x, y, SCRAPV.colossus); if (G.t >= 690 || rnd() < .5) dropCrate(x + 55, y + 20, 'egg');   /* a Brood Egg: half the time, always from the late colossi */ for (let k = 0; k < 14; k++) dropGem(x + rr(-60, 60), y + rr(-60, 60), 10); shake(16); AU.boom(1.6); boomFx(x, y, 220); G.bossAlive = Math.max(0, G.bossAlive - 1);
     G.colossi++; if (G.D > .55) G.nightColossi++; banner('COLOSSUS DOWN', C.ACID); }
 }
 
@@ -1351,6 +1355,31 @@ function dropGem(x, y, v){
   const i = GM.free.length ? GM.free.pop() : GM.top++; if (i >= GMAX) return;
   GM.x[i] = x + rr(-6, 6); GM.y[i] = y + rr(-6, 6); GM.v[i] = v; GM.mg[i] = 0; GM.on[i] = 1; GM.count++;
 }
+
+/* ---- scrap, the way gold works in Vampire Survivors: bolts (1), gears (5) and big gears (20) drop now and then from the horde,
+   always from elites, colossi and crates, and from oil drums that turn up around you (ram one and it spills). They fly out a little,
+   then the magnet pulls them in. What you pick up is yours, even if you die. The run's scrap bonuses count when you pick it up ---- */
+const SCRAPV = { kill: .015, big: .07, elite: 6, colossus: 15, crate: { supply: 2, elite: 5, boss: 12 }, win: 50,
+  drumEvery: 14, drumMax: 5, drum: [[1, 50], [5, 10], [20, 1]] };   /* drum: what a broken drum spills, [value, weight] */
+let SCRAP = [], DRUMS = [];
+const scrapMul = () => VEH.st.scrap * (1 + .2 * G.heat) * (G.ultra ? 1.75 : 1) * (G.hunted ? 1.3 : 1);
+function dropScrap(x, y, n){ while (n >= 1){ const v = n >= 20 ? 20 : n >= 5 ? 5 : 1; n -= v;
+    if (SCRAP.length > 250){ SCRAP[0].v += v; continue; }
+    const a = rnd() * TAU, sp = rr(60, 170); SCRAP.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, v, t: 0, mg: 0, ph: rnd() * 9 }); } }
+function scrapUpdate(dt){ const mr = (VEH.st.rad + 22) * G.mod.magnet * VEH.st.magnet, take = VEH.st.rad * .7 + 8, f = Math.exp(-5 * dt); let got = 0;
+  for (const c of SCRAP){ c.t += dt; c.x += c.vx * dt; c.y += c.vy * dt; c.vx *= f; c.vy *= f;
+    const dx = PL.x - c.x, dy = PL.y - c.y, d = Math.hypot(dx, dy) || 1;
+    if (c.t > .3 && (c.mg || d < Math.max(mr, c.v > 1 ? mr * 1.2 : 0))){ c.mg = 1; const sp = (540 + Math.hypot(PL.vx, PL.vy)) * dt; c.vx = c.vy = 0;
+      if (d < take + sp){ c.gone = 1; G.scrapF += c.v * scrapMul(); G.scrap = Math.floor(G.scrapF + 1e-6); got = Math.max(got, c.v); } else { c.x += dx / d * sp; c.y += dy / d * sp; } } }
+  if (got){ SCRAP = SCRAP.filter(c => !c.gone); AU.coin(got); } }
+function drumsUpdate(dt){
+  if ((G.drumT -= dt) <= 0){ G.drumT = SCRAPV.drumEvery * rr(.7, 1.3);
+    if (DRUMS.length < SCRAPV.drumMax){ const a = rnd() * TAU, r = rr(520, 900), [x, y] = freeSpot(PL.x + Math.cos(a) * r, PL.y + Math.sin(a) * r, 18); DRUMS.push({ x, y, ph: rnd() * TAU }); } }
+  const hit = VEH.st.rad + 15; let gone = false;
+  for (const d of DRUMS){ const dx = d.x - PL.x, dy = d.y - PL.y, q = dx * dx + dy * dy;
+    if (q < hit * hit){ d.gone = gone = true; dropScrap(d.x, d.y, pickW(rnd, SCRAPV.drum)); burst(d.x, d.y - 8, 14, 5, 220); AU.clank(); shake(3); if (G.D > .3) LIGHTS.push({ x: d.x, y: d.y, r: 170, t: .5, life: .5, col: 'boom' }); }
+    else if (q > 2400 * 2400) d.gone = gone = true; }
+  if (gone) DRUMS = DRUMS.filter(d => !d.gone); }
 
 /* ---- projectiles: kind 0 bullet, 1 rocket ---- */
 const PMAX = 2500;
@@ -1575,6 +1604,7 @@ function lightBuild(){
   if (VEH.st.search) lgCone(PL.x, PL.y, G.searchA, 560 * (1 + .15 * (VEH.st.search - 1)), .17, .95);
   for (const l of LIGHTS) lgCircle(l.x, l.y, l.col === 'boom' ? l.r * Math.max(.2, l.t / l.life) : l.r * Math.min(1, l.t / 1.2), l.col === 'boom' ? .95 : .8);
   for (const f of FLARES) if (f.land) lgCircle(f.x, f.y, f.r * Math.min(1, f.t / 1.5), 1);
+  if (G.D > .3){ const k = sstep(.3, .55, G.D); for (const d of DRUMS) lgCircle(d.x, d.y, 150 + Math.sin(G.t * 9 + d.ph) * 8, .8 * k); }
   const x0 = LG.x0, y0 = LG.y0, x1 = x0 + w * cs, y1 = y0 + h * cs;
   let np = 0; for (const p of PUD){ if (p.x < x0 || p.x > x1 || p.y < y0 || p.y > y1 || ++np > 90) continue; lgCircle(p.x, p.y, p.r * 1.6, .5 * Math.min(1, p.life / p.max * 2)); }
   if (G.drones) for (const [x, y] of G.drones) lgCircle(x, y, 62, .75);
@@ -1759,10 +1789,10 @@ function buildModBag(){ const e = Object.entries(BASE_POOL); for (const [k, n] o
 
 /* cfg: { veh, pilot, kit, preset, heat, stress, vet } */
 function newRun(cfg){
-  enemiesReset(); gemsReset(); projReset(); partsReset(); DN = []; PUD = []; BOLTS = []; FX = []; CRATES = []; SHOCK = []; TRAIL = []; RUTS = []; LIGHTS = []; FLARES = []; LASERS = []; MINES = []; RAILS = []; RINGS = [];
+  enemiesReset(); gemsReset(); projReset(); partsReset(); DN = []; PUD = []; BOLTS = []; FX = []; CRATES = []; SCRAP = []; DRUMS = []; SHOCK = []; TRAIL = []; RUTS = []; LIGHTS = []; FLARES = []; LASERS = []; MINES = []; RAILS = []; RINGS = [];
   RUN = cfg; setupVehicle(cfg.veh, cfg.kit, cfg.preset); for (const m of VEH.mods) m.weld = true;
   const S = metaFx(), heat = cfg.heat || 0;
-  Object.assign(G, { t: 0, kills: 0, nightKills: 0, elites: 0, colossi: 0, nightColossi: 0, dealt: 0, hpMul: 1, dmgMul: 1, spdMul: 1, spawnAcc: 0, nextElite: 100, nextHorde: 210, nextSupply: 90, eliteDrops: 0, eggs: 0, flame: null, giantIx: 0, warned: -1, bossAlive: 0,
+  Object.assign(G, { t: 0, kills: 0, nightKills: 0, elites: 0, colossi: 0, nightColossi: 0, dealt: 0, hpMul: 1, dmgMul: 1, spdMul: 1, spawnAcc: 0, nextElite: 100, nextHorde: 210, nextSupply: 90, eliteDrops: 0, eggs: 0, scrap: 0, scrapF: 0, drumT: 6, flame: null, giantIx: 0, warned: -1, bossAlive: 0,
     wl: {}, wcd: {}, mod: { might: 1, rate: 1, area: 1, dur: 1, magnet: 1, speed: 1, regen: S.regen, armor: 0, luck: S.luck, drift: 0 }, cardLv: {},
     rerolls: (M.unl.reroll ? 1 + S.rerolls : 0) + VEH.st.rerolls, banish: M.unl.banish ? 1 : 0, banned: new Set(), banMode: false, pendingLv: 0,
     crates: 0, installs: 0, sinceEpic: 0, rarBag: new Bag([[0, 6], [1, 3], [2, 1]]), ocBag: new Bag([['n', 7], ['r', 3]]), lastOffer: [], held: null, drones: null, plow: null, droneA: 0,
@@ -1829,11 +1859,11 @@ const DRIVE = {
   hbGrip: .35, trTurn: .85, trSide: 1.3, trMud: .7, hoverSide: 68, hoverSlope: 1.5, legK: 2.3, legTurn: .65, slope: 430,
   eMass: .27, bumpT: .6, yawMax: 7, rest: .3, fric: .3,                      // horde mass per enemy (relative, / weight), collisions
   power: 1, grip: 1, steer: 1, assist: 1, hills: 1, mudK: 1, weight: 1, // tune-panel multipliers
-  hillshade: false, hsE: 4, hsS: 2.4, hsT: .1, hsL: .75, hsD: .7, hsLc: [255, 240, 205], hsDc: [120, 45, 50], // hillshade (a prototype, off until the terrain look is approved): exaggeration, shade, height tint, light and dark strength, colours
+  hillshade: true, hsE: 4, hsS: 2.4, hsT: .1, hsL: .75, hsD: .7, hsLc: [255, 240, 205], hsDc: [120, 45, 50], // hillshade (?flat turns it off): exaggeration, shade, height tint, light and dark strength, colours
   stuckV: 10, stuckT: .25, backT: .9, backPow: .7, backTop: .4, pivT: .8, pivR: 2.6, commitA: 2.4, // pinned (throttle on, under stuckV for stuckT s): back out for up to backT s, nose swinging toward the stick; blocked behind too: pivot on the spot (pivR rad/s)
   hb: false, test: null, stats: { hits: 0 }, acc: 0, hv: 0, shove: 210,   // shove: a colossus stomp's push for a machine of weight 8 (heavier ones move less)
 };
-{ const u = new URLSearchParams(location.search), q = u.get('drive'); if (q && DRIVE.models.includes(q)) DRIVE.model = q; if (u.has('hillshade')) DRIVE.hillshade = true; }   // ?drive=legacy, ?hillshade
+{ const u = new URLSearchParams(location.search), q = u.get('drive'); if (q && DRIVE.models.includes(q)) DRIVE.model = q; if (u.has('flat')) DRIVE.hillshade = false; }   // ?drive=legacy, ?hillshade
 const dWt = () => { const ch = CHASSIS[VEH.ch]; return (ch.wt + (VEH.st.W - ch.wt) / 3) * DRIVE.weight; };   // parts count a third
 const dIz = () => { const L = VEH.st.rad * 1.4; return L * L / 4 * (.9 + dWt() * .04); };
 /* the ground under a point: mud depth 0..1, road, slope (the height gradient; off until the terrain look is in) */
@@ -2081,7 +2111,7 @@ function gemsUpdate(dt){
       if (d < take){ GM.on[i] = 0; GM.free.push(i); GM.count--; gainXp(GM.v[i] * VEH.st.xp); AU.pickup(); } } }
 }
 function gainXp(v){ PL.xp += v; G.xpGot += v; while (PL.xp >= PL.next){ PL.xp -= PL.next; PL.lvl++; PL.next = xpNeed(PL.lvl); G.pendingLv++; } }
-function cratesUpdate(dt){ for (const k of CRATES){ k.t += dt; if (Math.hypot(PL.x - k.x, PL.y - k.y) < 40 + VEH.st.rad){ k.taken = true; if (k.kind === 'egg'){ G.eggs++; banner('BROOD EGG', C.VIOL); AU.levelup(); continue; } G.crates++; openCrate(k.kind); break; } } CRATES = CRATES.filter(k => !k.taken); }
+function cratesUpdate(dt){ for (const k of CRATES){ k.t += dt; if (Math.hypot(PL.x - k.x, PL.y - k.y) < 40 + VEH.st.rad){ k.taken = true; if (k.kind === 'egg'){ G.eggs++; banner('BROOD EGG', C.VIOL); AU.levelup(); continue; } G.crates++; dropScrap(k.x, k.y, SCRAPV.crate[k.kind] || 0); openCrate(k.kind); break; } } CRATES = CRATES.filter(k => !k.taken); }
 function effectsUpdate(dt){
   for (let i = 0; i < PA.top; i++){ if (!PA.on[i]) continue; PA.life[i] -= dt; if (PA.life[i] <= 0){ PA.on[i] = 0; PA.free.push(i); PA.count--; continue; } PA.x[i] += PA.vx[i] * dt; PA.y[i] += PA.vy[i] * dt; PA.vx[i] *= .92; PA.vy[i] *= .92; }
   for (const d of DN){ d.t -= dt; d.y -= 38 * dt; } DN = DN.filter(d => d.t > 0);
@@ -2093,13 +2123,14 @@ function effectsUpdate(dt){
   for (const m of TRAIL) m.t -= dt; if (TRAIL.length > 600) TRAIL.splice(0, TRAIL.length - 600); TRAIL = TRAIL.filter(m => m.t > 0);
   G.shake = Math.max(0, G.shake - 30 * dt); G.redT -= dt;
 }
-function shake(n){ if (OPT.shake) G.shake = Math.max(G.shake, n); }
+let buzzT = 0;
+function shake(n){ if (!OPT.shake) return; G.shake = Math.max(G.shake, n); if (TOUCH && n >= 6 && navigator.vibrate && performance.now() > buzzT){ buzzT = performance.now() + 250; try { navigator.vibrate(Math.min(40, n * 2)); } catch (e) {} } }
 
 function step(dt){
   G.t += dt; obsGather();
   playerUpdate(dt); directorUpdate(dt); if (G.state !== 'play') return;
   enemiesUpdate(dt); hashBuild(); separate(); enemyObstacles(dt); lightBuild(); contactUpdate(); if (G.state !== 'play') return;
-  weaponsUpdate(dt); stompUpdate(dt); projUpdate(dt); puddlesUpdate(dt); minesUpdate(dt); shockUpdate(dt); gemsUpdate(dt); effectsUpdate(dt); cratesUpdate(dt); if (G.state === 'play') roadshopCheck(); if (G.state === 'play') extractUpdate(dt);
+  weaponsUpdate(dt); stompUpdate(dt); projUpdate(dt); puddlesUpdate(dt); minesUpdate(dt); shockUpdate(dt); gemsUpdate(dt); scrapUpdate(dt); drumsUpdate(dt); effectsUpdate(dt); cratesUpdate(dt); if (G.state === 'play') roadshopCheck(); if (G.state === 'play') extractUpdate(dt);
   if (G.state === 'play' && G.pendingLv > 0) openLevelUp();
 }
 
@@ -2149,20 +2180,23 @@ function crateOffer(kind){
   keys.length = Math.min(3, keys.length); keys.sort(() => rnd() - .5);
   return { rar, kind, mods: keys.map(k => newMod(k, rar)) };
 }
-/* ===== META: save, Scrap + Vat Marks, upgrades, vat perks, unlocks (achievements), scrapyard, veterans, lineage, workshop ===== */
+/* ===== META: save, scrap, upgrades, race prestige, unlocks (achievements), scrapyard, veterans, lineage, workshop ===== */
 const SAVE_KEY = 'hordefall.save.v2';
 const BASE_BP = ['turret', 'sprayer', 'plow', 'flamer', 'mines', 'armor', 'tank', 'engine', 'magnet'];
-function freshMeta(){ return { v: 2, scrap: 0, marks: 0, runs: 0, kills: 0, nightKills: 0, elites: 0, colossi: 0, nightColossi: 0, crates: 0, installs: 0, time: 0, maxCombo: 0,
-  best: { time: 0, kills: 0 }, shop: {}, perks: {}, unl: {}, ach: {}, species: { orc: true }, bp: Object.fromEntries(BASE_BP.map(k => [k, 1])), presets: {}, useLoadout: true,
+function freshMeta(){ return { v: 2, scrap: 0, runs: 0, kills: 0, nightKills: 0, elites: 0, colossi: 0, nightColossi: 0, crates: 0, installs: 0, time: 0, maxCombo: 0,
+  best: { time: 0, kills: 0 }, shop: {}, unl: {}, ach: {}, species: { orc: true }, bp: Object.fromEntries(BASE_BP.map(k => [k, 1])), presets: {}, useLoadout: true,
   yard: null, vets: [], lineage: [], life: 0, heir: null, sel: 'orc', bought: 0, mutOn: {}, extracts: 0, prest: {}, eggs: 0 }; }
 const M = freshMeta();
 function loadMeta(){ try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s && s.v === 2){ Object.assign(M, freshMeta(), s); } } catch (e) {}
-  if (M.perks.yard){ for (let l = 0; l < M.perks.yard; l++) M.marks += 1 + Math.floor(l / 2); M.perks.yard = 0; }   /* Yard Contacts became race prestige: refund its marks */
+  if (M.perks || M.marks !== undefined) migrateMarks();
   for (const k of BASE_BP) M.bp[k] = 1; for (const a of ACH) if (M.ach[a.id]) for (const u of a.unl) M.unl[u] = 1; checkAch(); }
+/* 0.5: Vat Marks are gone. Yard Favours and Workshop Bench keep their levels as scrap upgrades; Yard Contacts (now race prestige) is refunded; every mark left becomes 30 scrap */
+function migrateMarks(){ const p = M.perks || {}; let mk = M.marks || 0; for (let l = 0; l < (p.yard || 0); l++) mk += 1 + Math.floor(l / 2);
+  for (const k of ['favor', 'bench']) if (p[k]) M.shop[k] = Math.max(M.shop[k] || 0, p[k]); M.scrap += mk * 30; delete M.perks; delete M.marks; saveMeta(); }
 function saveMeta(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(M)); } catch (e) {} }
 function resetMeta(){ const f = freshMeta(); for (const k in M) delete M[k]; Object.assign(M, f); saveMeta(); }
 function exportSave(){ return 'HF2:' + btoa(unescape(encodeURIComponent(JSON.stringify(M)))); }
-function importSave(txt){ try { const s = JSON.parse(decodeURIComponent(escape(atob(txt.trim().replace(/^HF2:/, ''))))); if (!s || s.v !== 2) return false; for (const k in M) delete M[k]; Object.assign(M, freshMeta(), s); saveMeta(); return true; } catch (e) { return false; } }
+function importSave(txt){ try { const s = JSON.parse(decodeURIComponent(escape(atob(txt.trim().replace(/^HF2:/, ''))))); if (!s || s.v !== 2) return false; for (const k in M) delete M[k]; Object.assign(M, freshMeta(), s); if (M.perks || M.marks !== undefined) migrateMarks(); saveMeta(); return true; } catch (e) { return false; } }
 
 /* ---- upgrades bought with Scrap. Prices rise per level and a little with every purchase ---- */
 const SHOP = {
@@ -2174,21 +2208,17 @@ const SHOP = {
   plating: { name: 'PLATING', icon: 'shield', max: 5, base: 80, need: 'u_plating', txt: l => `−${l * 3}% damage taken`, fx: (S, l) => S.plating += .03 * l },
   luck:    { name: 'LUCK', icon: 'dice', max: 3, base: 120, need: 'u_luck', txt: l => `Better crate rarity (+${l})`, fx: (S, l) => S.luck += .5 * l },
   cd:      { name: 'COOLDOWN', icon: 'orb', max: 5, base: 90, need: 'u_cd', txt: l => `−${l * 3}% weapon cooldowns`, fx: (S, l) => S.cd *= 1 - .03 * l },
-  greed:   { name: 'GREED', icon: 'coin', max: 5, base: 80, need: 'u_greed', txt: l => `+${l * 10}% scrap after a run`, fx: (S, l) => S.greed += .1 * l },
+  greed:   { name: 'GREED', icon: 'coin', max: 5, base: 80, need: 'u_greed', txt: l => `+${l * 10}% scrap`, fx: (S, l) => S.greed += .1 * l },
   light:   { name: 'HEADLIGHTS', icon: 'sun', max: 5, base: 70, need: 'dusk', txt: l => `+${l * 8}% light range`, fx: (S, l) => S.light += .08 * l },
   rerolls: { name: 'REROLLS', icon: 'dice', max: 2, base: 150, need: 'reroll', txt: l => `+${l} level-up rerolls per run`, fx: (S, l) => S.rerolls += l },
+  favor:   { name: 'YARD FAVOURS', icon: 'dice', max: 3, base: 60, txt: l => `${l} free scrapyard reroll${l === 1 ? '' : 's'} per visit`, fx: () => {} },
+  bench:   { name: 'WORKSHOP BENCH', icon: 'wrench', max: 3, base: 100, need: 'workshop', txt: l => `${workshopCredits(l)} workshop credits`, fx: () => {} },
   revive:  { name: 'SECOND WIND', icon: 'heart', max: 1, base: 600, need: 'night', txt: () => 'Come back once per run with half hull', fx: (S, l) => S.revive = l > 0 },
 };
 const shopPrice = k => Math.round(SHOP[k].base * (1 + (M.shop[k] || 0)) * (1 + .1 * (M.bought || 0)));
-/* perks bought with Vat Marks (earned when a pilot's life ends) */
-const PERKS = {
-  favor: { name: 'YARD FAVOURS', icon: 'dice', max: 3, cost: l => 2 + l, txt: l => `${l} free scrapyard reroll${l === 1 ? '' : 's'} per visit` },
-  bench: { name: 'WORKSHOP BENCH', icon: 'wrench', max: 3, need: 'workshop', cost: l => 2 + l, txt: l => `${workshopCredits(l)} workshop credits` },
-};
 function metaFx(){ const S = { hull: 0, plating: 0, regen: 0, dmg: 0, cd: 1, spd: 0, acc: 0, magnet: 0, light: 0, luck: 0, greed: 0, rerolls: 0, revive: false };
   for (const k in SHOP){ const l = M.shop[k] || 0; if (l) SHOP[k].fx(S, l); } return S; }
 function buyShop(k){ const d = SHOP[k], l = M.shop[k] || 0, p = shopPrice(k); if (l >= d.max || M.scrap < p || (d.need && !M.unl[d.need])) return false; M.scrap -= p; M.shop[k] = l + 1; M.bought = (M.bought || 0) + 1; saveMeta(); return true; }
-function buyPerk(k){ const d = PERKS[k], l = M.perks[k] || 0, p = d.cost(l); if (l >= d.max || M.marks < p || (d.need && !M.unl[d.need])) return false; M.marks -= p; M.perks[k] = l + 1; saveMeta(); return true; }
 
 /* ---- unlocks: achievements open new parts, cards and helpers ---- */
 const ACH = [
@@ -2206,13 +2236,13 @@ const ACH = [
   { id: 'owl', name: 'NIGHT OWL', desc: 'Kill 1,500 enemies at night in total', val: () => M.nightKills, need: 1500, unl: ['laser'], rtxt: 'Laser Sight in crates' },
   { id: 'beam', name: 'IN THE SPOTLIGHT', desc: 'Kill a colossus at night', val: () => M.nightColossi, need: 1, unl: ['searchl'], rtxt: 'Searchlight in crates' },
   { id: 'dawn', name: 'EXTRACTED', desc: 'Reach the dropship on Mal-Bago', val: () => M.extracts || 0, need: 1, unl: ['radar3', 'workshop', 'm_ultra'], rtxt: 'Radar III, the Workshop and a modifier' },
-  { id: 'family', name: 'BIG FAMILY', desc: 'Lead 10 pilots', val: () => M.life, need: 10, unl: [], marks: 3, rtxt: '+3 Vat Marks' },
+  { id: 'family', name: 'BIG FAMILY', desc: 'Lead 10 pilots', val: () => M.life, need: 10, unl: [], eggs: 1, rtxt: '+1 Brood Egg' },
 ];
 const UNL_NAME = { reroll: 'REROLLS', radar1: 'RADAR I', radar2: 'RADAR II', radar3: 'RADAR III', driftking: 'DRIFT KING', banish: 'BANISH', dusk: 'HEADLIGHTS UPGRADE', night: 'SECOND WIND UPGRADE', workshop: 'WORKSHOP', m_ultra: 'ULTRA MODE', m_hunted: 'HUNTED MODE', u_regen: 'REPAIR KIT UPGRADE', u_luck: 'LUCK UPGRADE', u_plating: 'PLATING UPGRADE', u_cd: 'COOLDOWN UPGRADE', u_greed: 'GREED UPGRADE' };
 const achNum = (a, v) => a.time ? fmtTime(v) : fmtNum(v);
 const modUnlocked = k => BASE_POOL[k] !== undefined || !!M.unl[k];
 const radarLv = () => M.unl.radar3 ? 3 : M.unl.radar2 ? 2 : M.unl.radar1 ? 1 : 0;
-function checkAch(){ const out = []; for (const a of ACH){ if (M.ach[a.id] || a.val() < a.need) continue; M.ach[a.id] = 1; for (const u of a.unl) M.unl[u] = 1; if (a.marks) M.marks += a.marks; out.push(a); } return out; }
+function checkAch(){ const out = []; for (const a of ACH){ if (M.ach[a.id] || a.val() < a.need) continue; M.ach[a.id] = 1; for (const u of a.unl) M.unl[u] = 1; if (a.eggs) M.eggs += a.eggs; out.push(a); } return out; }
 
 /* ---- the scrapyard: 3 vehicles of one rank, rolled from a rank bag the Yard Contacts perk improves ---- */
 /* ===== PRESTIGE: every race levels up slowly. Runs with its machines give XP; a level costs scrap and Brood Eggs (colossi drop them).
@@ -2228,14 +2258,14 @@ function rollYard(sp){
   const w = yardOdds(sp), rank = pickW(Math.random, w.map((n, i) => [i, n])), chs = SPECIES[sp].chassis.slice().sort(() => rnd() - .5), offers = [];
   for (let k = 0; k < 3; k++){ const r = k === 2 && rank < 3 && rnd() < .15 ? rank + 1 : rank, v = genVehicle(ri(1, 2e9), sp, r, { ch: chs[k % chs.length], heir: k === 0 ? M.heir : null });
     offers.push({ v, p: genPilot(ri(1, 2e9), sp) }); }
-  M.yard = { sp, offers, free: M.perks.favor || 0 }; M.heir = null; saveMeta(); return M.yard;
+  M.yard = { sp, offers, free: M.shop.favor || 0 }; M.heir = null; saveMeta(); return M.yard;
 }
 const yardRerollCost = () => M.yard && M.yard.free > 0 ? 0 : 15;
 function rerollYard(){ const c = yardRerollCost(); if (M.scrap < c) return false; const free = M.yard ? M.yard.free : 0; M.scrap -= c; rollYard(M.sel); if (c === 0) M.yard.free = free - 1; else M.yard.free = free; saveMeta(); return true; }
 function buySpecies(sp){ const S = SPECIES[sp]; if (M.species[sp] || M.scrap < S.price) return false; M.scrap -= S.price; M.species[sp] = true; if (S.sig) M.unl[S.sig] = 1; saveMeta(); return true; }
 
 /* ---- workshop: pre-load parts before a run with credits ---- */
-const workshopCredits = (l = M.perks.bench || 0) => 3 + l;
+const workshopCredits = (l = M.shop.bench || 0) => 3 + l;
 const modCost = k => ({ weapon: 3, light: 2, tank: 2, engine: 2, armor: 1, util: 1 })[MOD[k].kind] || 1;
 const presetCost = p => (p || []).reduce((a, m) => a + modCost(m.key), 0);
 function presetFor(ch){ if (!M.unl.workshop || !M.useLoadout) return null; let p = M.presets[ch]; if (!p) return null; p = p.filter(m => MOD[m.key].kind !== 'weapon'); if (!p.length || presetCost(p) > workshopCredits() || p.some(m => !M.bp[m.key])) return null; return p; }
@@ -2246,23 +2276,22 @@ function lineageRec(status, heir){ const r = RUN; return { n: M.life, name: r.pi
 function endRun(win){
   if (RUN.stress) return { stress: true };
   const t = G.t, st = VEH.st;
-  const scrap = Math.round((G.kills * .03 + t * .06 + G.crates * 3 + G.colossi * 25 + (win ? 60 : 0)) * st.scrap * (1 + .2 * G.heat) * (G.ultra ? 1.75 : 1) * (G.hunted ? 1.3 : 1));
+  const scrap = G.scrap + (win ? Math.round(SCRAPV.win * scrapMul()) : 0);   /* what you picked up, plus the dropship's pay */
   M.scrap += scrap; M.runs++; if (win) M.extracts = (M.extracts || 0) + 1; M.kills += G.kills; M.nightKills += G.nightKills; M.elites += G.elites; M.colossi += G.colossi; M.nightColossi += G.nightColossi; M.crates += G.crates; M.installs += G.installs;
   M.time += t; M.maxCombo = Math.max(M.maxCombo, Math.floor(G.maxCombo)); const rec = t > M.best.time; M.best.time = Math.max(M.best.time, t); M.best.kills = Math.max(M.best.kills, G.kills);
   const eggs = G.eggs || 0, pxp = runPrestXp(win), psp = RUN.veh.sp; M.eggs += eggs; if (prest(psp).lv < PREST.max) prest(psp).xp += pxp;
-  let marks = 0;
-  if (!win){ marks = 1 + G.colossi; M.marks += marks; M.life++; M.lineage.unshift(lineageRec('fallen')); if (RUN.vet !== undefined) M.vets.splice(RUN.vet, 1); }
-  else marks = 0; // decided by stay / retire
+  if (!win){ M.life++; M.lineage.unshift(lineageRec('fallen')); if (RUN.vet !== undefined) M.vets.splice(RUN.vet, 1); }
   if (M.lineage.length > 60) M.lineage.length = 60;
   const newly = checkAch(); saveMeta();
-  return { scrap, marks, newly, rec, eggs, pxp, psp };
+  return { scrap, newly, rec, eggs, pxp, psp };
 }
-function vetMarks(){ return 1 + G.colossi + 1; }
-function prestigeStay(){ let vet = RUN.vet !== undefined ? M.vets[RUN.vet] : null; const marks = vetMarks(); M.marks += marks;
+/* retiring a pilot adds to their race's prestige: more for long careers */
+const retireXp = () => 80 + 40 * (RUN.vet !== undefined && M.vets[RUN.vet] ? M.vets[RUN.vet].stars : 0);
+function prestigeStay(){ let vet = RUN.vet !== undefined ? M.vets[RUN.vet] : null;
   if (!vet){ vet = { v: RUN.veh, p: RUN.pilot, stars: 0, heat: 0, runs: 0 }; M.vets.unshift(vet); if (M.vets.length > 4) M.vets.length = 4; }
-  vet.stars++; vet.heat++; vet.runs++; vet.v = { ...vet.v, rank: Math.min(4, vet.v.rank + 1) }; if (vet.v.rank > 0) vet.v.quirks = []; saveMeta(); return marks; }
-function prestigeRetire(){ const marks = vetMarks() + 2; M.marks += marks; const chips = vehChips(RUN.veh).filter(c => c.tier > 0), heir = chips.length ? chips[0].key : null;
-  M.life++; M.lineage.unshift(lineageRec('retired', heir)); M.heir = heir; if (RUN.vet !== undefined) M.vets.splice(RUN.vet, 1); saveMeta(); return { marks, heir }; }
+  vet.stars++; vet.heat++; vet.runs++; vet.v = { ...vet.v, rank: Math.min(4, vet.v.rank + 1) }; if (vet.v.rank > 0) vet.v.quirks = []; saveMeta(); }
+function prestigeRetire(){ const sp = RUN.veh.sp, xp = prest(sp).lv < PREST.max ? retireXp() : 0; prest(sp).xp += xp; const chips = vehChips(RUN.veh).filter(c => c.tier > 0), heir = chips.length ? chips[0].key : null;
+  M.life++; M.lineage.unshift(lineageRec('retired', heir)); M.heir = heir; if (RUN.vet !== undefined) M.vets.splice(RUN.vet, 1); saveMeta(); return { xp, sp, heir }; }
 /* ===== RENDER: camera, ground (sand by day, marsh by night), horde, vehicle, darkness, glowing things, overlays ===== */
 const CV = $('#game'), X = CV.getContext('2d', { alpha: false });
 let DPR = 1, VW = 0, VH = 0, ZOOM = 1, RS = 1;
@@ -2352,8 +2381,8 @@ function render(now){
       for (const m of TRAIL){ if ((Math.min(3.99, m.t / 3 * 4) | 0) !== k) continue; if (m.a === undefined){ X.fillRect(m.x - 3, m.y - 2, 6, 4); continue; } const c = Math.cos(m.a) * 5, s = Math.sin(m.a) * 5; X.moveTo(m.x - c, m.y - s); X.lineTo(m.x + c, m.y + s); any = true; }
       if (any) X.stroke(); }
     X.globalAlpha = 1; }
-  drawObstacles(x0, y0, x1, y1); if (G.extract) drawLZ();
-  if (D < .5) drawGems(x0, y0, x1, y1, 0);
+  drawObstacles(x0, y0, x1, y1); if (G.extract) drawLZ(); drawDrums(x0, y0, x1, y1);
+  if (D < .5){ drawGems(x0, y0, x1, y1, 0); drawScrap(x0, y0, x1, y1); }
   for (const k of CRATES){ const b = Math.sin(k.t * 4) * 3;
     if (k.kind === 'egg'){ X.fillStyle = 'rgba(180,140,255,.22)'; X.beginPath(); X.moveTo(k.x - 10, k.y); X.lineTo(k.x - 26, k.y - 240); X.lineTo(k.x + 26, k.y - 240); X.lineTo(k.x + 10, k.y); X.fill();
       X.fillStyle = 'rgba(42,16,51,.3)'; X.beginPath(); X.ellipse(k.x + 3, k.y + 14, 12, 5, 0, 0, TAU); X.fill(); X.save(); X.translate(k.x, k.y - 6 + b); X.rotate(Math.sin(k.t * 3) * .12);
@@ -2384,7 +2413,8 @@ function render(now){
   if (G.drones) for (const [x, y] of G.drones){ X.save(); X.translate(x, y); X.rotate(tt * 14); X.fillStyle = C.VIOL; X.strokeStyle = C.INK; X.lineWidth = 2; X.beginPath(); X.arc(0, 0, 9, 0, TAU); X.fill(); X.stroke();
     X.strokeStyle = C.CREAM; X.beginPath(); X.moveTo(-6, 0); X.lineTo(6, 0); X.moveTo(0, -6); X.lineTo(0, 6); X.stroke(); X.restore(); }
   if (D > .01){ drawDarkness(X); headlightGlow(); }
-  if (D >= .5) drawGems(x0, y0, x1, y1, 1);
+  if (D > .3) drumFlames(x0, y0, x1, y1, D);
+  if (D >= .5){ drawGems(x0, y0, x1, y1, 1); drawScrap(x0, y0, x1, y1); }
   drawGlowLife(x0, y0, x1, y1);
   if (night){ // eyes glint in the dark: one path per colour
     for (const [col, ids] of [[C.FIRE, 0], ['#ff7a5a', 1], [C.AMBER, 3]]){ X.fillStyle = col; X.beginPath();
@@ -2421,8 +2451,32 @@ function render(now){
   if (radarLv() >= 1) edgeArrows();
   if (G.extract && !G.cut) extractArrow();
   if (G.cut){ const a = clamp((G.cut.t - 1.6) / .8, 0, 1); if (a > 0){ X.fillStyle = `rgba(58,21,80,${a})`; X.fillRect(0, 0, CV.width, CV.height); } }
-  if (IN.joy !== null){ X.strokeStyle = 'rgba(255,244,224,.6)'; X.lineWidth = 2 * DPR; X.beginPath(); X.arc(IN.jox * DPR, IN.joy0 * DPR, 54 * DPR, 0, TAU); X.stroke(); X.fillStyle = 'rgba(255,179,71,.6)'; X.beginPath(); X.arc((IN.jox + IN.jx * 54) * DPR, (IN.joy0 + IN.jy * 54) * DPR, 22 * DPR, 0, TAU); X.fill(); }
+  if (IN.joy !== null){ const bx = IN.jox * DPR, by = IN.joy0 * DPR, r = TJ.r * DPR; X.fillStyle = 'rgba(42,16,51,.22)'; X.beginPath(); X.arc(bx, by, r, 0, TAU); X.fill(); X.strokeStyle = 'rgba(255,244,224,.4)'; X.lineWidth = 2 * DPR; X.stroke();
+    X.fillStyle = 'rgba(255,244,224,.35)'; X.beginPath(); X.arc(bx, by, 3 * DPR, 0, TAU); X.fill(); X.fillStyle = 'rgba(255,179,71,.7)'; X.beginPath(); X.arc(bx + IN.jx * r, by + IN.jy * r, 20 * DPR, 0, TAU); X.fill(); }
 }
+/* an oil drum: a short rusty barrel; by night it burns like a brazier */
+function drawDrums(x0, y0, x1, y1){ for (const d of DRUMS){ const x = d.x, y = d.y; if (x < x0 - 40 || x > x1 + 40 || y < y0 - 40 || y > y1 + 40) continue;
+    X.fillStyle = 'rgba(42,16,51,.3)'; X.beginPath(); X.ellipse(x + 6, y + 9, 17, 7, 0, 0, TAU); X.fill();
+    X.fillStyle = '#9a4a2a'; X.strokeStyle = C.INK; X.lineWidth = 3; X.beginPath(); X.roundRect(x - 14, y - 18, 28, 27, 5); X.fill(); X.stroke();
+    X.strokeStyle = 'rgba(42,16,51,.5)'; X.lineWidth = 2.5; X.beginPath(); X.moveTo(x - 13, y - 7); X.lineTo(x + 13, y - 7); X.moveTo(x - 13, y + 1); X.lineTo(x + 13, y + 1); X.stroke();
+    X.fillStyle = '#c96b3c'; X.strokeStyle = C.INK; X.lineWidth = 3; X.beginPath(); X.ellipse(x, y - 18, 14, 6, 0, 0, TAU); X.fill(); X.stroke();
+    X.fillStyle = 'rgba(42,16,51,.6)'; X.beginPath(); X.arc(x + 5, y - 18, 2.2, 0, TAU); X.fill();
+    if (((G.t * .5 + d.ph) % 3) < .22){ X.fillStyle = C.CREAM; X.beginPath(); X.arc(x - 7, y - 11, 2, 0, TAU); X.fill(); } } }
+function drumFlames(x0, y0, x1, y1, D){ const k = sstep(.3, .55, D); if (!DRUMS.length || k <= 0) return; X.save(); X.globalCompositeOperation = 'lighter';
+  for (const d of DRUMS){ const x = d.x, y = d.y - 20; if (x < x0 - 60 || x > x1 + 60 || y < y0 - 80 || y > y1 + 60) continue; const f = Math.sin(G.t * 13 + d.ph), g = X.createRadialGradient(x, y, 2, x, y, 46);
+    g.addColorStop(0, `rgba(255,190,90,${.5 * k})`); g.addColorStop(1, 'rgba(255,120,40,0)'); X.fillStyle = g; X.beginPath(); X.arc(x, y, 46, 0, TAU); X.fill();
+    X.fillStyle = `rgba(255,130,50,${.9 * k})`; X.beginPath(); X.ellipse(x, y - 6, 6 + f, 10 + f * 2, 0, 0, TAU); X.fill();
+    X.fillStyle = `rgba(255,236,150,${k})`; X.beginPath(); X.ellipse(x, y - 3, 3.5, 6 + f, 0, 0, TAU); X.fill(); }
+  X.restore(); }
+/* scrap: a nut for 1, a gear for 5, a big gear for 20, with a glint now and then */
+function drawScrap(x0, y0, x1, y1){ X.lineWidth = 2; X.strokeStyle = C.INK;
+  for (const c of SCRAP){ const x = c.x, y = c.y; if (x < x0 - 20 || x > x1 + 20 || y < y0 - 20 || y > y1 + 20) continue;
+    if (c.v < 5){ X.fillStyle = '#ffd25a'; X.beginPath(); for (let k = 0; k < 6; k++){ const a = k * Math.PI / 3 + .3; X.lineTo(x + Math.cos(a) * 6.5, y + Math.sin(a) * 6.5); } X.closePath(); X.fill(); X.stroke();
+      X.fillStyle = C.INK; X.beginPath(); X.arc(x, y, 2.1, 0, TAU); X.fill(); }
+    else { const r = c.v >= 20 ? 13 : 9.5, a0 = c.t * .8 + c.ph; X.fillStyle = c.v >= 20 ? '#ffe07a' : '#ffc94a'; X.beginPath();
+      for (let k = 0; k < 16; k++){ const a = a0 + k * Math.PI / 8, rr2 = k % 2 ? r * .74 : r; X.lineTo(x + Math.cos(a) * rr2, y + Math.sin(a) * rr2); } X.closePath(); X.fill(); X.stroke();
+      X.fillStyle = C.INK; X.beginPath(); X.arc(x, y, r * .3, 0, TAU); X.fill(); }
+    if (((c.t * .7 + c.ph) % 2.2) < .18){ X.fillStyle = '#fff'; X.beginPath(); X.moveTo(x + 2, y - 9); X.lineTo(x + 3.2, y - 5.5); X.lineTo(x + 6.5, y - 4.5); X.lineTo(x + 3.2, y - 3.5); X.lineTo(x + 2, y); X.lineTo(x + .8, y - 3.5); X.lineTo(x - 2.5, y - 4.5); X.lineTo(x + .8, y - 5.5); X.closePath(); X.fill(); } } }
 function drawGems(x0, y0, x1, y1, night){ const set = SPR.gem[night];
   for (let i = 0; i < GM.top; i++){ if (!GM.on[i]) continue; const x = GM.x[i], y = GM.y[i]; if (x < x0 - 20 || x > x1 + 20 || y < y0 - 20 || y > y1 + 20) continue;
     const s = set[GM.v[i] >= 20 ? 2 : GM.v[i] >= 5 ? 1 : 0]; X.drawImage(s.c, x - s.ax, y - s.ay, s.w, s.h); } }
@@ -2531,7 +2585,7 @@ const WAVES = ['THE SLUDGE', 'FIRST BLOOD', 'HUSK MARCH', 'BLOAT SEASON', 'THE C
 
 /* ---- HUD ---- */
 const H = {}; let hudT = 0, wpSig = '', pvSig = '', waveIx = -1, waveT = 0;
-function hudInit(){ for (const id of ['hull', 'hullt', 'time', 'lvt', 'dbg', 'wp', 'pv', 'pilot', 'wave', 'wavet', 'garage', 'spd', 'spdt']) H[id] = $('#h-' + id); H.xp = $('#h-xp i'); H.kills = $('#h-kills b'); H.radar = $('#radar');
+function hudInit(){ for (const id of ['hull', 'hullt', 'time', 'lvt', 'dbg', 'wp', 'pv', 'pilot', 'wave', 'wavet', 'garage', 'spd', 'spdt', 'scr']) H[id] = $('#h-' + id); H.scrn = $('#h-scr b'); H.xp = $('#h-xp i'); H.kills = $('#h-kills b'); H.radar = $('#radar');
   $('#h-pause').onclick = () => pauseGame(); { const b = $('#h-drift'), on = v => { IN.hbT = v; b.classList.toggle('on', v); }; b.addEventListener('pointerdown', e => { e.preventDefault(); on(true); }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, () => on(false)); }
    $('#h-garage').onclick = () => { if (G.state === 'play') openGarage(); }; $('#h-mute').onclick = () => { AU.init(); toggleMute(); }; muteBtn();}
 function hudReset(){ wpSig = ''; pvSig = ''; waveIx = -1; H.wavet.classList.remove('on'); H.pilot.src = pilotImg(RUN.pilot, 2); H.radar.hidden = radarLv() < 2; document.body.classList.remove('night'); }
@@ -2542,6 +2596,7 @@ function hudUpdate(dt){ { const b = $('#h-drift'), want = TOUCH && OPT.hb && G.s
   if (waveT > 0 && (waveT -= dt) <= 0) H.wavet.classList.remove('on');
   hudT -= dt; if (hudT > 0) return; hudT = .1;
   H.spdt.textContent = Math.round(Math.hypot(PL.vx, PL.vy) * KMH);
+  if (+H.scrn.textContent !== G.scrap){ H.scrn.textContent = G.scrap; H.scr.classList.remove('pop'); void H.scr.offsetWidth; H.scr.classList.add('pop'); }
   { const wi = Math.min(WAVES.length - 1, Math.floor(G.t / 60));
     // a short call when a new wave starts (on phones it is the only place the wave shows)
     if (wi !== waveIx && G.state === 'play' && !G.extract){ waveIx = wi; H.wavet.querySelector('span').textContent = G.D > .55 ? 'NIGHT' : 'WAVE ' + (wi + 1); H.wavet.querySelector('small').textContent = WAVES[wi]; H.wavet.classList.add('on'); waveT = 2.2; H.wave.classList.remove('pop'); void H.wave.offsetWidth; H.wave.classList.add('pop'); }
@@ -2802,23 +2857,23 @@ function gameOver(win){
   const res = endRun(win), p = RUN.pilot, el = $('#scr-over');
   const statsHtml = `<div class="stats">${[['SURVIVED', fmtTime(G.t)], ['LEVEL', PL.lvl], ['KILLS', fmtNum(G.kills)], ['CRATES', G.crates], ['COLOSSI', G.colossi], ['BEST', fmtTime(M.best.time)]].map(([a, b]) => `<div><small>${a}</small><span class="big">${b}</span></div>`).join('')}</div>`;
   const unl = r => r.newly && r.newly.length ? `<div class="unlk">${r.newly.map(a => `<div><b>UNLOCKED · ${a.name}</b>${a.rtxt}</div>`).join('')}</div>` : '';
-  const rewards = (r, marks) => `<div class="row" style="margin-top:14px"><span class="cur"><i>⚙</i> +${fmtNum(r.scrap)} SCRAP</span>${marks ? `<span class="cur mk"><i>◆</i> +${marks} VAT MARK${marks > 1 ? 'S' : ''}</span>` : ''}${r.eggs ? `<span class="cur eg">${icon('egg', C.VIOL, 15)} +${r.eggs} BROOD EGG${r.eggs > 1 ? 'S' : ''}</span>` : ''}${r.pxp && prest(r.psp).lv < PREST.max ? `<span class="cur">+${r.pxp} ${SPECIES[r.psp].name.slice(0, -1)} PRESTIGE</span>` : ''}</div>`;
+  const rewards = r => `<div class="row" style="margin-top:14px"><span class="cur"><i>⚙</i> +${fmtNum(r.scrap)} SCRAP</span>${r.eggs ? `<span class="cur eg">${icon('egg', C.VIOL, 15)} +${r.eggs} BROOD EGG${r.eggs > 1 ? 'S' : ''}</span>` : ''}${r.pxp && prest(r.psp).lv < PREST.max ? `<span class="cur">+${r.pxp} ${SPECIES[r.psp].name.slice(0, -1)} PRESTIGE</span>` : ''}</div>`;
   const buttons = `<div class="row" style="margin-top:18px"><button class="btn on" id="ov-a"><span>TO THE SCRAPYARD <span class="key">ENTER</span></span></button><button class="btn" id="ov-m"><span>HUB <span class="key">ESC</span></span></button></div>`;
   const bind = () => { $('#ov-a').onclick = () => openYard(); $('#ov-m').onclick = openHub; };
   if (res.stress){ el.innerHTML = `<div class="pan" style="width:min(760px,100%);text-align:center"><h2 class="ttl grad">STRESS TEST OVER</h2>${statsHtml}${buttons}</div>`; bind(); showScreen('over'); return; }
   if (!win){
     el.innerHTML = `<div class="pan" style="width:min(780px,100%);text-align:center"><h2 class="ttl grad">WRECKED</h2>
       <p class="sub">${esc(p.name)} #${p.serial} FELL AT ${fmtTime(G.t)} · ${esc(String(G.cause || 'the horde').toUpperCase())}${res.rec ? ' · NEW BEST!' : ''}</p>
-      ${rewards(res, res.marks)}${statsHtml}${unl(res)}${buttons}</div>`;
+      ${rewards(res)}${statsHtml}${unl(res)}${buttons}</div>`;
     bind(); showScreen('over'); return; }
   const vet = RUN.vet !== undefined ? M.vets[RUN.vet] : null, nextRank = RANKS[Math.min(4, RUN.veh.rank + 1)], heat = (vet ? vet.heat : 0) + 1;
   el.innerHTML = `<div class="pan" style="width:min(820px,100%);text-align:center"><h2 class="ttl grad">EXTRACTED</h2>
-    <p class="sub">${esc(p.name)} #${p.serial} MADE IT TO THE SEEDSHIP. THE OVERSEER IS WATCHING.</p>${rewards(res, 0)}${statsHtml}${unl(res)}
-    <div class="choice"><button id="ch-stay" style="--c:${C.AMBER}"><h3>STAY IN SERVICE</h3><p>+1 veteran star. ${esc(RUN.veh.name)} becomes <b style="color:${nextRank.col}">${nextRank.name}</b>. Heat ${heat}: tougher, earlier nights, +${heat * 20}% scrap. +${vetMarks()} Vat Marks. If ${esc(p.name)} dies, both are gone.</p></button>
-      <button id="ch-ret" style="--c:${C.MINT}"><h3>RETIRE</h3><p>+${vetMarks() + 2} Vat Marks. ${esc(p.name)} retires into the lineage and passes the best vehicle trait on as an heirloom: your next scrapyard roll gets it.</p></button></div></div>`;
+    <p class="sub">${esc(p.name)} #${p.serial} MADE IT TO THE SEEDSHIP. THE OVERSEER IS WATCHING.</p>${rewards(res)}${statsHtml}${unl(res)}
+    <div class="choice"><button id="ch-stay" style="--c:${C.AMBER}"><h3>STAY IN SERVICE</h3><p>+1 veteran star. ${esc(RUN.veh.name)} becomes <b style="color:${nextRank.col}">${nextRank.name}</b>. Heat ${heat}: tougher, earlier nights, +${heat * 20}% scrap. If ${esc(p.name)} dies, both are gone.</p></button>
+      <button id="ch-ret" style="--c:${C.MINT}"><h3>RETIRE</h3><p>${prest(RUN.veh.sp).lv < PREST.max ? `+${retireXp()} ${SPECIES[RUN.veh.sp].name.slice(0, -1)} PRESTIGE. ` : ''}${esc(p.name)} retires into the lineage and passes the best vehicle trait on as an heirloom: your next scrapyard roll gets it.</p></button></div></div>`;
   showScreen('over');
-  $('#ch-stay').onclick = () => { const mk = prestigeStay(); AU.levelup(); afterChoice(`${esc(p.name)} STAYS IN SERVICE`, `<span class="cur mk"><i>◆</i> +${mk} VAT MARKS</span>`); };
-  $('#ch-ret').onclick = () => { const r = prestigeRetire(); AU.levelup(); afterChoice(`${esc(p.name)} RETIRES`, `<span class="cur mk"><i>◆</i> +${r.marks} VAT MARKS</span>${r.heir ? `<span class="cur">HEIRLOOM · ${esc(r.heir.toUpperCase())}</span>` : ''}`); };
+  $('#ch-stay').onclick = () => { prestigeStay(); AU.levelup(); afterChoice(`${esc(p.name)} STAYS IN SERVICE`, `<span class="cur" style="border-color:${nextRank.col}">${esc(RUN.veh.name)} · ${nextRank.name}</span>`); };
+  $('#ch-ret').onclick = () => { const r = prestigeRetire(); AU.levelup(); afterChoice(`${esc(p.name)} RETIRES`, `${r.xp ? `<span class="cur">+${r.xp} ${SPECIES[r.sp].name.slice(0, -1)} PRESTIGE</span>` : ''}${r.heir ? `<span class="cur">HEIRLOOM · ${esc(r.heir.toUpperCase())}</span>` : ''}`); };
   function afterChoice(t, extra){ el.innerHTML = `<div class="pan" style="width:min(640px,100%);text-align:center"><h2 class="ttl grad" style="font-size:clamp(30px,5vw,52px)">${t}</h2><div class="row" style="margin-top:16px">${extra}</div>${buttons}</div>`; bind(); }
 }
 
@@ -2899,14 +2954,16 @@ function onKey(e){
   }
 }
 CV.addEventListener('pointerdown', e => { AU.init(); if (G.state === 'extract'){ skipCut(); return; } if (G.state !== 'play') return; IN.joy = e.pointerId; IN.jox = e.clientX; IN.joy0 = e.clientY; IN.jx = IN.jy = 0; IN.sa = null; try { CV.setPointerCapture(e.pointerId); } catch (er) {} });
-CV.addEventListener('pointermove', e => { if (IN.joy !== e.pointerId) return; let dx = e.clientX - IN.jox, dy = e.clientY - IN.joy0; const l = Math.hypot(dx, dy); if (l > 54){ IN.jox += dx - dx * 54 / l; IN.joy0 += dy - dy * 54 / l; dx *= 54 / l; dy *= 54 / l; } IN.jx = dx / 54; IN.jy = dy / 54; });
+CV.addEventListener('pointermove', e => { if (IN.joy !== e.pointerId) return; let dx = e.clientX - IN.jox, dy = e.clientY - IN.joy0; const l = Math.hypot(dx, dy), far = TJ.r * TJ.leash;
+  if (l > far){ IN.jox += dx - dx * far / l; IN.joy0 += dy - dy * far / l; dx *= far / l; dy *= far / l; }   /* the base only follows a thumb that wanders far off */
+  const k = Math.min(1, TJ.r / Math.max(TJ.r, Math.hypot(dx, dy))); IN.jx = dx * k / TJ.r; IN.jy = dy * k / TJ.r; });
 const joyEnd = e => { if (IN.joy === e.pointerId){ IN.joy = null; IN.jx = IN.jy = 0; } };
 CV.addEventListener('pointerup', joyEnd); CV.addEventListener('pointercancel', joyEnd);
 /* ===== HUB: main menu, scrapyard, upgrades, unlocks, lineage, workshop ===== */
-const curs = () => `<span class="cur"><i>⚙</i> ${fmtNum(M.scrap)} SCRAP</span><span class="cur mk"><i>◆</i> ${fmtNum(M.marks)} VAT MARK${M.marks === 1 ? '' : 'S'}</span>${M.eggs || Object.values(M.prest).some(P => P.lv) ? `<span class="cur eg">${icon('egg', C.VIOL, 15)} ${M.eggs}</span>` : ''}`;
+const curs = () => `<span class="cur"><i>⚙</i> ${fmtNum(M.scrap)} SCRAP</span>${M.eggs || Object.values(M.prest).some(P => P.lv) ? `<span class="cur eg">${icon('egg', C.VIOL, 15)} ${M.eggs}</span>` : ''}`;
 const backBtn = id => `<button class="btn sm" id="${id}"><span>◀ HUB <span class="key">ESC</span></span></button>`;
 let hubSel = 0;
-const HUBL = () => [['PLAY', 'MAL-BAGO', () => openWorlds()], ['UPGRADES', `${fmtNum(M.scrap)} ⚙ · ${M.marks} ◆`, () => openShop()], ['UNLOCKS', `${ACH.filter(a => M.ach[a.id]).length}/${ACH.length}`, () => openUnl()],
+const HUBL = () => [['PLAY', 'MAL-BAGO', () => openWorlds()], ['UPGRADES', `${fmtNum(M.scrap)} ⚙`, () => openShop()], ['UNLOCKS', `${ACH.filter(a => M.ach[a.id]).length}/${ACH.length}`, () => openUnl()],
   ['LINEAGE', `${M.life} PILOT${M.life === 1 ? '' : 'S'}`, () => openLin()], ['WORKSHOP', M.unl.workshop ? `${workshopCredits()} CREDITS` : '🔒 GET EXTRACTED', () => openWs()], ['OPTIONS', 'SOUND · SAVE', () => openOptions('hub')], ['HOW TO PLAY', '', () => openHelp('hub')]];
 function openHub(){ G.state = 'hub'; hudShow(false); AU.setIntensity(0); warn(false); document.body.classList.remove('night'); renderHub(); showScreen('hub'); }
 function renderHub(){
@@ -2962,7 +3019,7 @@ function startFromYard(i){ const o = M.yard && M.yard.offers[i]; if (!o) return;
 function startVet(j){ const vt = M.vets[j]; if (!vt) return; AU.init(); AU.click();
   newRun({ veh: vt.v, pilot: vt.p, kit: SPECIES[vt.v.sp].kit, preset: presetFor(vt.v.ch), heat: vt.heat, vet: j, vetRuns: vt.runs }); }
 
-/* ---- upgrades + perks ---- */
+/* ---- upgrades ---- */
 function openShop(){ G.state = 'shop'; renderShop(); showScreen('shop'); }
 function renderShop(){
   const el = $('#scr-shop'), pips = (l, n) => `<div class="pips">${Array.from({ length: n }, (_, i) => `<i class="${i < l ? 'f' : ''}"></i>`).join('')}</div>`;
@@ -2971,14 +3028,10 @@ function renderShop(){
   const shop = Object.entries(SHOP).filter(([k, d]) => !d.need || M.unl[d.need]).map(([k, d]) => { const l = M.shop[k] || 0, lock = d.need && !M.unl[d.need], max = l >= d.max, p = shopPrice(k);
     return `<div class="sh"><h4>${icon(d.icon, C.SUN, 20)} ${d.name}</h4>${pips(l, d.max)}<p>${lock ? `🔒 Unlocks with ${needName(d.need)}.` : max ? d.txt(l) + '. Maxed.' : `Next: ${d.txt(l + 1)}${l ? ` (now ${d.txt(l)})` : ''}.`}</p>
       <button class="btn sm" data-s="${k}" ${lock || max || M.scrap < p ? 'disabled' : ''}><span>${max ? 'MAXED' : lock ? 'LOCKED' : '⚙ ' + fmtNum(p)}</span></button></div>`; }).join('');
-  const perks = Object.entries(PERKS).filter(([k, d]) => !d.need || M.unl[d.need]).map(([k, d]) => { const l = M.perks[k] || 0, lock = d.need && !M.unl[d.need], max = l >= d.max, p = d.cost(l);
-    return `<div class="sh mk"><h4>${icon(d.icon, C.VIOL, 20)} ${d.name}</h4>${pips(l, d.max)}<p>${lock ? `🔒 Unlocks with ${needName(d.need)}.` : max ? d.txt(l) + '. Maxed.' : `Next: ${d.txt(l + 1)}.`}</p>
-      <button class="btn sm tl" data-p="${k}" ${lock || max || M.marks < p ? 'disabled' : ''}><span>${max ? 'MAXED' : lock ? 'LOCKED' : '◆ ' + p}</span></button></div>`; }).join('');
   el.innerHTML = `<div class="hub"><div class="hdr"><h2 class="grad">UPGRADES</h2><p>FOR ALL PILOTS.</p><span class="sp"></span>${curs()}${backBtn('s-back')}</div>
-    <div class="sec">UPGRADES · SCRAP</div><div class="shopg">${shop}${hidden ? `<div class="sh" style="opacity:.55"><h4>🔒 ${hidden} MORE</h4><p>Unlock through achievements.</p></div>` : ''}</div><div class="sec" style="color:#b48cff">VAT PERKS · VAT MARKS</div><div class="shopg">${perks}</div>
+    <div class="sec">UPGRADES · SCRAP</div><div class="shopg">${shop}${hidden ? `<div class="sh" style="opacity:.55"><h4>🔒 ${hidden} MORE</h4><p>Unlock through achievements.</p></div>` : ''}</div>
     <p class="hint">Every purchase makes all upgrades pricier.</p></div>`;
   el.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { if (buyShop(b.dataset.s)){ AU.levelup(); renderShop(); } });
-  el.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { if (buyPerk(b.dataset.p)){ AU.levelup(); renderShop(); } });
   $('#s-back').onclick = openHub;
 }
 
@@ -3051,9 +3104,9 @@ function boot(){
   requestAnimationFrame(frame);
 }
 window.HFT = { getChunk, roadHy, roadDist, terrainAt, OBS: () => OBS, biomeAt, mudAt, heightAt, slopeAt, hRaw, cam };
-window.HF = { DRIVE, dWt, PA, applyCard, hurtEnemy, inputDir, inputTick, yardOdds, prestUp, openOptions, gameOver, keyCar, RUTS: () => RUTS, TRAIL: () => TRAIL, G, PL, E, VEH, GM, OPT, M, AU, IN, BD, RUN: () => RUN, CRATES: () => CRATES, LG, newRun, step, spawnEnemy, vehCompute, bakeVehicle, openGarage, closeGarage, openCrate, openLevelUp, pickCard, takeMod, bdClick, rotateHeld,
+window.HF = { DRIVE, dWt, PA, SCRAPV, dropScrap, SCRAP: () => SCRAP, DRUMS: () => DRUMS, migrateMarks, TJ, applyCard, hurtEnemy, inputDir, inputTick, yardOdds, prestUp, openOptions, gameOver, keyCar, RUTS: () => RUTS, TRAIL: () => TRAIL, G, PL, E, VEH, GM, OPT, M, AU, IN, BD, RUN: () => RUN, CRATES: () => CRATES, LG, newRun, step, spawnEnemy, vehCompute, bakeVehicle, openGarage, closeGarage, openCrate, openLevelUp, pickCard, takeMod, bdClick, rotateHeld,
   render, resize, crateOffer, makeOffer, MOD, placeMod, liftMod, canPlace, newMod, gainXp, damagePlayer, pauseGame, openHub, openYard, openShop, openUnl, openLin, openWs, startFromYard, startVet, genVehicle, genPilot,
-  rollYard, setupVehicle, autoPlace, skipCrate, openWorlds, renderLevelUp, endRun, prestigeStay, prestigeRetire, checkAch, saveMeta, resetMeta, metaFx, lightBuild, canSee, litAt, CHASSIS, SPECIES, ETYPE, buySpecies, buyShop, buyPerk, wsClick, gameOver, resumePlay,
+  rollYard, setupVehicle, autoPlace, skipCrate, openWorlds, renderLevelUp, endRun, prestigeStay, prestigeRetire, checkAch, saveMeta, resetMeta, metaFx, lightBuild, canSee, litAt, CHASSIS, SPECIES, ETYPE, buySpecies, buyShop, wsClick, gameOver, resumePlay,
   get FPS(){ return FPS; }, get RS(){ return RS; }, get ZOOM(){ return ZOOM; } };
 boot();
 }
