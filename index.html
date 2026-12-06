@@ -85,6 +85,7 @@ body.night #h-clock b{background:linear-gradient(180deg,#fff,var(--mint));-webki
 #h-bars span{float:right;letter-spacing:.06em}
 #h-btns{position:absolute;right:max(14px,var(--sr));bottom:max(14px,var(--sb));display:flex;gap:10px;align-items:flex-end}
 #h-pause{width:46px;height:46px;font:italic 18px var(--fa)}
+#h-drift{position:absolute;right:max(14px,var(--sr));bottom:calc(max(14px,var(--sb)) + 64px);width:84px;height:84px;border-radius:50%;font:italic 15px var(--fa);touch-action:none}#h-drift.on{background:var(--rose);color:var(--ink)}
 #h-mute{width:46px;height:46px;padding:0}#h-mute.off{border-color:var(--rose);color:var(--rose)}
 @media (max-width:900px),(max-height:560px){#h-xp{width:150px}#h-clock b{font-size:44px}#h-bars{width:190px}#radar{width:100px;height:100px}#h-kills b{font-size:22px}#h-wave{font-size:14px}}
 @media (max-height:480px) and (min-width:641px){#h-l{padding:6px 10px;gap:8px}#h-pilot{width:36px;height:43px}#h-xp{width:120px;margin:4px 0 5px}#h-l .lv{font-size:17px}#h-wp div{width:22px;height:22px}#h-wp div svg{width:13px;height:13px}
@@ -103,7 +104,7 @@ body.night #h-clock b{background:linear-gradient(180deg,#fff,var(--mint));-webki
   <div id="h-wave" class="pn"><small>WAVE 01</small><span>THE SLUDGE</span></div>
   <div id="h-clock"><b class="grad" id="h-time">00:00</b></div>
   <div id="h-bars" class="pn">HULL <span id="h-hullt">60/60</span><i><u id="h-hull"></u></i></div>
-  <div id="h-btns"><button id="h-garage" class="btn" hidden><span>STASH <small></small></span></button><button id="h-mute" class="btn" aria-label="Sound off"></button><button id="h-pause" class="btn" aria-label="Pause"><span>II</span></button></div>
+  <button id="h-drift" class="btn" hidden><span>DRIFT</span></button><div id="h-btns"><button id="h-garage" class="btn" hidden><span>STASH <small></small></span></button><button id="h-mute" class="btn" aria-label="Sound off"></button><button id="h-pause" class="btn" aria-label="Pause"><span>II</span></button></div>
 </div>
 <div id="scr-hub" class="scr" hidden></div>
 <div id="scr-yard" class="scr" hidden></div>
@@ -319,13 +320,13 @@ function loadOpt(){ try { const s = JSON.parse(localStorage.getItem(OPT_KEY) || 
 function saveOpt(){ try { localStorage.setItem(OPT_KEY, JSON.stringify(OPT)); } catch (e) {} }
 
 /* ---- input ---- */
-const IN = { keys: new Set(), joy: null, jx: 0, jy: 0, jox: 0, joy0: 0, brake: false };
+const IN = { keys: new Set(), joy: null, jx: 0, jy: 0, jox: 0, joy0: 0, brake: false, hbT: false };
 addEventListener('keydown', e => {
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'Tab'].includes(e.key) && !(e.target && e.target.tagName === 'TEXTAREA')) e.preventDefault();
   IN.keys.add(e.key.toLowerCase()); onKey(e);
 });
 addEventListener('keyup', e => IN.keys.delete(e.key.toLowerCase()));
-addEventListener('blur', () => { IN.keys.clear(); IN.brake = false; if (typeof G !== 'undefined' && G.state === 'play') pauseGame(); });
+addEventListener('blur', () => { IN.keys.clear(); IN.brake = false; IN.hbT = false; if (typeof G !== 'undefined' && G.state === 'play') pauseGame(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && typeof G !== 'undefined' && G.state === 'play') pauseGame(); });
 function inputDir(){
   let x = 0, y = 0; const k = IN.keys;
@@ -861,7 +862,7 @@ function genPilot(seed, sp){ const R = rng(seed * 31 + 3), N = PNAME[sp], t = OG
 function pilotImg(p, scale = 2){ const t = OG.gen(p.seed); if (p.sp !== 'orc') t.sp = p.sp; return OG.image(t, 'warrior', scale); }
 
 /* ---- drawing: top view, nose along +x. (ox, oy) is the grid's top-left corner, cs the cell size ---- */
-function drawLoco(c, v, cs, ox, oy, ph = 0){
+function drawLoco(c, v, cs, ox, oy, ph = 0, o = {}){
   const ch = CHASSIS[v.ch], gc = ch.gc, gr = ch.gr, col = PAINT[v.t.paint], d = v.t.drive, big = d === 'Monster' ? 1.22 : 1, lw = Math.max(1.2, cs * .14);
   c.lineJoin = 'round'; c.strokeStyle = C.INK; c.lineWidth = lw;
   const tire = (x, y, w, h) => { c.fillStyle = '#2a2030'; c.beginPath(); c.roundRect(x, y, w, h, h * .3); c.fill(); c.stroke();
@@ -870,9 +871,10 @@ function drawLoco(c, v, cs, ox, oy, ph = 0){
     c.fillStyle = col[1]; c.beginPath(); c.arc(x + w / 2, y + h / 2, h * .2, 0, TAU); c.fill(); };
   const L = ch.loco;
   if (L === 'wheels' || L === 'wheels6'){ const axles = L === 'wheels6' ? [.3, gc / 2 - .9, gc - 2.3] : [.5, gc - 2.4], w = cs * 1.8 * big, h = cs * .95 * big;
-    for (const ax of axles) for (const side of [-1, 1]){ const y = side < 0 ? oy - h * .72 : oy + gr * cs - h * .28; tire(ox + ax * cs - (w - cs * 1.8) / 2, y, w, h); } }
+    for (const ax of axles) for (const side of [-1, 1]){ const y = side < 0 ? oy - h * .72 : oy + gr * cs - h * .28, x = ox + ax * cs - (w - cs * 1.8) / 2;
+      if (o.steer && ax === axles[axles.length - 1]){ c.save(); c.translate(x + w / 2, y + h / 2); c.rotate(o.steer); tire(-w / 2, -h / 2, w, h); c.restore(); } else tire(x, y, w, h); } }
   else if (L === 'treads'){ const h = cs * 1.05; for (const side of [-1, 1]){ const y = side < 0 ? oy - h * .7 : oy + gr * cs - h * .3; c.fillStyle = '#2a2030'; c.beginPath(); c.roundRect(ox - cs * .1, y, gc * cs + cs * .2, h, h * .45); c.fill(); c.stroke();
-      c.strokeStyle = '#6a5a6a'; c.lineWidth = lw * .7; const off = (ph * 40) % (cs * .6); for (let x = ox + off; x < ox + gc * cs; x += cs * .6){ c.beginPath(); c.moveTo(x, y + 2); c.lineTo(x, y + h - 2); c.stroke(); } c.strokeStyle = C.INK; c.lineWidth = lw;
+      c.strokeStyle = '#6a5a6a'; c.lineWidth = lw * .7; const tp = side < 0 ? (o.phL ?? ph) : (o.phR ?? ph), off = ((tp * 40) % (cs * .6) + cs * .6) % (cs * .6); for (let x = ox + off; x < ox + gc * cs; x += cs * .6){ c.beginPath(); c.moveTo(x, y + 2); c.lineTo(x, y + h - 2); c.stroke(); } c.strokeStyle = C.INK; c.lineWidth = lw;
       if (d === 'Spiked'){ c.fillStyle = C.CREAM; for (let i = 0; i < gc; i++){ const xx = ox + (i + .5) * cs, up = side < 0; c.beginPath(); c.moveTo(xx - cs * .12, up ? y : y + h); c.lineTo(xx, up ? y - cs * .3 : y + h + cs * .3); c.lineTo(xx + cs * .12, up ? y : y + h); c.fill(); } } } }
   else if (L === 'hover'){ c.fillStyle = '#2a2030'; c.beginPath(); c.roundRect(ox - cs * .35, oy - cs * .35, gc * cs + cs * .7, gr * cs + cs * .7, cs * 1.1); c.fill(); c.stroke();
     for (const [fx, fy] of [[.6, .4], [gc - .6, .4], [.6, gr - .4], [gc - .6, gr - .4]]){ const x = ox + fx * cs, y = oy + fy * cs, r = cs * (d === 'Monster' ? .95 : .75);
@@ -1064,6 +1066,7 @@ const AU = {
   rail(){ if (this.ok('rail', .1)){ this.tone('sawtooth', 2600, 180, .28, .07); this.noiseHit(this.ctx.currentTime, 'highpass', 4000, .7, .12, .2, this.sfx); } },
   thump(){ if (this.ok('thump', .2)){ this.tone('sine', 110, 40, .4, .5); this.noiseHit(this.ctx.currentTime, 'lowpass', 400, .7, .25, .3, this.sfx); } },
   flame(){ if (this.ok('flame', .11)) this.noiseHit(this.ctx.currentTime, 'bandpass', 700 + Math.random() * 500, .8, .07, .14, this.sfx); },
+  splash(){ if (this.ok('splash', .3)) this.noiseHit(this.ctx.currentTime, 'lowpass', 1200, .7, .35, .3, this.sfx); },
   crash(){ if (this.ok('crash', .25)){ this.tone('square', 130, 45, .18, .16); this.noiseHit(this.ctx.currentTime, 'lowpass', 900, .6, .3, .22, this.sfx); } },
   click(){ if (this.ok('click', .03)) this.tone('square', 2200, 1800, .02, .04); },
   place(){ if (this.ok('place', .05)) { this.tone('square', 300, 160, .07, .08); this.noiseHit(this.ctx.currentTime, 'bandpass', 1200, 1, .1, .06, this.sfx); } },
@@ -1250,13 +1253,13 @@ function bakeVehicle(R){
 const EMAX = 7000;
 const E = { x: new Float32Array(EMAX), y: new Float32Array(EMAX), kx: new Float32Array(EMAX), ky: new Float32Array(EMAX), hp: new Float32Array(EMAX), mhp: new Float32Array(EMAX),
   spd: new Float32Array(EMAX), rad: new Float32Array(EMAX), dmg: new Float32Array(EMAX), fl: new Float32Array(EMAX), sl: new Float32Array(EMAX), ph: new Float32Array(EMAX),
-  ht: new Float32Array(EMAX), at: new Float32Array(EMAX), mk: new Float32Array(EMAX), t: new Uint8Array(EMAX), el: new Uint8Array(EMAX), on: new Uint8Array(EMAX), free: [], top: 0, count: 0 };
+  ht: new Float32Array(EMAX), bt: new Float32Array(EMAX), at: new Float32Array(EMAX), mk: new Float32Array(EMAX), t: new Uint8Array(EMAX), el: new Uint8Array(EMAX), on: new Uint8Array(EMAX), free: [], top: 0, count: 0 };
 function enemiesReset(){ E.on.fill(0); E.free = []; E.top = 0; E.count = 0; }
 function spawnEnemy(type, x, y, elite = 0){
   if (E.count >= Math.min(EMAX, OPT.cap + (ETYPE[type].boss ? 50 : 0))) return -1;
   const i = E.free.length ? E.free.pop() : E.top++; if (i >= EMAX) return -1;
   const T = ETYPE[type], hm = G.hpMul * (elite ? 6 : 1);
-  E.x[i] = x; E.y[i] = y; E.kx[i] = E.ky[i] = 0; E.hp[i] = E.mhp[i] = T.hp * hm; E.spd[i] = T.spd * rr(.9, 1.12) * (elite ? .9 : 1) * G.spdMul; E.rad[i] = T.rad * (elite ? ELITE_SC : 1);
+  E.x[i] = x; E.y[i] = y; E.kx[i] = E.ky[i] = 0; E.bt[i] = 0; E.hp[i] = E.mhp[i] = T.hp * hm; E.spd[i] = T.spd * rr(.9, 1.12) * (elite ? .9 : 1) * G.spdMul; E.rad[i] = T.rad * (elite ? ELITE_SC : 1);
   E.dmg[i] = T.dmg * G.dmgMul * (elite ? 1.6 : 1); E.fl[i] = E.sl[i] = E.ht[i] = E.mk[i] = 0; E.at[i] = rr(1, 3); E.ph[i] = rnd() * TAU; E.t[i] = type; E.el[i] = elite; E.on[i] = 1; E.count++;
   return i;
 }
@@ -1356,9 +1359,11 @@ function chunkDeco(cx, cy){ const R = rng((cx * 73856093) ^ (cy * 19349663) ^ 0x
   for (let i = 0, n = Math.floor(R() * (bio === 'canyon' ? 6 : bio === 'salt' ? 2 : 4)); i < n; i++){ const x = R() * CHUNK, y = R() * CHUNK; if (clear(x, y, 20)) o.rocks.push([x, y, Math.floor(R() * 3)]); }
   if (R() < (bio === 'sand' ? .38 : bio === 'canyon' ? .15 : 0)){ const x = R() * CHUNK, y = R() * CHUNK; if (clear(x, y, 20)) o.cacti.push([x, y, .8 + R() * .5]); }
   if (R() < (bio === 'salt' ? .4 : .25)){ const x = R() * CHUNK, y = R() * CHUNK; if (clear(x, y, 10)) o.bones.push([x, y]); }
-  if (R() < ({ sand: .32, scrap: .45, canyon: .14, salt: .2 })[bio]){ const x = 60 + R() * (CHUNK - 120), y = 60 + R() * (CHUNK - 120), r = 45 + R() * 55, sh = [];
-    for (let k = 0, n = 7 + Math.floor(R() * 6); k < n; k++){ const a = R() * TAU, f = 1 + R() * .35; sh.push([Math.cos(a) * r * 1.05 * f, Math.sin(a) * r * .5 * f + 6, .7 + R() * .6, R() < .7 ? 0 : 1, R()]); }
-    if (clear(x, y, r) && Math.hypot(wx0 + x, wy0 + y) > 380) o.pools.push([x, y, r, sh]); }
+  if (R() < ({ sand: .32, scrap: .45, canyon: .14, salt: .2 })[bio]){ let x = 0, y = 0, lo = 1e9;
+    for (let k = 0; k < 6; k++){ const px = 90 + R() * (CHUNK - 180), py = 90 + R() * (CHUNK - 180), wx = wx0 + px, wy = wy0 + py, hc = hRaw(wx, wy) - (hRaw(wx + 240, wy) + hRaw(wx - 240, wy) + hRaw(wx, wy + 240) + hRaw(wx, wy - 240)) / 4; if (hc < lo){ lo = hc; x = px; y = py; } }
+    const r = 55 + R() * 65, ry = .55 + R() * .2, sh = [];
+    for (let k = 0, n = 7 + Math.floor(R() * 6); k < n; k++){ const a = R() * TAU, f = 1 + R() * .3; sh.push([Math.cos(a) * r * 1.1 * f, Math.sin(a) * r * ry * 1.1 * f + 6, .7 + R() * .6, R() < .7 ? 0 : 1, R()]); }
+    const pool = [x, y, r, sh, ry, .05 + R() * .06, R() * TAU, R() * TAU]; if (clear(x, y, r * .9) && Math.hypot(wx0 + x, wy0 + y) > 380 + r) o.pools.push(pool); }
   for (let i = 0, n = bio === 'salt' ? 7 : 2 + Math.floor(R() * 3); i < n; i++){ let x = R() * CHUNK, y = R() * CHUNK; const p = [[x, y]], st = bio === 'salt' ? 46 : 60; for (let k = 0; k < 5; k++){ x += (R() - .5) * st; y += (R() - .5) * st * .7; p.push([x, y]); } o.cracks.push(p); }
   if (bio === 'scrap'){ for (let i = 0, n = 1 + Math.floor(R() * 2); i < n; i++) o.oil.push([R() * CHUNK, R() * CHUNK, 26 + R() * 30]);
     for (let i = 0, n = 3 + Math.floor(R() * 4); i < n; i++) o.tires.push([R() * CHUNK, R() * CHUNK]);
@@ -1420,10 +1425,30 @@ function obsGather(){ const cx = Math.floor(PL.x / CHUNK), cy = Math.floor(PL.y 
 function obsHit(x, y, pad = 0){ if (!OBSG) return -1; const gx = Math.floor((x - OGR.x0) / OGR.cs), gy = Math.floor((y - OGR.y0) / OGR.cs); if (gx < 0 || gy < 0 || gx >= OGR.w || gy >= OGR.h) return -1;
   for (const i of OBSG[gy * OGR.w + gx]){ const c = OBS[i]; if (c[3].dead) continue; const dx = x - c[0], dy = y - c[1], r = c[2] + pad; if (dx * dx + dy * dy < r * r) return i; } return -1; }
 function freeSpot(x, y, r){ for (let k = 0; k < 8; k++){ const i = obsHit(x, y, r); if (i < 0) break; const c = OBS[i], dx = x - c[0], dy = y - c[1], d = Math.hypot(dx, dy) || 1; x = c[0] + dx / d * (c[2] + r + 3); y = c[1] + dy / d * (c[2] + r + 3); } return [x, y]; }
-/* sludge pools slow wheels, treads and legs (hover skims over them); roads are a little faster */
-function terrainAt(x, y){ const cx = Math.floor(x / CHUNK), cy = Math.floor(y / CHUNK); let mud = false;
-  for (let j = cy - 1; j <= cy + 1 && !mud; j++) for (let i = cx - 1; i <= cx + 1 && !mud; i++){ const ox = i * CHUNK, oy = j * CHUNK; for (const [px, py, r] of getChunk(i, j).pools){ const dx = (x - ox - px) / r, dy = (y - oy - py) / (r * .45); if (dx * dx + dy * dy < 1){ mud = true; break; } } }
-  return { mud, road: roadDist(x, y) < ROAD_W }; }
+/* sludge pools: a soft depth field 0..1 with a slightly wobbly edge. Pools: [x, y, r, shrooms, y-squash, wobble, phase1, phase2] */
+const poolW = (p, a) => 1 + p[5] * Math.sin(3 * a + p[6]) + p[5] * .6 * Math.sin(5 * a + p[7]);
+function mudAt(x, y){ const cx = Math.floor(x / CHUNK), cy = Math.floor(y / CHUNK); let dep = 0;
+  for (let j = cy - 1; j <= cy + 1; j++) for (let i = cx - 1; i <= cx + 1; i++){ const ox = i * CHUNK, oy = j * CHUNK;
+    for (const p of getChunk(i, j).pools){ const dx = x - ox - p[0], dy = (y - oy - p[1]) / p[4], m = p[2] * 1.3; if (dx > m || dx < -m || dy > m || dy < -m) continue;
+      const w = poolW(p, Math.atan2(dy, dx)), q = Math.hypot(dx, dy) / p[2]; dep = Math.max(dep, 1 - sstep(.5 * w, 1.12 * w, q)); } }
+  return dep; }
+/* wheels, treads and legs feel the mud (hover skims over it); roads are a little faster */
+function terrainAt(x, y){ const depth = mudAt(x, y); return { mud: depth > .05, depth, road: roadDist(x, y) < ROAD_W }; }
+/* terrain height: gentle hills (about ±30 px over 1100 px plus a ±10 px layer). Roads follow a smoothed centreline. Cached per chunk on a 16 px grid */
+const hRaw = (x, y) => (vnoise(x / 1100, y / 1100, 71) * 2 - 1) * 30 + (vnoise(x / 300, y / 300, 83) * 2 - 1) * 10;
+function hRoad(x, y){ let h = hRaw(x, y);
+  const kh = Math.round((y - 1500) / ROAD_H), yc = roadHy(kh, x), dh = Math.abs(y - yc);
+  if (dh < ROAD_W + 160) h = lerp((hRaw(x - 260, roadHy(kh, x - 260)) + hRaw(x, yc) + hRaw(x + 260, roadHy(kh, x + 260))) / 3, h, sstep(ROAD_W * .8, ROAD_W + 160, dh));
+  const kv = Math.round((x + 1900) / ROAD_V), xc = roadVx(kv, y), dv = Math.abs(x - xc);
+  if (dv < ROAD_W + 160) h = lerp((hRaw(roadVx(kv, y - 260), y - 260) + hRaw(xc, y) + hRaw(roadVx(kv, y + 260), y + 260)) / 3, h, sstep(ROAD_W * .8, ROAD_W + 160, dv));
+  return h; }
+function chunkH(d, cx, cy){ const g = new Float32Array(33 * 33), x0 = cx * CHUNK, y0 = cy * CHUNK; for (let j = 0; j < 33; j++) for (let i = 0; i < 33; i++) g[j * 33 + i] = hRoad(x0 + i * 16, y0 + j * 16); return d.hg = g; }
+function heightAt(x, y){ const cx = Math.floor(x / CHUNK), cy = Math.floor(y / CHUNK), d = getChunk(cx, cy), g = d.hg || chunkH(d, cx, cy);
+  const fx = (x - cx * CHUNK) / 16, fy = (y - cy * CHUNK) / 16, ix = Math.min(31, fx | 0), iy = Math.min(31, fy | 0), tx = fx - ix, ty = fy - iy, k = iy * 33 + ix;
+  return lerp(lerp(g[k], g[k + 1], tx), lerp(g[k + 33], g[k + 34], tx), ty); }
+function slopeAt(x, y){ const cx = Math.floor(x / CHUNK), cy = Math.floor(y / CHUNK), d = getChunk(cx, cy), g = d.hg || chunkH(d, cx, cy);
+  const fx = (x - cx * CHUNK) / 16, fy = (y - cy * CHUNK) / 16, ix = Math.min(31, fx | 0), iy = Math.min(31, fy | 0), tx = fx - ix, ty = fy - iy, k = iy * 33 + ix;
+  return [lerp(g[k + 1] - g[k], g[k + 34] - g[k + 33], ty) / 16, lerp(g[k + 33] - g[k], g[k + 34] - g[k + 1], tx) / 16]; }
 const SMASH = { boulder: 1, wreck: 1, pillar: 1, crystal: 1 }, SMASHED = [];
 function smashObs(ob){ ob.dead = true; SMASHED.push(ob); OBSK = ''; G.smashed = (G.smashed || 0) + 1; for (const c of ob.lc) burst(ob.x + c[0], ob.y + c[1], 10, 4, 300); shake(6); AU.crash(); PL.vx *= .8; PL.vy *= .8; }
 function playerObstacles(){ const pr = VEH.st.rad * .85; let hv = 0;
@@ -1694,7 +1719,7 @@ function puddlesUpdate(dt){
 /* ===== GAME: run state, driving, day -> night, the horde director, colossi, xp, cards and crates ===== */
 const G = { state: 'menu', t: 0, viewR: 900, shake: 0, D: 0 };
 const PL = { x: 0, y: 0, h: 0, vx: 0, vy: 0, hp: 60, mhp: 60, inv: 0, combo: 0, comboT: 0, driftT: 0, slip: 0, leak: null, lvl: 1, xp: 0, next: 6 };
-let TRAIL = [], RUN = null;
+let TRAIL = [], RUTS = [], RUN = null;
 const RUN_END = 900, COLOSSI = [240, 480, 720];
 const xpNeed = l => Math.floor(10 + l * 9 + l * l * 2.4);
 const BASE_POOL = { turret: 2, sprayer: 3, plow: 2, flamer: 2, mines: 2, armor: 6, tank: 3, engine: 3, magnet: 2 };
@@ -1703,7 +1728,7 @@ function buildModBag(){ const e = Object.entries(BASE_POOL); for (const [k, n] o
 
 /* cfg: { veh, pilot, kit, preset, heat, stress, vet } */
 function newRun(cfg){
-  enemiesReset(); gemsReset(); projReset(); partsReset(); DN = []; PUD = []; BOLTS = []; FX = []; CRATES = []; SHOCK = []; TRAIL = []; LIGHTS = []; FLARES = []; LASERS = []; MINES = []; RAILS = []; RINGS = [];
+  enemiesReset(); gemsReset(); projReset(); partsReset(); DN = []; PUD = []; BOLTS = []; FX = []; CRATES = []; SHOCK = []; TRAIL = []; RUTS = []; LIGHTS = []; FLARES = []; LASERS = []; MINES = []; RAILS = []; RINGS = [];
   RUN = cfg; setupVehicle(cfg.veh, cfg.kit, cfg.preset); for (const m of VEH.mods) m.weld = true;
   const S = metaFx(), heat = cfg.heat || 0;
   Object.assign(G, { t: 0, kills: 0, nightKills: 0, elites: 0, colossi: 0, nightColossi: 0, dealt: 0, hpMul: 1, dmgMul: 1, spdMul: 1, spawnAcc: 0, nextElite: 100, nextHorde: 210, nextSupply: 90, eliteDrops: 0, flame: null, giantIx: 0, warned: -1, bossAlive: 0,
@@ -1714,7 +1739,7 @@ function newRun(cfg){
     maxCombo: 0, revive: S.revive, reviveUsed: false, phase: 0, xpGot: 0, extract: null, cut: null,
     ultra: !cfg.stress && !!(M.mutOn && M.mutOn.ultra && M.unl.m_ultra), hunted: !cfg.stress && !!(M.mutOn && M.mutOn.hunted && M.unl.m_hunted) });
   for (const k in VEH.st.wp) G.wl[k] = 1;
-  Object.assign(PL, { x: 0, y: 0, h: -Math.PI / 2, vx: 0, vy: 0, hp: VEH.st.mhp, mhp: VEH.st.mhp, inv: 1.5, combo: 0, comboT: 0, driftT: 0, slip: 0, leak: null, lvl: 1, xp: 0, next: xpNeed(1), yaw: 0 });
+  Object.assign(PL, { x: 0, y: 0, h: -Math.PI / 2, vx: 0, vy: 0, hp: VEH.st.mhp, mhp: VEH.st.mhp, inv: 1.5, combo: 0, comboT: 0, driftT: 0, slip: 0, leak: null, lvl: 1, xp: 0, next: xpNeed(1), yaw: 0 }); driveReset();
   cam.x = 0; cam.y = 0; OBSK = ''; for (const ob of SMASHED) ob.dead = false; SMASHED.length = 0; for (const g of USEDG){ g.used = false; g.declined = false; } USEDG.length = 0; RSG = null; G.stompT = 1; bakeVehicle(RS);
   if (cfg.stress){ G.mod.regen = 9; for (let k = 0; k < Math.min(OPT.cap, 2500); k++){ const a = rnd() * TAU, r = rr(260, 1300); spawnEnemy(rnd() < .75 ? 0 : 1, Math.cos(a) * r, Math.sin(a) * r * .8); } G.nextElite = 20; }
   G.state = 'play'; AU.setIntensity(1); showScreen(null); hudShow(true); hudReset();
@@ -1722,10 +1747,10 @@ function newRun(cfg){
 /* darkness 0..1 over the run: day, dusk, night, a hint of dawn at the end */
 function darkness(t){ if (t < G.dusk0) return 0; if (t < G.nightAt) return sstep(G.dusk0, G.nightAt, t); if (t > RUN_END) return Math.max(.2, .78 - (t - RUN_END) / 80); return 1 - .22 * sstep(RUN_END - 40, RUN_END, t); }
 
-/* ---- driving: steer toward the stick, momentum, grip, drift ---- */
-function playerUpdate(dt){
-  const st = VEH.st, M = G.mod, [ix, iy, mag] = inputDir(), T = terrainAt(PL.x, PL.y);
-  PL.mud = T.mud && !st.hover && !st.ogre; PL.road = T.road;
+/* ---- driving, v0.4: steer toward the stick, momentum, grip. Kept as DRIVE.model = 'legacy' ---- */
+function legacyUpdate(dt){
+  const st = VEH.st, M = G.mod, [ix, iy, mag] = inputDir(), T = driveTerrain(PL.x, PL.y);
+  PL.mud = T.depth > .35 && !st.hover && !st.ogre; PL.road = T.road;
   const maxV = st.speed * M.speed * (PL.mud ? .55 : PL.road ? 1.12 : 1), acc = st.accel * M.speed * (PL.mud ? .6 : 1);
   // steering: the yaw rate eases toward the stick direction. A stopped machine pivots slowly, a fast one turns in wider arcs
   const sp0 = Math.hypot(PL.vx, PL.vy), vf0 = PL.vx * Math.cos(PL.h) + PL.vy * Math.sin(PL.h); let yawT = 0, thr = 0; PL.brake = false;
@@ -1744,18 +1769,204 @@ function playerUpdate(dt){
   if (thr === 0) vf *= Math.exp(-(st.hover ? 1.2 : 2.6) * dt);
   vf = Math.max(-maxV * .4, vf > maxV ? lerp(vf, maxV, 1 - Math.exp(-6 * dt)) : vf); const sp = Math.hypot(vf, vl);
   PL.vx = fx * vf - fy * vl; PL.vy = fy * vf + fx * vl;
-  PL.x += PL.vx * dt; PL.y += PL.vy * dt; PL.slip = Math.abs(vl); playerObstacles();
+  PL.x += PL.vx * dt; PL.y += PL.vy * dt; PL.slip = Math.abs(vl); playerObstacles(); PL.r = PL.yaw; PL.rx = PL.x; PL.ry = PL.y; PL.rh = PL.h; PL.steer = 0; PL.depth = T.depth;
   if (PL.mud && sp > 40 && rnd() < .5) spray(PL.x - fx * 16, PL.y - fy * 16, PL.h + Math.PI, .9, 1, 0, 120);
   // tire marks when the vehicle slides
   if (PL.slip > 70 && sp > 110 && !st.hover && (G.t * 30 | 0) !== (G._tm | 0)){ G._tm = G.t * 30; for (const s of [-1, 1]) TRAIL.push({ x: PL.x - fx * 18 - fy * s * 17, y: PL.y - fy * 18 + fx * s * 17, t: 2 }); }
+}
+function playerUpdate(dt){
+  if (DRIVE.model === 'legacy') legacyUpdate(dt); else driveUpdate(dt);
+  const M = G.mod, fx = Math.cos(PL.h), fy = Math.sin(PL.h);
   PL.hp = Math.min(PL.mhp, PL.hp + M.regen * dt); PL.inv -= dt;
   if (PL.leak){ PL.leak.t -= dt; PL.leak.drip -= dt;
     if (PL.leak.drip <= 0){ PL.leak.drip = .12; PUD.push({ x: PL.x - fy * PL.leak.side * 18, y: PL.y + fx * PL.leak.side * 18, r: 20, dps: 6 * G.mod.might, life: 2, max: 2, tick: 0 }); }
     if (PL.leak.t <= 0) PL.leak = null; }
 }
+/* ===== DRIVE: how the machines move. Wheels use a small top-down tire model (a bicycle model after Marco Monster's
+   "Car Physics for Games"), treads skid-steer, hover craft slide on their skirts, legs walk. The physics runs in fixed 120 Hz substeps.
+   A driver layer turns the stick (a world direction) into steering, throttle and brake. DRIVE.model = 'legacy' is the v0.4 handling.
+   Every number here is a tuning value; ?tune opens a panel for the multipliers. ===== */
+const DRIVE = {
+  model: 'v2', models: ['legacy', 'v2'], hz: 120,
+  mu: 70, muRoad: 1.12, muMud: .55, wetMu: .22, wetT: 2,         // grip budget (max lateral accel, px/s²) = grip * mu, less in mud and on wet tires
+  wtK: 1600, wtMax: .17, tB: 10, tC: 1.35, abs: .85,              // weight transfer and the tire curve F = -cap * sin(tC * atan(tB * slip))
+  brake: 2.4, brake0: 240, brakeF: .6,                            // brake force = accel * brake + brake0, front share
+  rr: .16, rrRoad: .06, rrMud: .9, rrW: .2, rrWt: .1, coast: 1.4, hoverCoast: .9, over: 1.5, topK: 1.03, roadTop: 1.08, // mud drag = depth * rrMud * (rrW + weight * rrWt); over: engine braking above top speed
+  steerMax: .8, steerFade: .55, steerRate: 5, kHead: 1.6, kSlip: .9, // driver: max steer (less at top speed), steering rate, heading gain, countersteer gain
+  thrA: 30, thrB: 110, thrMin: .45, uSpeed: 45, uSpd: .6, uFade: .36, uThr: 1, revBrk: .35, revLock: .8, kin: 24, // revLock: how much the rear lets go when it brakes to turn round          // full throttle up to thrA°, easing to thrMin at thrB°; beyond: brake or U-turn
+  hbGrip: .35, trTurn: .85, trSide: 1.3, trMud: .7, hoverSide: 68, hoverSlope: 1.5, legK: 2.3, legTurn: .65, slope: 430,
+  eMass: .27, bumpT: .6, yawMax: 7, rest: .3, fric: .3,                      // horde mass per enemy (relative, / weight), collisions
+  power: 1, grip: 1, steer: 1, assist: 1, hills: 1, mudK: 1, weight: 1, // tune-panel multipliers
+  hillshade: false, hsE: 4, hsS: 1.5, hsT: .1, hsL: .6, hsD: .55, hsLc: [255, 240, 205], hsDc: [120, 45, 50], // hillshade (a prototype, off until the terrain look is approved): exaggeration, shade, height tint, light and dark strength, colours
+  stuckV: 10, stuckT: .25, backT: .9, backPow: .7, backTop: .4, pivT: .8, pivR: 2.6, commitA: 2.4, // pinned (throttle on, under stuckV for stuckT s): back out for up to backT s, nose swinging toward the stick; blocked behind too: pivot on the spot (pivR rad/s)
+  hb: false, test: null, stats: { hits: 0 }, shove: 210,          // shove: a colossus stomp's push for a machine of weight 8 (heavier ones move less) stats: { hits: 0 }, acc: 0, hv: 0,
+};
+{ const q = new URLSearchParams(location.search).get('drive'); if (q && DRIVE.models.includes(q)) DRIVE.model = q; }
+const dWt = () => { const ch = CHASSIS[VEH.ch]; return (ch.wt + (VEH.st.W - ch.wt) / 3) * DRIVE.weight; };   // parts count a third
+const dIz = () => { const L = VEH.st.rad * 1.4; return L * L / 4 * (.9 + dWt() * .04); };
+/* the ground under a point: mud depth 0..1, road, slope (the height gradient; off until the terrain look is in) */
+function driveTerrain(x, y){ const t = DRIVE.test;
+  if (t) return { depth: t.mud || 0, road: !!t.road, gx: t.slope ? t.slope[0] : 0, gy: t.slope ? t.slope[1] : 0 };
+  const T = terrainAt(x, y); return { depth: T.depth, road: T.road, gx: 0, gy: 0 }; }
+function driveReset(){ Object.assign(PL, { tdir: 0, back: 0, backS: 1, stuck: 0, piv: 0, escT: 0, r: 0, yaw: 0, steer: 0, aF: 0, aL: 0, wet: 0, dirt: 0, spin: 0, slipR: 0, depth: 0, depPrev: 0, odoL: 0, odoR: 0, rutD: 0, px: PL.x, py: PL.y, ph: PL.h, rx: PL.x, ry: PL.y, rh: PL.h }); DRIVE.acc = 0; DRIVE.hv = 0; }
+DRIVE.reset = driveReset;
+/* the angle to turn through. With the stick nearly behind, keep turning the way it already goes (no dithering at +-180) */
+function dirErr(d){ let e = angWrap(d); const ae = Math.abs(e);
+  if (ae > DRIVE.commitA && PL.tdir && (e < 0 ? -1 : 1) !== PL.tdir) e += PL.tdir * TAU; else if (ae > .05) PL.tdir = e < 0 ? -1 : 1;
+  return e; }
+/* the driver for steered wheels: steer toward the stick and catch slides, ease off the throttle in a turn, brake and swing round when the stick points back */
+function wheelSub(h, mag, ang, T, hb){
+  const D = DRIVE, st = VEH.st, ch = CHASSIS[VEH.ch], gm = G.mod, L = st.rad * 1.4, a = L / 2, b = L / 2, wt = dWt(), Iz = a * b * (.9 + wt * .04);
+  const top = st.speed * gm.speed, acc = st.accel * gm.speed * D.power, dep = Math.min(1, T.depth * D.mudK);
+  const c = Math.cos(PL.h), s = Math.sin(PL.h), vF = PL.vx * c + PL.vy * s, vL = -PL.vx * s + PL.vy * c, v = Math.hypot(vF, vL);
+  const mu = st.grip * D.mu * D.grip * (T.road ? D.muRoad : 1) * (1 - D.muMud * dep) * (dep > .15 ? 1 : 1 - D.wetMu * clamp(PL.wet / D.wetT, 0, 1));
+  const beta = v > 6 ? Math.atan2(vL, Math.abs(vF) + 1) : 0; let fade = 1 - D.steerFade * Math.min(1, v / top);
+  let dT, thr = 0, brk = 0, rev = false, piv = 0;
+  if (mag > 0){ const e = dirErr(ang - PL.h), ae = Math.abs(e) * 57.3, kE = clamp((ae - D.thrA) / (D.thrB - D.thrA), 0, 1);
+    // corner speed: the further the stick points away, the slower it takes the turn. Beyond thrB: full lock, brake down to it, then power round
+    const vT = kE > 0 ? top * D.topK * (T.road ? D.roadTop : 1) * lerp(1, D.uSpd, kE) : Infinity; dT = ae > D.thrB ? (e < 0 ? -9 : 9) : D.kHead * e + D.kSlip * D.assist * beta; if (ae > D.thrB) fade = 1 - D.steerFade * D.uFade * Math.min(1, v / top);
+    if (vF < vT) thr = mag * (ae > D.thrB ? D.uThr : lerp(1, D.thrMin, kE)); else if (vF > vT + 20){ brk = mag * D.revBrk * Math.min(1, (vF - vT - 20) / 40); rev = ae > 90; }
+    // pinned against something: back out, steering the other way so the nose swings toward the stick
+    if (PL.piv > 0){ PL.piv -= h; thr = 0; brk = 1; piv = e < 0 ? -1 : 1; if (ae < 25) PL.piv = 0; PL.escT = 1.5; }
+    else if (PL.back > 0){ PL.back -= h; thr = -D.backPow * mag; brk = 0; dT = PL.backS * (e < 0 ? 9 : -9); fade = 1; PL.escT = 1.5;
+      if (PL.back < D.backT - .35 && (PL.backS && ae < 50 || !PL.backS && PL.back < D.backT - .5)) PL.back = 0; else if (PL.back < D.backT - .3 && vF > -6){ PL.back = 0; PL.piv = D.pivT; } }
+    else if (thr > .3 && v < D.stuckV){ PL.stuck += h; if (PL.stuck > D.stuckT){ PL.stuck = 0; if (PL.escT > 0 && ae > 25) PL.piv = D.pivT; else { PL.back = D.backT; PL.backS = ae > 50 ? 1 : 0; } } }
+    else PL.stuck = Math.max(0, PL.stuck - 2 * h);
+    PL.escT -= h; }
+  else { dT = D.kSlip * D.assist * beta; if (v < 30) brk = .4; PL.back = PL.stuck = PL.piv = 0; }
+  const sd = dT < 0 ? -1 : 1; let dMax = D.steerMax * D.steer * fade * (1 + .25 * st.bal * sd) * clamp(st.turn / ch.turn, .6, 1.6);   // handling traits and parts widen or narrow the lock if (PL.leak && PL.leak.side === sd) dMax *= .42;
+  dT = clamp(dT, -dMax, dMax); PL.steer += clamp(dT - PL.steer, -D.steerRate * h, D.steerRate * h);
+  // longitudinal: drive (orcs push with the rear axle, goblins with all wheels), brakes, wheelspin when an axle runs out of grip
+  const fs = .5 - clamp(PL.aF / D.wtK, -D.wtMax, D.wtMax), capF = mu * fs, capR = mu * (1 - fs);
+  const vt = top * D.topK * (T.road ? D.roadTop : 1), x = Math.max(0, vF / vt), xb = Math.max(0, -vF / (vt * D.backTop)), Fd = thr > 0 ? acc * thr * Math.max(0, 1 - x * x * x) : thr < 0 ? acc * thr * Math.max(0, 1 - xb * xb * xb) : 0, awd = ch.sp === 'goblin';
+  let fxF = awd ? Fd * fs : 0, fxR = hb ? 0 : awd ? Fd * (1 - fs) : Fd, spin = 0;
+  if (brk > 0 && Math.abs(vF) > .5){ const Fb = (st.accel * D.brake + D.brake0) * brk, sg = vF > 0 ? -1 : 1; fxF += sg * Math.min(Fb * D.brakeF, capF * D.abs); fxR += sg * Math.min(Fb * (1 - D.brakeF), capR * D.abs); }
+  if (hb && Math.abs(vF) > .5) fxR = (vF > 0 ? -1 : 1) * capR * .9;   // handbrake: the rear wheels lock
+  if (Math.abs(fxR) > capR){ spin = (Math.abs(fxR) - capR) / (capR + 1); fxR = Math.sign(fxR) * capR * .92; }
+  if (Math.abs(fxF) > capF){ spin = Math.max(spin, (Math.abs(fxF) - capF) / (capF + 1)); fxF = Math.sign(fxF) * capF * .92; }
+  const latF = Math.sqrt(Math.max(0, capF * capF - fxF * fxF)), latR = Math.sqrt(Math.max(0, capR * capR - fxR * fxR)) * (hb ? D.hbGrip : rev ? lerp(1, D.hbGrip, D.revLock) : 1);
+  // lateral: slip angles at both axles, never more force than it takes to stop the slide this substep
+  const cd = Math.cos(PL.steer), sn = Math.sin(PL.steer), vLf = vL + a * PL.r, uLo = vF * cd + vLf * sn, uLa = -vF * sn + vLf * cd;
+  let Ff = -latF * Math.sin(D.tC * Math.atan(D.tB * Math.atan2(uLa, Math.abs(uLo) + 2))); const mF = Math.abs(uLa) / (h * (1 + (a * cd) ** 2 / Iz)) * .9; Ff = clamp(Ff, -mF, mF);
+  const vLr = vL - b * PL.r; let Fr = -latR * Math.sin(D.tC * Math.atan(D.tB * Math.atan2(vLr, Math.abs(vF) + 2))); const mR = Math.abs(vLr) / (h * (1 + b * b / Iz)) * .9; Fr = clamp(Fr, -mR, mR);
+  const rrK = (T.road ? D.rrRoad : D.rr) + dep * D.rrMud * (D.rrW + wt * D.rrWt) + (thr === 0 && brk === 0 ? D.coast : 0);
+  const aLo = fxF * cd - Ff * sn + fxR - vF * rrK - Math.max(0, vF - vt) * D.over, aLa = fxF * sn + Ff * cd + Fr, tq = a * (fxF * sn + Ff * cd) - b * Fr;
+  driveIntegrate(h, c, s, aLo, aLa, T, 1); PL.r = clamp(PL.r + tq / Iz * h, -D.yawMax, D.yawMax); PL.h += PL.r * h;
+  // slow: blend into a kinematic bicycle (no skating, no spinning on the spot). Stopped with the stick released: hold still
+  const c2 = Math.cos(PL.h), s2 = Math.sin(PL.h); let vF2 = PL.vx * c2 + PL.vy * s2, vL2 = -PL.vx * s2 + PL.vy * c2; if (brk > 0 && vF2 * vF < 0) vF2 = 0;
+  const v2 = Math.hypot(vF2, vL2); if (v2 < D.kin){ const k = v2 / D.kin, rk = vF2 * Math.tan(PL.steer) / L; PL.r = lerp(rk, PL.r, k); vL2 = lerp(rk * b, vL2, k); if (mag === 0 && v2 < 3){ vF2 = vL2 = 0; PL.r = 0; } }
+  if (piv){ vF2 = vL2 = 0; PL.r = 0; PL.h += piv * D.pivR * h; }   // pinned both ways: shuffle round on the spot, the rocks push it free
+  PL.vx = vF2 * c2 - vL2 * s2; PL.vy = vF2 * s2 + vL2 * c2;
+  driveOut(h, aLo, aLa, spin, Math.abs(vLr));
+}
+/* treads: skid steer. The tracks set the yaw rate (it can pivot on the spot), side grip is high, mud hurts less */
+function treadSub(h, mag, ang, T){
+  const D = DRIVE, st = VEH.st, gm = G.mod, top = st.speed * gm.speed, acc = st.accel * gm.speed * D.power, dep = Math.min(1, T.depth * D.mudK) * D.trMud, wt = dWt();
+  const c = Math.cos(PL.h), s = Math.sin(PL.h), vF = PL.vx * c + PL.vy * s, vL = -PL.vx * s + PL.vy * c, v = Math.hypot(vF, vL);
+  const mu = st.grip * D.mu * D.grip * (T.road ? D.muRoad : 1) * (1 - D.muMud * dep);
+  let rT = 0, thr = 0, brk = 0;
+  if (mag > 0){ const e = dirErr(ang - PL.h), ae = Math.abs(e) * 57.3, sd = e < 0 ? -1 : 1; let tf = 1 + .25 * st.bal * sd; if (PL.leak && PL.leak.side === sd) tf *= .42;
+    const rMax = st.turn * tf * D.steer * D.trTurn * (1 - .3 * Math.min(1, v / top)); rT = clamp(e * 4.5, -rMax, rMax);
+    thr = ae <= D.thrA ? mag : ae < 100 ? mag * lerp(1, .25, (ae - D.thrA) / (100 - D.thrA)) : 0; if (ae >= 100 && vF > 50) brk = mag; }
+  else if (v < 30) brk = .5;
+  PL.r += (rT - PL.r) * (1 - Math.exp(-8 * h));
+  const vt = top * D.topK * (T.road ? D.roadTop : 1), x = Math.max(0, vF / vt), want = acc * thr * Math.max(0, 1 - x * x * x), Fd = Math.min(want, mu * .95), spin = want > mu * .95 ? (want - mu * .95) / mu : 0;
+  let aLo = Fd - vF * ((T.road ? D.rrRoad : D.rr) + dep * D.rrMud * (D.rrW + wt * D.rrWt) + (thr === 0 && brk === 0 ? D.coast : 0)) - Math.max(0, vF - vt) * D.over;
+  if (brk > 0 && Math.abs(vF) > .5) aLo -= Math.sign(vF) * Math.min((st.accel * D.brake + D.brake0) * brk, mu * .9);
+  const aLa = -clamp(vL / h * .5, -mu * D.trSide, mu * D.trSide);
+  driveIntegrate(h, c, s, aLo, aLa, T, 1); PL.h += PL.r * h;
+  const c2 = Math.cos(PL.h), s2 = Math.sin(PL.h); let vF2 = PL.vx * c2 + PL.vy * s2; const vL2 = -PL.vx * s2 + PL.vy * c2; if (brk > 0 && vF2 * vF < 0) vF2 = 0; if (mag === 0 && Math.hypot(vF2, vL2) < 3) vF2 = 0;
+  PL.vx = vF2 * c2 - vL2 * s2; PL.vy = vF2 * s2 + vL2 * c2;
+  driveOut(h, aLo, aLa, spin, Math.abs(vL));
+}
+/* hover: thrust along the heading, the skirt only holds so much sideways (slides in fast turns), ignores mud, hills push it harder */
+function hoverSub(h, mag, ang, T){
+  const D = DRIVE, st = VEH.st, gm = G.mod, top = st.speed * gm.speed, acc = st.accel * gm.speed * D.power;
+  const c = Math.cos(PL.h), s = Math.sin(PL.h), vF = PL.vx * c + PL.vy * s, vL = -PL.vx * s + PL.vy * c, v = Math.hypot(vF, vL);
+  let rT = 0, thr = 0;
+  if (mag > 0){ const e = dirErr(ang - PL.h), ae = Math.abs(e) * 57.3, sd = e < 0 ? -1 : 1; let tf = 1 + .25 * st.bal * sd; if (PL.leak && PL.leak.side === sd) tf *= .42;
+    const rMax = st.turn * tf * D.steer * (1 - .3 * Math.min(1, v / top)); rT = clamp(e * 4.5, -rMax, rMax);
+    thr = mag * (ae <= D.thrA ? 1 : ae <= D.thrB ? lerp(1, D.thrMin, (ae - D.thrA) / (D.thrB - D.thrA)) : .3); }
+  PL.r += (rT - PL.r) * (1 - Math.exp(-7 * h));
+  const vt = top * D.topK * (T.road ? D.roadTop : 1), x = Math.max(0, vF / vt), Fd = acc * thr * Math.max(0, 1 - x * x * x);
+  const side = st.grip * D.hoverSide * D.grip, aLo = Fd - vF * (D.rr + (thr === 0 ? D.hoverCoast : 0)) - Math.max(0, vF - vt) * D.over, aLa = -clamp(vL / h * .5, -side, side);
+  driveIntegrate(h, c, s, aLo, aLa, T, D.hoverSlope); PL.h += PL.r * h;
+  if (mag === 0 && Math.hypot(PL.vx, PL.vy) < 3) PL.vx = PL.vy = 0;
+  driveOut(h, aLo, aLa, 0, 0);
+}
+/* legs: no slip. The walk eases toward the stick: it slows down for a hard turn and turns quicker when slow. Mud slows (ogres wade through it), uphill slows to about 60% */
+function legSub(h, mag, ang, T){
+  const D = DRIVE, st = VEH.st, gm = G.mod, top = st.speed * gm.speed, acc = st.accel * gm.speed * D.power, dep = Math.min(1, T.depth * D.mudK), k = 1 - Math.exp(-D.legK * acc / top * h);
+  let s0 = Math.hypot(PL.vx, PL.vy), th = s0 > .5 ? Math.atan2(PL.vy, PL.vx) : PL.h, want = 0;
+  if (mag > 0){ const ux = Math.cos(ang), uy = Math.sin(ang), g = (T.gx * ux + T.gy * uy) * D.hills, sf = g > 0 ? 1 - .4 * clamp(g / .15, 0, 1) : 1 + .1 * clamp(-g / .15, 0, 1);
+    const e = dirErr(ang - th), sd = e < 0 ? -1 : 1; let tf = 1 + .25 * st.bal * sd; if (PL.leak && PL.leak.side === sd) tf *= .42;
+    want = top * mag * (1 - dep * (st.ogre ? .06 : .45)) * sf * (T.road ? D.roadTop : 1) * lerp(1, .3, Math.abs(e) / Math.PI);
+    const w = Math.sqrt(st.turn) * D.legTurn * D.steer * tf * (1 + 3 * (1 - Math.min(1, s0 / top)) ** 2); th += clamp(e, -w * h, w * h);
+    const eb = angWrap(ang - PL.h), rMax = st.turn * tf * D.steer, rT = clamp(eb * 5, -rMax, rMax); PL.r += (rT - PL.r) * (1 - Math.exp(-10 * h)); }
+  else PL.r *= Math.exp(-10 * h);
+  const s1 = s0 + (want - s0) * (want < s0 ? Math.min(1, k * 1.6) : k), ax = (Math.cos(th) * s1 - PL.vx) / h, ay = (Math.sin(th) * s1 - PL.vy) / h;
+  PL.vx = Math.cos(th) * s1; PL.vy = Math.sin(th) * s1; if (mag === 0 && s1 < 3) PL.vx = PL.vy = 0;
+  PL.h += PL.r * h; PL.x += PL.vx * h; PL.y += PL.vy * h;
+  const c = Math.cos(PL.h), s = Math.sin(PL.h); driveOut(h, ax * c + ay * s, -ax * s + ay * c, 0, 0);
+}
+function driveIntegrate(h, c, s, aLo, aLa, T, slopeK){ const k = DRIVE.slope * DRIVE.hills * slopeK;
+  PL.vx += (aLo * c - aLa * s - k * T.gx) * h; PL.vy += (aLo * s + aLa * c - k * T.gy) * h; PL.x += PL.vx * h; PL.y += PL.vy * h; }
+function driveOut(h, aLo, aLa, spin, slipR){ const f = 1 - Math.exp(-h / .08); PL.aF += (aLo - PL.aF) * f; PL.aL += (aLa - PL.aL) * f; PL.spin = Math.max(spin, PL.spin * Math.exp(-6 * h)); PL.slipR = slipR; }
+/* an impulse at a contact point (world), normal pointing at the vehicle. other = the other body's mass relative to the vehicle (Infinity: a rock). Returns the closing speed */
+function impulseAt(cx, cy, nx, ny, e, fr, other, Iz){
+  const rx = cx - PL.x, ry = cy - PL.y, vcx = PL.vx - PL.r * ry, vcy = PL.vy + PL.r * rx, vn = vcx * nx + vcy * ny; if (vn >= 0) return 0;
+  const io = other === Infinity ? 0 : 1 / other, rn = rx * ny - ry * nx, j = -(1 + e) * vn / (1 + io + rn * rn / Iz);
+  PL.vx += j * nx; PL.vy += j * ny; PL.r += rn * j / Iz;
+  const tx = -ny, ty = nx, vt = (PL.vx - PL.r * ry) * tx + (PL.vy + PL.r * rx) * ty, rt = rx * ty - ry * tx; const jt = clamp(-vt / (1 + io + rt * rt / Iz), -fr * j, fr * j);
+  PL.vx += jt * tx; PL.vy += jt * ty; PL.r = clamp(PL.r + rt * jt / Iz, -DRIVE.yawMax, DRIVE.yawMax); return -vn; }
+/* rocks: the machine is three circles along its axis. A hit spins it when it lands off-centre */
+function bodyObstacles(){
+  const st = VEH.st, D = DRIVE, hl = GC * VCS / 2, hw = GR * VCS / 2, rc = Math.min(hw * .95, hl), dd = Math.max(0, hl - rc), Iz = dIz();
+  for (let k = -1; k <= 1; k++){ const c = Math.cos(PL.h), s = Math.sin(PL.h); let px = PL.x + c * dd * k, py = PL.y + s * dd * k;
+    for (const o of OBS){ if (o[3].dead) continue; const dx = px - o[0], dy = py - o[1], m = o[2] + rc; if (dx > m || dx < -m || dy > m || dy < -m) continue; const d2 = dx * dx + dy * dy; if (d2 >= m * m) continue;
+      const d = Math.sqrt(d2) || 1, nx = dx / d, ny = dy / d;
+      if (st.ogre && SMASH[o[3].k] && PL.vx * nx + PL.vy * ny < -40){ smashObs(o[3]); continue; }
+      const pen = m - d; PL.x += nx * pen; PL.y += ny * pen; px += nx * pen; py += ny * pen;
+      const hv = impulseAt(px - nx * rc, py - ny * rc, nx, ny, D.rest, D.fric, Infinity, Iz); if (hv > 40 && hv > D.hv * .5) D.stats.hits++; D.hv = Math.max(D.hv, hv); } } }
+/* one frame: fixed substeps, then the effects (spray, splash, ruts, tire marks, dirt) and the pose to draw (between the last two substeps) */
+function driveUpdate(dt){
+  const D = DRIVE, h = 1 / D.hz, [ix, iy, mag] = inputDir(), ang = Math.atan2(iy, ix), loco = CHASSIS[VEH.ch].loco, hb = D.hb || (OPT.hb && (IN.keys.has(' ') || IN.hbT));
+  D.acc = Math.min(D.acc + dt, 8 * h); if (mag === 0) PL.tdir = 0;
+  while (D.acc >= h - 1e-9){ D.acc -= h; PL.px = PL.x; PL.py = PL.y; PL.ph = PL.h; const T = driveTerrain(PL.x, PL.y);
+    PL.depth = VEH.st.hover ? 0 : T.depth; if (PL.depth > .15) PL.wet = D.wetT; else PL.wet = Math.max(0, PL.wet - h);
+    if (loco === 'wheels' || loco === 'wheels6') wheelSub(h, mag, ang, T, hb); else if (loco === 'treads') treadSub(h, mag, ang, T); else if (loco === 'hover') hoverSub(h, mag, ang, T); else legSub(h, mag, ang, T);
+    bodyObstacles(); }
+  const al = clamp(D.acc / h, 0, 1); PL.rx = lerp(PL.px, PL.x, al); PL.ry = lerp(PL.py, PL.y, al); PL.rh = PL.ph + angWrap(PL.h - PL.ph) * al;
+  PL.mud = PL.depth > .3; PL.road = roadDist(PL.x, PL.y) < ROAD_W; PL.slip = PL.slipR;
+  driveFx(dt, loco);
+}
+const RUT_MAX = 700;
+function driveFx(dt, loco){
+  const st = VEH.st, D = DRIVE, c = Math.cos(PL.h), s = Math.sin(PL.h), sp = Math.hypot(PL.vx, PL.vy), dep = PL.depth, hl = GC * VCS / 2, hw = GR * VCS / 2;
+  const at = (fx, fy) => [PL.x + c * fx * hl - s * fy * hw, PL.y + s * fx * hl + c * fy * hw];
+  const wheels = loco === 'hover' ? [] : loco.startsWith('legs') ? [[.35, -1.15], [-.35, 1.15]] : loco === 'treads' ? [[-.7, -1.05], [-.7, 1.05]] : [[-.62, -1.05], [-.62, 1.05]];
+  const driven = loco.startsWith('wheels') && CHASSIS[VEH.ch].sp === 'goblin' ? [...wheels, [.62, -1.05], [.62, 1.05]] : wheels;
+  // dirt on the paint builds up in mud and wears off slowly
+  if (dep > .15) PL.dirt = Math.min(1, PL.dirt + dep * Math.min(1, sp / 120 + PL.spin) * dt * .12); else PL.dirt = Math.max(0, PL.dirt - dt * .004);
+  // spray from the driven wheels, more when they spin
+  if (dep > .12 && driven.length){ const rate = dep * (sp / 150 + PL.spin * 2.5) * 30 * dt; for (const w of driven) if (rnd() < rate){ const [x, y] = at(w[0], w[1]); spray(x, y, PL.h + Math.PI + rr(-.5, .5), .6, 1 + (PL.spin > .3 ? 1 : 0), rnd() < .7 ? 2 : 0, 70 + sp * .4 + PL.spin * 140); } }
+  // a splash when it hits the mud fast
+  if (dep > .3 && PL.depPrev < .15 && sp > 90 && !st.hover){ const [x, y] = at(.5, 0); burst(x, y, 14, 2, 120 + sp * .5); burst(x, y, 6, 0, 160); AU.splash(); shake(1.5); }
+  PL.depPrev = dep;
+  // ruts that stay in the mud for a while
+  PL.rutD += sp * dt; if (dep > .2 && PL.rutD > 9 && wheels.length){ PL.rutD = 0; for (const w of loco.startsWith('legs') ? [wheels[(G.t * 3 | 0) % 2]] : wheels){ const [x, y] = at(w[0], w[1]); RUTS.push({ x, y, a: PL.h, t: 20, w: loco === 'treads' ? 9 : loco.startsWith('legs') ? 0 : 5 }); } if (RUTS.length > RUT_MAX) RUTS.splice(0, RUTS.length - RUT_MAX); }
+  // tire marks on dry ground when the rear slides or the wheels spin
+  if (!st.hover && !loco.startsWith('legs') && dep < .1 && (PL.slipR > 32 || PL.spin > .2) && sp > 30 && (G.t * 30 | 0) !== (G._tm | 0)){ G._tm = G.t * 30; const va = Math.atan2(PL.vy, PL.vx); for (const w of wheels){ const [x, y] = at(w[0], w[1]); TRAIL.push({ x, y, t: 3, a: va }); } }
+  // the odometer for the tracks, per side
+  PL.odoL += (Math.hypot(PL.vx, PL.vy) * Math.sign(PL.vx * c + PL.vy * s) + PL.r * hw) / 6000; PL.odoR += (Math.hypot(PL.vx, PL.vy) * Math.sign(PL.vx * c + PL.vy * s) - PL.r * hw) / 6000;
+  // crashes
+  if (D.hv > 140){ shake(Math.min(8, D.hv / 40)); AU.crash(); burst(PL.x, PL.y, 4, 4, 160); if (D.hv > 190 && PL.inv <= 0){ G.lastHit = 'a crash'; damagePlayer(2 + (D.hv - 190) * .03); } } D.hv = 0;
+}
 function contactUpdate(){
-  const st = VEH.st, fx = Math.cos(PL.h), fy = Math.sin(PL.h), sp = Math.hypot(PL.vx, PL.vy), sf = sp / (st.speed * G.mod.speed); let worst = 0;
+  const Iz = dIz(), st = VEH.st, fx = Math.cos(PL.h), fy = Math.sin(PL.h), sp = Math.hypot(PL.vx, PL.vy), sf = sp / (st.speed * G.mod.speed); let worst = 0;
   query(PL.x, PL.y, st.rad + 60, (i, d2) => { const r = E.rad[i] + st.rad; if (d2 > r * r) return; const d = Math.sqrt(d2) || 1, nx = (E.x[i] - PL.x) / d, ny = (E.y[i] - PL.y) / d, front = nx * fx + ny * fy;
+    // horde mass: each body costs a little momentum once per bump (bosses are walls)
+    if (DRIVE.model !== 'legacy' && G.t > E.bt[i]){ E.bt[i] = G.t + DRIVE.bumpT; impulseAt(PL.x + nx * st.rad, PL.y + ny * st.rad, -nx, -ny, 0, .05, ETYPE[E.t[i]].boss ? 4 : DRIVE.eMass / dWt() * (E.rad[i] / 11) ** 2 * (E.el[i] ? 1.8 : 1), Iz); }
     E.x[i] += nx * (r - d) * .7; E.y[i] += ny * (r - d) * .7;
     if (G.plow && front > .5 && sf > .3){ if (E.ht[i] <= 0){ E.ht[i] = .3; hurtEnemy(i, G.plow.dmg * G.mod.might * st.allDmg * st.ram * sf, nx * G.plow.kb, ny * G.plow.kb); burst(E.x[i], E.y[i], 3, 4, 200); } return; }
     if (!ETYPE[E.t[i]].boss && (st.ogre ? sf > .15 && front > -.2 : front > .3 && sf > .5)){ const kb = st.ogre ? 230 : 140; E.kx[i] += nx * kb; E.ky[i] += ny * kb; if (E.ht[i] <= 0){ E.ht[i] = .35; hurtEnemy(i, (st.ogre ? 10 * Math.max(sf, .6) : 5 * sf) * st.ram * G.mod.might * st.allDmg, 0, 0); } }
@@ -1822,7 +2033,7 @@ function stompUpdate(dt){ const st = VEH.st; if (!st.legs4) return; const sp = M
   query(PL.x, PL.y, R + 20, (i, d2) => { if (!E.on[i] || d2 > (R + E.rad[i]) ** 2) return; const d = Math.sqrt(d2) || 1; hurtEnemy(i, dmg, (E.x[i] - PL.x) / d * 320, (E.y[i] - PL.y) / d * 320); });
   RINGS.push({ x: PL.x, y: PL.y, max: R, t: 0, col: '255,179,71' }); AU.thump(); shake(2.5); }
 function shockUpdate(dt){ for (const s of SHOCK){ s.r += 440 * dt; const d = Math.hypot(PL.x - s.x, PL.y - s.y) || 1; if (!s.hit && Math.abs(d - s.r) < 22){ s.hit = true; G.lastHit = 'a colossus stomp'; if (PL.inv <= 0) damagePlayer(s.dmg * .9);
-    PL.vx += (PL.x - s.x) / d * 260; PL.vy += (PL.y - s.y) / d * 260; } } SHOCK = SHOCK.filter(s => s.r < s.max); }
+    const k = DRIVE.model === 'legacy' ? 260 : DRIVE.shove * clamp(8 / dWt(), .55, 1.25); PL.vx += (PL.x - s.x) / d * k; PL.vy += (PL.y - s.y) / d * k; } } SHOCK = SHOCK.filter(s => s.r < s.max); }
 function gemsUpdate(dt){
   const mr = (VEH.st.rad + 22) * G.mod.magnet * VEH.st.magnet, mr2 = mr * mr, take = VEH.st.rad * .7 + 6;
   for (let i = 0; i < GM.top; i++){ if (!GM.on[i]) continue; const dx = PL.x - GM.x[i], dy = PL.y - GM.y[i], d2 = dx * dx + dy * dy;
@@ -1838,6 +2049,7 @@ function effectsUpdate(dt){
   for (const r of RAILS) r.t -= dt; RAILS = RAILS.filter(r => r.t > 0); for (const q of RINGS) q.t += dt; RINGS = RINGS.filter(q => q.t < .35); if (G.flame) G.flame.t -= dt;
   for (const f of FX) f.t += dt; FX = FX.filter(f => f.t < f.life);
   for (const l of LIGHTS) l.t -= dt; LIGHTS = LIGHTS.filter(l => l.t > 0); if (LIGHTS.length > 120) LIGHTS.splice(0, LIGHTS.length - 120);
+  for (const m of RUTS) m.t -= dt; if (RUTS.length && RUTS[0].t <= 0) RUTS = RUTS.filter(m => m.t > 0);
   for (const m of TRAIL) m.t -= dt; if (TRAIL.length > 600) TRAIL.splice(0, TRAIL.length - 600); TRAIL = TRAIL.filter(m => m.t > 0);
   G.shake = Math.max(0, G.shake - 30 * dt); G.redT -= dt;
 }
@@ -2033,20 +2245,38 @@ function drawGround(x0, y0, x1, y1){
   if (D > .02){ X.globalAlpha = sstep(.05, .85, D); X.fillStyle = OVL.pNight; X.fillRect(x0 - 2, y0 - 2, x1 - x0 + 4, y1 - y0 + 4); X.globalAlpha = 1; }
   const day = 1 - sstep(.2, .8, D);
   if (day > .05){ X.globalAlpha = day; eachChunk(x0 - CHUNK, y0 - CHUNK, x1 + CHUNK, y1 + CHUNK, (d, ox, oy) => { const t = SPR.tint[d.bio]; if (t) X.drawImage(t, ox - CHUNK * .35, oy - CHUNK * .35, CHUNK * 1.7, CHUNK * 1.7); }); X.globalAlpha = 1; }
+  if (DRIVE.hillshade) drawHillshade(x0, y0, x1, y1, D);
   drawRoads(x0, y0, x1, y1);
   eachChunk(x0 - 120, y0 - 80, x1 + 120, y1 + 120, (d, ox, oy) => {
     if (day > .05){ X.strokeStyle = d.bio === 'salt' ? `rgba(255,255,255,${.6 * day})` : `rgba(110,40,40,${.28 * day})`; X.lineWidth = d.bio === 'salt' ? 1.8 : 1.3; X.beginPath(); for (const p of d.cracks){ p.forEach(([x, y], i) => i ? X.lineTo(ox + x, oy + y) : X.moveTo(ox + x, oy + y)); } X.stroke();
       if (d.oil.length){ X.fillStyle = `rgba(40,16,36,${.4 * day})`; for (const [x, y, r] of d.oil){ X.beginPath(); X.ellipse(ox + x, oy + y, r, r * .55, .3, 0, TAU); X.fill(); } } }
     if (d.debris.length){ for (const [x, y, w, h, ci] of d.debris){ X.fillStyle = D > .5 ? '#16292c' : ['#8a4b3a', '#6f7a5a', '#9aa0a6'][ci]; X.fillRect(ox + x, oy + y, w, h); }
       X.strokeStyle = D > .5 ? '#07161a' : '#2a1a22'; X.lineWidth = 4; X.beginPath(); for (const [x, y] of d.tires){ X.moveTo(ox + x + 7, oy + y); X.arc(ox + x, oy + y, 7, 0, TAU); } X.stroke(); }
-    for (const [x, y, r] of d.pools){ const px = ox + x, py = oy + y;
-      X.fillStyle = D > .5 ? '#061a1c' : '#86f05a'; X.strokeStyle = D > .5 ? 'rgba(94,255,200,.5)' : C.INK; X.lineWidth = 2.5; X.beginPath(); X.ellipse(px, py, r, r * .45, 0, 0, TAU); X.fill(); X.stroke();
-      if (D <= .5){ X.fillStyle = 'rgba(255,255,255,.5)'; X.beginPath(); X.ellipse(px - r * .3, py - r * .12, r * .3, r * .08, 0, 0, TAU); X.fill(); }
-      else { X.strokeStyle = 'rgba(94,255,200,.22)'; X.lineWidth = 1; for (let k = 0; k < 4; k++){ X.beginPath(); X.moveTo(px - r * .6, py - r * .25 + k * r * .14); X.lineTo(px + r * .3, py - r * .25 + k * r * .14); X.stroke(); } } }
+    for (const p of d.pools) drawPool(ox + p[0], oy + p[1], p, D > .5);
     for (const [x, y, s] of d.rocks){ const sp = SPR.rock[s]; X.drawImage(sp.c, ox + x - sp.ax, oy + y - sp.ay, sp.w, sp.h); }
     for (const [x, y] of d.bones){ const sp = SPR.bones; X.drawImage(sp.c, ox + x - sp.ax, oy + y - sp.ay, sp.w, sp.h); }
     for (const [x, y, s] of d.cacti){ const sp = SPR.cactus; X.drawImage(sp.c, ox + x - sp.ax * s, oy + y - sp.ay * s, sp.w * s, sp.h * s); } });
 }
+/* hillshade: light from the top left plus a slight height tint, baked once per chunk into a 32x32 map and drawn scaled up */
+function shadeMap(d, cx, cy, night){ const key = night ? 'shN' : 'shD'; if (d[key]) return d[key];
+  const D = DRIVE, g = d.hg || chunkH(d, cx, cy), cv = mkCanvas(32, 32), c = cv.getContext('2d'), img = c.createImageData(32, 32), px = img.data, x0 = cx * CHUNK, y0 = cy * CHUNK;
+  const H = (i, j) => i >= 0 && i <= 32 && j >= 0 && j <= 32 ? g[j * 33 + i] : hRoad(x0 + i * 16, y0 + j * 16), Ll = Math.hypot(1, 1, 1.1), Lx = -1 / Ll, Ly = -1 / Ll, Lz = 1.1 / Ll;
+  const lc = night ? [150, 230, 225] : D.hsLc, dc = night ? [0, 8, 14] : D.hsDc, k = night ? .5 : 1;
+  for (let j = 0; j < 32; j++) for (let i = 0; i < 32; i++){ const nx = -(H(i + 1, j) - H(i - 1, j)) / 32 * D.hsE, ny = -(H(i, j + 1) - H(i, j - 1)) / 32 * D.hsE, nl = Math.hypot(nx, ny, 1);
+    const v = ((nx * Lx + ny * Ly + Lz) / nl - Lz) * D.hsS + g[j * 33 + i] / 40 * D.hsT, o = (j * 32 + i) * 4, cl = v >= 0 ? lc : dc;
+    px[o] = cl[0]; px[o + 1] = cl[1]; px[o + 2] = cl[2]; px[o + 3] = Math.min(255, Math.abs(v) * 255 * (v >= 0 ? D.hsL : D.hsD) * k); }
+  c.putImageData(img, 0, 0); return d[key] = cv; }
+function drawHillshade(x0, y0, x1, y1, D){ const n = sstep(.05, .85, D); X.imageSmoothingEnabled = true;
+  for (let cy = Math.floor(y0 / CHUNK); cy <= Math.floor(y1 / CHUNK); cy++) for (let cx = Math.floor(x0 / CHUNK); cx <= Math.floor(x1 / CHUNK); cx++){ const d = getChunk(cx, cy), ox = cx * CHUNK - 8, oy = cy * CHUNK - 8;
+    if (n < .98){ X.globalAlpha = 1 - n; X.drawImage(shadeMap(d, cx, cy, false), ox, oy, CHUNK, CHUNK); } if (n > .02){ X.globalAlpha = n; X.drawImage(shadeMap(d, cx, cy, true), ox, oy, CHUNK, CHUNK); } }
+  X.globalAlpha = 1; }
+function poolPath(x, y, p, k){ X.beginPath(); for (let i = 0; i < 40; i++){ const a = i / 40 * TAU, r = p[2] * k * poolW(p, a); i ? X.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r * p[4]) : X.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r * p[4]); } X.closePath(); }
+function drawPool(x, y, p, night){ const r = p[2];
+  X.fillStyle = night ? 'rgba(0,12,14,.22)' : 'rgba(110,52,40,.13)'; poolPath(x, y, p, 1.16); X.fill(); poolPath(x, y, p, 1.05); X.fill();
+  X.fillStyle = night ? '#061a1c' : '#86f05a'; X.strokeStyle = night ? 'rgba(94,255,200,.5)' : C.INK; X.lineWidth = 2.5; poolPath(x, y, p, .9); X.fill(); X.stroke();
+  X.fillStyle = night ? 'rgba(0,0,0,.35)' : 'rgba(60,140,40,.45)'; poolPath(x, y, p, .55); X.fill();
+  if (!night){ X.fillStyle = 'rgba(255,255,255,.5)'; X.beginPath(); X.ellipse(x - r * .3, y - r * p[4] * .3, r * .3, r * .08, 0, 0, TAU); X.fill(); }
+  else { X.strokeStyle = 'rgba(94,255,200,.22)'; X.lineWidth = 1; for (let k = 0; k < 4; k++){ X.beginPath(); X.moveTo(x - r * .6, y - r * p[4] * .5 + k * r * p[4] * .3); X.lineTo(x + r * .3, y - r * p[4] * .5 + k * r * p[4] * .3); X.stroke(); } } }
 /* glowing mushrooms + fireflies: drawn above the darkness so the marsh glows */
 function drawGlowLife(x0, y0, x1, y1){ const g = shroomGrow(), D = G.D; if (g < .03 && D < .2) return;
   eachChunk(x0 - 120, y0 - 80, x1 + 120, y1 + 120, (d, ox, oy) => {
@@ -2066,7 +2296,12 @@ function render(now){
   drawGround(x0, y0, x1, y1);
   for (const p of PUD){ X.globalAlpha = Math.min(1, p.life / p.max * 2) * .85; X.drawImage(SPR.puddle, p.x - p.r, p.y - p.r * .6, p.r * 2, p.r * 1.2); } X.globalAlpha = 1;
   for (const m of MINES){ const on = m.t >= m.arm && (G.t * 3 | 0) % 2; X.fillStyle = C.INK; X.beginPath(); X.arc(m.x, m.y, 7.5, 0, TAU); X.fill(); X.fillStyle = '#d6d84a'; X.beginPath(); X.arc(m.x, m.y, 5.5, 0, TAU); X.fill(); X.fillStyle = on ? C.RD : '#6a2a2a'; X.fillRect(m.x - 1.8, m.y - 1.8, 3.6, 3.6); }
-  X.fillStyle = 'rgba(110,40,40,.4)'; for (const m of TRAIL){ X.globalAlpha = m.t / 3 * (1 - D * .6); X.fillRect(m.x - 3, m.y - 2, 6, 4); } X.globalAlpha = 1;
+  if (RUTS.length) drawRuts(x0, y0, x1, y1, D > .5);
+  if (TRAIL.length){ X.fillStyle = 'rgba(110,40,40,.4)'; X.strokeStyle = 'rgba(90,30,40,.5)'; X.lineWidth = 4.5; const nk = 1 - D * .6;   // tire marks in 4 fade steps, one path each
+    for (let k = 0; k < 4; k++){ X.globalAlpha = (k + .5) / 4 * nk; X.beginPath(); let any = false;
+      for (const m of TRAIL){ if ((Math.min(3.99, m.t / 3 * 4) | 0) !== k) continue; if (m.a === undefined){ X.fillRect(m.x - 3, m.y - 2, 6, 4); continue; } const c = Math.cos(m.a) * 5, s = Math.sin(m.a) * 5; X.moveTo(m.x - c, m.y - s); X.lineTo(m.x + c, m.y + s); any = true; }
+      if (any) X.stroke(); }
+    X.globalAlpha = 1; }
   drawObstacles(x0, y0, x1, y1); if (G.extract) drawLZ();
   if (D < .5) drawGems(x0, y0, x1, y1, 0);
   for (const k of CRATES){ const b = Math.sin(k.t * 4) * 3, s = SPR.crate[k.kind]; X.fillStyle = D > .5 ? 'rgba(255,240,180,.1)' : 'rgba(255,227,106,.22)'; X.beginPath(); X.moveTo(k.x - 12, k.y); X.lineTo(k.x - 30, k.y - 240); X.lineTo(k.x + 30, k.y - 240); X.lineTo(k.x + 12, k.y); X.fill();
@@ -2149,14 +2384,15 @@ function headlightGlow(){ const L = VEH.st.light, a = PL.h, k = clamp(G.D * 1.2,
   if (VEH.st.search){ const r = X.createRadialGradient(PL.x, PL.y, 10, PL.x, PL.y, 560); r.addColorStop(0, `rgba(255,250,200,${.22 * k})`); r.addColorStop(1, 'rgba(255,250,200,0)'); X.fillStyle = r; X.beginPath(); X.moveTo(PL.x, PL.y); X.arc(PL.x, PL.y, 560, G.searchA - .17, G.searchA + .17); X.fill(); }
   X.restore(); }
 function drawVehicle(){
-  const v = VEH.cv; if (!v) return; const a = PL.h, sp = Math.hypot(PL.vx, PL.vy);
+  const v = VEH.cv; if (!v) return; const a = PL.rh ?? PL.h, sp = Math.hypot(PL.vx, PL.vy), vx = PL.rx ?? PL.x, vy = PL.ry ?? PL.y;
   if (G.D < .4){ X.save(); X.globalCompositeOperation = 'lighter'; const g = X.createRadialGradient(PL.x, PL.y, 20, PL.x, PL.y, 220); g.addColorStop(0, 'rgba(255,240,200,.12)'); g.addColorStop(1, 'rgba(255,240,200,0)');
     X.fillStyle = g; X.beginPath(); X.moveTo(PL.x, PL.y); X.arc(PL.x, PL.y, 220, a - .3, a + .3); X.closePath(); X.fill(); X.restore(); }
   if (G.plow && sp > VEH.st.speed * .3){ X.save(); X.strokeStyle = 'rgba(255,244,224,.6)'; X.lineWidth = 3; X.beginPath(); X.arc(PL.x, PL.y, VEH.st.rad + 26, a - .9, a + .9); X.stroke(); X.restore(); }
-  X.save(); X.translate(PL.x, PL.y); X.rotate(a); if (PL.inv > 0 && (G.t * 20 | 0) % 2) X.globalAlpha = .55;
+  X.save(); X.translate(vx, vy); X.rotate(a); if (PL.inv > 0 && (G.t * 20 | 0) % 2) X.globalAlpha = .55;
   const gw = GC * VCS, gh = GR * VCS; X.fillStyle = 'rgba(42,16,51,.3)'; X.beginPath(); X.roundRect(-gw / 2 + 4, -gh / 2 + 6, gw, gh, 8); X.fill();
-  PL.odo = (PL.odo || 0) + sp / 6000; drawLoco(X, VEH.v, VCS, -gw / 2, -gh / 2, PL.odo);
-  X.drawImage(v.c, -v.ax, -v.ay, v.w, v.h);
+  PL.odo = (PL.odo || 0) + sp / 6000; drawLoco(X, VEH.v, VCS, -gw / 2, -gh / 2, PL.odo, { steer: PL.steer || 0, phL: PL.odoL, phR: PL.odoR });
+  X.translate(clamp(-(PL.aF || 0) / 150, -3, 3), clamp(-(PL.aL || 0) / 190, -2.5, 2.5)); // the body sits back when it accelerates and leans out in a turn
+  X.drawImage(v.c, -v.ax, -v.ay, v.w, v.h); if (PL.dirt > .02){ const dl = dirtLayer(), ga = X.globalAlpha; X.globalAlpha = ga * Math.min(.85, PL.dirt); X.drawImage(dl, -v.ax, -v.ay, v.w, v.h); X.globalAlpha = ga; }
   for (const t of VEH.turrets){ const la = (t.key === 'searchl' ? G.searchA : wAim[t.key] !== undefined ? wAim[t.key] : PL.h) - PL.h; X.save(); X.translate(t.lx, t.ly); X.rotate(t.key === 'rockets' ? 0 : la);
     if (t.key === 'turret'){ X.fillStyle = C.CREAM; X.strokeStyle = C.INK; X.lineWidth = 1; X.fillRect(0, -4, 15, 2.6); X.fillRect(0, 1.4, 15, 2.6); X.strokeRect(0, -4, 15, 2.6); X.strokeRect(0, 1.4, 15, 2.6); X.fillStyle = '#3a2440'; X.beginPath(); X.arc(0, 0, 5, 0, TAU); X.fill(); X.stroke(); }
     else if (t.key === 'tesla'){ X.strokeStyle = C.TEAL; X.lineWidth = 1.8; X.beginPath(); X.arc(0, 0, 4 + Math.sin(G.t * 20) * 1.5, 0, TAU); X.stroke(); }
@@ -2165,8 +2401,21 @@ function drawVehicle(){
     X.restore(); }
   if (PL.leak){ X.fillStyle = C.ACID; for (let k = 0; k < 3; k++) X.fillRect(rr(-20, 10), PL.leak.side * rr(16, 24), 3, 3); }
   X.restore();
-  const by = PL.y + VEH.st.rad + 16; X.fillStyle = C.INK; X.fillRect(PL.x - 33, by - 1, 66, 7); X.fillStyle = PL.hp / PL.mhp < .3 ? C.RD : C.ROSE; X.fillRect(PL.x - 32, by, 64 * PL.hp / PL.mhp, 5);
+  const by = vy + VEH.st.rad + 16; X.fillStyle = C.INK; X.fillRect(vx - 33, by - 1, 66, 7); X.fillStyle = PL.hp / PL.mhp < .3 ? C.RD : C.ROSE; X.fillRect(vx - 32, by, 64 * PL.hp / PL.mhp, 5);
 }
+/* ruts in the mud, batched: one path per width and fade step */
+function drawRuts(x0, y0, x1, y1, night){ X.strokeStyle = night ? '#000' : '#284614'; X.fillStyle = X.strokeStyle; X.lineCap = 'butt';
+  for (let b = 0; b < 4; b++) for (const w of [5, 9, 0]){ let any = false; X.beginPath();
+    for (const m of RUTS){ if (m.w !== w || m.x < x0 - 20 || m.x > x1 + 20 || m.y < y0 - 20 || m.y > y1 + 20 || Math.min(3, (m.t / 1.5) | 0) !== b) continue; any = true; const c = Math.cos(m.a) * 6, s = Math.sin(m.a) * 6;
+      if (w){ X.moveTo(m.x - c, m.y - s); X.lineTo(m.x + c, m.y + s); } else { X.moveTo(m.x + 7, m.y); X.ellipse(m.x, m.y, 7, 5, m.a, 0, TAU); } }
+    if (!any) continue; X.globalAlpha = (b + 1) / 4 * (night ? .5 : .42); if (w){ X.lineWidth = w; X.stroke(); } else X.fill(); }
+  X.globalAlpha = 1; }
+/* sludge on the paint: one random splatter per machine, masked to its shape */
+function dirtLayer(){ const v = VEH.cv; if (VEH.dirtC && VEH.dirtC.src === v.c) return VEH.dirtC.c;
+  const c = mkCanvas(v.c.width, v.c.height), g = c.getContext('2d'), R = rng(VEH.v ? VEH.v.seed + 5 : 5), k = v.c.width / v.w;
+  for (let i = 0; i < 90; i++){ const edge = R() < .6, x = R() * c.width, y = edge ? (R() < .5 ? R() * .3 : 1 - R() * .3) * c.height : R() * c.height, r = (1.5 + R() * 5) * k;
+    g.fillStyle = ['rgba(92,118,52,.9)', 'rgba(70,92,40,.85)', 'rgba(134,240,90,.55)', 'rgba(110,80,50,.7)'][Math.floor(R() * 4)]; g.beginPath(); g.ellipse(x, y, r * (1 + R() * 1.5), r, R() * 3, 0, TAU); g.fill(); }
+  g.globalCompositeOperation = 'destination-in'; g.drawImage(v.c, 0, 0); VEH.dirtC = { c, src: v.c }; return c; }
 /* animated backdrop for the hub: sunset over the wastes, the horde on the horizon */
 let MENU_SIL = null;
 function renderMenuBg(now){
@@ -2226,9 +2475,10 @@ const WAVES = ['THE SLUDGE', 'FIRST BLOOD', 'HUSK MARCH', 'BLOAT SEASON', 'THE C
 /* ---- HUD ---- */
 const H = {}; let hudT = 0, wpSig = '';
 function hudInit(){ for (const id of ['hull', 'hullt', 'time', 'lvt', 'dbg', 'wp', 'pilot', 'wave', 'garage']) H[id] = $('#h-' + id); H.xp = $('#h-xp i'); H.kills = $('#h-kills b'); H.radar = $('#radar');
-  $('#h-pause').onclick = () => pauseGame(); $('#h-garage').onclick = () => { if (G.state === 'play') openGarage(); }; $('#h-mute').onclick = () => { AU.init(); toggleMute(); }; muteBtn();}
+  $('#h-pause').onclick = () => pauseGame(); { const b = $('#h-drift'), on = v => { IN.hbT = v; b.classList.toggle('on', v); }; b.addEventListener('pointerdown', e => { e.preventDefault(); on(true); }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, () => on(false)); }
+   $('#h-garage').onclick = () => { if (G.state === 'play') openGarage(); }; $('#h-mute').onclick = () => { AU.init(); toggleMute(); }; muteBtn();}
 function hudReset(){ wpSig = ''; H.pilot.src = pilotImg(RUN.pilot, 2); H.radar.hidden = radarLv() < 2; document.body.classList.remove('night'); }
-function hudUpdate(dt){
+function hudUpdate(dt){ { const b = $('#h-drift'), want = TOUCH && OPT.hb && G.state === 'play' && DRIVE.model !== 'legacy'; if (b.hidden === want) b.hidden = !want; if (!want) IN.hbT = false; }
   if ($('#hud').hidden) return;
   H.hull.style.width = (PL.hp / PL.mhp * 100) + '%'; H.xp.style.width = (PL.xp / PL.next * 100) + '%';
   hudT -= dt; if (hudT > 0) return; hudT = .1;
@@ -2407,7 +2657,7 @@ function renderRoadshop(){ const ok = M.scrap >= ROADSHOP_COST;
     ${ok ? '' : '<p class="hint">Not enough scrap.</p>'}</div>`;
   $('#rs-go').onclick = roadshopGo; $('#rs-no').onclick = roadshopNo; }
 function roadshopGo(){ const g = RSG; if (!g || G.state !== 'roadshop' || M.scrap < ROADSHOP_COST) return; M.scrap -= ROADSHOP_COST; saveMeta(); g.used = true; USEDG.push(g);
-  PL.hp = Math.min(PL.mhp, PL.hp + PL.mhp * .3); for (const m of VEH.mods) m.weld = false; BD.held = null; AU.place(); openGarage(); }
+  PL.hp = Math.min(PL.mhp, PL.hp + PL.mhp * .3); PL.dirt = 0; for (const m of VEH.mods) m.weld = false; BD.held = null; AU.place(); openGarage(); }
 function roadshopNo(){ if (G.state !== 'roadshop') return; if (RSG){ RSG.declined = true; USEDG.push(RSG); } AU.click(); resumePlay(); }
 
 /* ===== EXTRACTION: at 15:00 a dropship lands nearby. Reach it, hold on, and it lifts you to the seedship ===== */
@@ -2520,6 +2770,7 @@ function renderOptions(){
       <span></span><p style="margin:0;font-size:12px;opacity:.8">${AU.useFile ? 'Playing: ' + esc(AU.fileName || 'your file') + '. ' : ''}Your file is played locally and never uploaded. The built-in track is original music made in code.</p>
       <label>MAX ENEMIES</label><div class="row" style="justify-content:flex-start">${caps.map(v => `<button class="btn sm ${OPT.cap === v ? 'on' : ''}" data-cap="${v}"><span>${fmtNum(v)}</span></button>`).join('')}</div>
       <label>SCREEN SHAKE</label><div><button class="btn sm ${OPT.shake ? 'on' : ''}" id="o-shake"><span>${OPT.shake ? 'ON' : 'OFF'}</span></button></div>
+      <label>HANDBRAKE</label><div><button class="btn sm ${OPT.hb ? 'on' : ''}" id="o-hb"><span>${OPT.hb ? 'ON' : 'OFF'}</span></button> <span class="key">${TOUCH ? 'DRIFT BUTTON' : 'SPACE'}</span></div>
       <label>DAMAGE NUMBERS</label><div><button class="btn sm ${OPT.dmgNums ? 'on' : ''}" id="o-dn"><span>${OPT.dmgNums ? 'ON' : 'OFF'}</span></button></div>
       <label>FPS COUNTER</label><div><button class="btn sm ${OPT.fps ? 'on' : ''}" id="o-fps"><span>${OPT.fps ? 'ON' : 'OFF'}</span></button> <span class="key">F3</span></div>
       ${OPT_BACK === 'hub' ? '<label>STRESS TEST</label><div><button class="btn sm" id="o-stress"><span>2,500 ENEMIES</span></button></div>' : ''}
@@ -2534,6 +2785,7 @@ function renderOptions(){
   $('#o-file').onclick = () => { AU.init(); $('#musicfile').click(); };
   $('#scr-opt').querySelectorAll('[data-cap]').forEach(b => b.onclick = () => { OPT.cap = +b.dataset.cap; saveOpt(); renderOptions(); });
   $('#o-shake').onclick = () => { OPT.shake = !OPT.shake; saveOpt(); renderOptions(); };
+  $('#o-hb').onclick = () => { OPT.hb = !OPT.hb; saveOpt(); renderOptions(); };
   $('#o-dn').onclick = () => { OPT.dmgNums = !OPT.dmgNums; saveOpt(); renderOptions(); };
   $('#o-fps').onclick = () => { OPT.fps = !OPT.fps; saveOpt(); renderOptions(); };
   $('#o-copy').onclick = () => { const t = exportSave(); $('#o-savebox').innerHTML = `<textarea readonly>${t}</textarea><p style="font-size:12px;margin:4px 0 0">Copied if your browser allows it. Otherwise select the text and copy it.</p>`; try { navigator.clipboard.writeText(t); } catch (e) {} };
@@ -2723,8 +2975,8 @@ function boot(){
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) && document.querySelector('link[rel=manifest]')) navigator.serviceWorker.register('sw.js').catch(() => {});
   requestAnimationFrame(frame);
 }
-window.HFT = { getChunk, roadHy, roadDist, terrainAt, OBS: () => OBS, biomeAt };
-window.HF = { G, PL, E, VEH, GM, OPT, M, AU, IN, BD, RUN: () => RUN, CRATES: () => CRATES, LG, newRun, step, spawnEnemy, vehCompute, bakeVehicle, openGarage, closeGarage, openCrate, openLevelUp, pickCard, takeMod, bdClick, rotateHeld,
+window.HFT = { getChunk, roadHy, roadDist, terrainAt, OBS: () => OBS, biomeAt, mudAt, heightAt, slopeAt, hRaw, cam };
+window.HF = { DRIVE, dWt, PA, RUTS: () => RUTS, TRAIL: () => TRAIL, G, PL, E, VEH, GM, OPT, M, AU, IN, BD, RUN: () => RUN, CRATES: () => CRATES, LG, newRun, step, spawnEnemy, vehCompute, bakeVehicle, openGarage, closeGarage, openCrate, openLevelUp, pickCard, takeMod, bdClick, rotateHeld,
   render, resize, crateOffer, makeOffer, MOD, placeMod, liftMod, canPlace, newMod, gainXp, damagePlayer, pauseGame, openHub, openYard, openShop, openUnl, openLin, openWs, startFromYard, startVet, genVehicle, genPilot,
   rollYard, setupVehicle, autoPlace, skipCrate, openWorlds, renderLevelUp, endRun, prestigeStay, prestigeRetire, checkAch, saveMeta, resetMeta, metaFx, lightBuild, canSee, litAt, CHASSIS, SPECIES, ETYPE, buySpecies, buyShop, buyPerk, wsClick, gameOver, resumePlay,
   get FPS(){ return FPS; }, get RS(){ return RS; }, get ZOOM(){ return ZOOM; } };
