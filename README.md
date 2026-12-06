@@ -1,10 +1,10 @@
 # HORDEFALL
 
-**Machines vs. the horde. Drive a generated vehicle through the Sunset Wasteland and survive the night in the Glowmarsh.**
+**Machines vs. the horde. Drive a generated vehicle through the Sunset Wasteland, a ruined city and an old forest, and survive the night.**
 
 **▶ Play: https://drenog256.github.io/hordefall-play/**
 
-> **Really early prototype (v0.6).** Rough edges everywhere: expect bugs, balance changes and missing pieces.
+> **Really early prototype (v0.7).** Rough edges everywhere: expect bugs, balance changes and missing pieces.
 
 The vats of seedship Ω-7 breed orc pilots. What they get wrong, they flush into the desert: the Spill. Sludge, husks, bloats, bog trolls and vat colossi crawl toward anything that moves. You pick a machine from the scrapyard, bolt parts onto its grid and hold out 15 minutes. Then a dropship lands somewhere nearby, and you have to reach it. Around six minutes in the sun goes down, and the wasteland wakes up as a glowing marsh where you only see what your headlights hit.
 
@@ -12,8 +12,9 @@ The vats of seedship Ω-7 breed orc pilots. What they get wrong, they flush into
 
 - **Drive and ram.** Your weapons fire on their own. You steer around rocks, wrecks and the horde. Every machine handles by its weight and drive: wheels grip and slide, treads pull hard and turn on the spot, hovers spool up and drift, walkers wade.
 - **Generated vehicles.** Every machine in the scrapyard is rolled from traits (paint, drive, front, roof, decal, wear) that trade one strength for another. Ranks go from Junk to Legendary. Orcs, goblins, lizardfolk and ogres each bring their own chassis and grid.
-- **Build on a grid.** Crates give parts shaped like puzzle pieces. They only work when linked to the cockpit, and once you drive on they are welded in place, so choose the spot well. Hits land on the side they come from: armor plates on the outside catch them, bare guns can jam and fragile parts can break.
+- **Build on a grid.** Crates give parts shaped like puzzle pieces. They only work when linked to the cockpit, and once you drive on they are welded in place, so choose the spot well. Hits land on the side they come from: armor plates on the outside catch them, bare guns can jam and fragile parts can break. Ammo belts next to the turret change its rounds, and a scrap magnet is what pulls pickups in.
 - **A wasteland with ground to it.** Sand, salt flats, red canyons and scrap fields over rolling hills, with rocks and wrecks in the way, roads that are faster and deep mud that drags you down.
+- **Three worlds.** Mal-Bago is open from the start. Reach the dropship there to open **Old Haven**, a ruined city of narrow streets, broken street lamps and neon. Extract in Old Haven to open **Thornwood**, an old forest with bogs and firefly swarms. Each world is a little tougher and pays a little more.
 - **Survive the night.** At night aimed weapons only shoot what you can see. Lights, flares, acid that makes enemies glow and a laser sight help.
 - **Get out.** At 15:00 a dropship comes down. Drive into its zone and hold on, and it lifts you to the seedship in orbit.
 - **Scrap you pick up.** Bolts and gears drop from the horde, from crates and from oil drums you ram. What you pick up is yours, even if you die.
@@ -39,7 +40,7 @@ The game saves in your browser. Each browser, and the app on your phone, keeps i
 
 ## Status
 
-**Really early prototype (v0.6).** Expect bugs and balance changes, and a future version may need a fresh save. The built-in music is original and made in code; you can also play your own audio file (it stays on your device). No account, no ads, no tracking.
+**Really early prototype (v0.7).** Expect bugs and balance changes, and a future version may need a fresh save. The built-in music is original and made in code; you can also play your own audio file (it stays on your device). No account, no ads, no tracking.
 
 ## Feedback
 

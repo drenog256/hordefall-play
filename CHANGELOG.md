@@ -2,6 +2,49 @@
 
 All notable changes to HORDEFALL. Play the latest version at https://drenog256.github.io/hordefall-play/
 
+## 0.7.0 (2026-12-06)
+
+### Worlds
+- Two new worlds, with the same day and night:
+  - **Old Haven**, a ruined city: buildings, narrow streets and alleys, parks, car lots, wrecks at the curb, street lamps (some dead, some flickering) and neon on the roofs at night.
+  - **Thornwood**, an old forest: trees, fallen logs, mossy rocks, bogs and dirt trails, with swarms of fireflies that light up the dark.
+- A world opens when you reach the dropship in the one before it. Old Haven opens after an extraction on Mal-Bago, Thornwood after one in Old Haven. If you have already extracted on Mal-Bago, Old Haven is open.
+- Later worlds are tougher (+12% and +25% enemy health) and pay more scrap (+20% and +40%).
+- Choose your world on the worlds screen: tap a card, or use ←/→ on a keyboard. The hub shows where you will drop.
+
+### Turret and ammunition
+- The Twin Turret starts weaker (8 damage, slower volleys) and gains more per level.
+- Ammo belts are new parts. Each one feeds a turret next to it:
+  - AP rounds hit elites, colossi and big enemies harder.
+  - Incendiary rounds set enemies on fire.
+  - HE rounds burst on impact, but the turret fires a little slower.
+- The incendiary belt is in crates from the start. Garage Rat unlocks the AP belt and Sharpshooter the HE belt.
+- A belt that touches no turret shows NO FEED in the garage.
+
+### Magnet and tires
+- Pickup range only grows with a Scrap Magnet on your machine. Without one, the range stays small and Tractor Field no longer shows up on level-ups. The Magnet upgrade is now called Magnet Coils and makes the part pull harder.
+- Tires are level-up cards:
+  - Fit Offroad, Slicks, Spiked or Monster tires. Other drives get tracks, feet or a skirt instead.
+  - Or improve the set you have, up to level 3. Each level adds half the gain again, and the drawback stays the same.
+
+### The horde
+- Early enemies have about 20% more health:
+
+  | Enemy | Health |
+  |---|---|
+  | Sludgeling | 16 → 20 |
+  | Husk | 36 → 44 |
+  | Bloat | 56 → 66 |
+  | Bog troll | 170 → 196 |
+  | Droplet | 8 → 10 |
+  | Sporeling | 36 → 43 |
+- The horde no longer follows you as one blob. Some enemies chase you, some cut off where you are heading and some come round the side, and each one sways a little.
+- Enemies you leave behind when you drive away come back from around you, often from ahead. New enemies never appear inside a building or a tree.
+
+### Fixes and look
+- The flamer's light no longer flickers. Weapons on the nose or tail no longer jam from hits, and the flame stays on the nose every frame.
+- Machines show more detail: chamfered corners, bevelled edges, panel seams, wheel arches, track skirts, leg joints, tail lights, a rear bumper, and a grille when nothing is bolted to the nose.
+
 ## 0.6.0 (2026-12-06)
 
 ### Driving

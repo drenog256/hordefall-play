@@ -1,6 +1,6 @@
 # HORDEFALL: game design notes
 
-State of version 0.6.0. These notes describe what the game does and why. The exact numbers live in `index.html`; the names in `code` point to them.
+State of version 0.7.0. These notes describe what the game does and why. The exact numbers live in `index.html`; the names in `code` point to them.
 
 ## The feel we are after
 
@@ -14,12 +14,33 @@ Early Vampire Survivors, on wheels. You start squishy and do not know what to do
 - **Extraction.** At 15:00 a dropship lands nearby. Drive into its zone and hold on to be lifted out. A survivor can then stay in service (veteran star, higher rank, more heat) or retire (heirloom trait for the next scrapyard roll, prestige for the race).
 - **Death** ends the pilot. The pilot joins the lineage either way.
 
+## Worlds (`WORLDS`, `WDEF`)
+
+Every world has the same run: 15 minutes, dusk at 06:00, night at 09:00, colossi and a dropship at 15:00. The ground is generated per 512 px chunk from the position, so a world looks the same every run.
+
+| World | Look | Opens when | Enemy health | Scrap |
+|---|---|---|---|---|
+| Mal-Bago | sand, salt flats, red canyons, scrap fields, winding roads, mud | from the start | ×1 | ×1 |
+| Old Haven | a ruined city on a street grid | you reach the dropship on Mal-Bago | ×1.12 | ×1.2 |
+| Thornwood | an old forest with dirt trails and bogs | you reach the dropship in Old Haven | ×1.25 | ×1.4 |
+
+- **Unlocks** are the achievements EXTRACTED (Mal-Bago) and CITY LIGHTS (Old Haven). Extractions are counted per world (`M.wext`), and so is the best time (`M.wbest`). Saves from before 0.7 count their old extractions as Mal-Bago ones. `?worlds` opens every world for testing.
+- **Old Haven:**
+  - **Streets** run along every chunk edge, 92 px wide plus sidewalks, and every third one is a 140 px avenue. Each chunk is one block: a tower, two or four buildings with alleys of about 60 to 85 px between them, a park, a car lot (now and then a garage), or a ruin with rubble. The four blocks around the start are a plaza.
+  - **Buildings** are boxes: they collide as rectangles with rounded corners (`cpt`), and their roofs sit a little above the footprint with the street face showing below. They are drawn as shapes every frame, not as sprites, to save memory on phones.
+  - **At night,** lit windows and neon on the roofs glow. Neon lights up the street below it. About half the street lamps work, and some of them flicker. Wrecks stand at the curb.
+- **Thornwood:**
+  - **Biomes:** glades (open, flowers), woods, deep woods (trees closer together) and bogs (mud pools, dead trees).
+  - **Obstacles:** trees keep a gap a machine fits through, and a few are mossy rocks and fallen logs. Ogres smash trees, logs and planters like rocks.
+  - **At night,** firefly swarms drift about and light up the ground around them.
+- **Spawning:** enemies, drums, crates and the dropship zone never appear inside a building or tree. In the city the dropship lands on a crossing.
+
 ## Machines
 
 - **Four races, nine chassis.** Orcs: buggy, hauler (wheels), crawler (treads). Goblins: kart (wheels), crab (legs). Lizardfolk: skimmer, dart (hover). Ogres: walker (legs), fortress (treads). Orcs are free; the others cost 150, 400 and 900 scrap.
 - **Generated in the scrapyard.** Three offers per visit, rolled from trade-off traits and ranked Junk to Legendary. The rank odds depend on the race's prestige (see below).
 - **Grid building.** Parts from crates are puzzle pieces on the chassis grid and only work when linked to the cockpit. Once you drive on, they are welded in place. Roadside garages let you rearrange for scrap.
-- **Looks.** In the game and on the scrapyard cards, parts are drawn as hardware on mounts: plates whose rim stands proud of the hull, gun heads that turn toward their target (turret, rail, tesla, rocket pod, searchlight), a plow blade and flamer nozzle past the nose, a mine hatch at the tail, engines with exhaust pipes that smoke under throttle. The garage keeps the plain coloured tiles so the grid stays readable.
+- **Looks.** In the game and on the scrapyard cards, parts are drawn as hardware on mounts: plates whose rim stands proud of the hull, gun heads that turn toward their target (turret, rail, tesla, rocket pod, searchlight), a plow blade and flamer nozzle past the nose, a mine hatch at the tail, engines with exhaust pipes that smoke under throttle. The hull has chamfered corners, a bevel lit from the top left, panel seams, wheel arches or track skirts or leg joints, tail lights and a rear bumper, and a grille when the nose is bare. The garage keeps the plain coloured tiles so the grid stays readable.
 
 ## Driving (the v2 model, `DRIVE`)
 
@@ -39,8 +60,21 @@ Early Vampire Survivors, on wheels. You start squishy and do not know what to do
 ## Fighting
 
 - **Weapons fire on their own:** Twin Turret, Tesla Coil, Rocket Pod, Acid Sprayer, Drone Bay, Ram Plow, Flamer, Mine Layer, Railgun and Thumper. Level-ups offer new weapons and weapon levels (up to 6 weapons), plus passive items.
+- **Twin Turret** starts at 8 damage every 0.82 s and grows with levels. **Ammo belts** (`feeds`) next to a turret change all of its rounds:
+
+  | Belt | Effect | Unlock |
+  |---|---|---|
+  | AP | +50% per belt against elites, colossi and heavy enemies | Garage Rat |
+  | Incendiary | sets the target on fire for 2.5 s (35% of the hit per belt, over time) | in crates from the start |
+  | HE | a small burst (half the hit per belt) around the target; the turret fires 15% slower | Sharpshooter |
+
+  A belt that touches no turret does nothing and shows NO FEED in the garage.
+- **Front and rear weapons** (plow, flamer, mines) never jam from hits.
+- **Magnet:** the pickup range is small and only grows with a Scrap Magnet on the machine. Tractor Field is only offered with one, and the Magnet Coils upgrade strengthens it.
+- **Tires** (`TIRE`) are level-up cards. Each one either fits another set (Offroad, Slicks, Spiked or Monster) or improves the one you have, up to level 3. Each level adds half the positive effect again, and the drawback stays. The name follows the drive: tires, tracks, feet or skirt. The set shows with the passives.
 - **Passive items** show with their level under the weapons: Overcharge, Coolant Loop, Wide Load, Reinforced Hull, Auto-Repair, Tractor Field, Blast Plating, Slow Burn and Lucky Dice.
-- **The horde:** sludgelings, husks, bloats (split on death), bog trolls (regenerate), droplets and sporelings (glow at night). Elites are bigger and drop crates, every other one or every one when HUNTED.
+- **The horde:** sludgelings (20 HP), husks (44), bloats (66, split on death), bog trolls (196, regenerate), droplets (10) and sporelings (43, glow at night). Health grows over the run (`G.hpMul`).
+- **How they come at you:** each enemy has a role. Some chase you, some aim where you will be, and some come round the side. Each one sways a little, so the horde spreads out instead of trailing you as one blob. Enemies left behind off-screen while you drive away come back from around you, often from ahead. Elites are bigger and drop crates, every other one or every one when HUNTED.
 - **XP shards** are blue, and the pickup range starts small.
 
 ## Damage and armor (`damagePlayer`, `ARM`)
@@ -86,7 +120,7 @@ Scrap works like gold in Vampire Survivors: you see it drop, you pick it up, and
   - **XP:** each run gives the race you drove seconds ÷ 6, +40 for extraction and +15 per colossus, ×1.5 on ULTRA. Retiring a pilot adds 80 + 40 per veteran star.
   - **Cost:** a level needs 300 / 700 / 1,200 / 1,800 / 2,500 XP, 250 / 600 / 1,100 / 1,800 / 2,700 scrap and 1 / 1 / 2 / 2 / 3 Brood Eggs.
   - **Odds:** the scrapyard ranks shift from 60 / 30 / 10 / 0 / 0 % (Junk to Legendary) at level 0 to 20 / 45 / 27 / 6.5 / 1.5 % at level 5.
-- **Achievements** unlock parts, weapons, radar, rerolls, banish and the workshop.
+- **Achievements** unlock parts, weapons, ammo belts, radar, rerolls, banish, the workshop and the next world.
 - **Workshop:** pre-load non-weapon parts per chassis with credits.
 - **Veterans and lineage:** every pilot is recorded. Survivors can be taken out again as veterans.
 - **Gone in 0.5:** Vat Marks. Old saves get 30 scrap per mark, and the two mark perks became scrap upgrades.
@@ -102,4 +136,5 @@ Scrap works like gold in Vampire Survivors: you see it drop, you pick it up, and
 
 - `?drive=legacy`: the 0.4 handling.
 - `?flat`: no hillshade.
+- `?worlds`: every world open, for testing.
 - `tools/test/drive.mjs [--quick] [--json out] [--only chassis] [--model v2|legacy] [--set key=value]`: needs `PLAYWRIGHT_CORE` pointing at a playwright-core install and a local Chrome.

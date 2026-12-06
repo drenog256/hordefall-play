@@ -174,6 +174,9 @@ body.night #h-clock b{background:linear-gradient(180deg,#fff,var(--mint));-webki
 .wd.on{border-color:var(--sun);box-shadow:0 0 0 4px rgba(255,227,106,.2)}
 .wd .art{position:absolute;inset:0}
 .wd.w0 .art{background:radial-gradient(circle at 50% 66%,#ffd36a 0 16%,transparent 17%),linear-gradient(#2a0f3d,#a53f6b 52%,#ff9a5a 66%,#c7704a 67%,#8a4a3a)}
+.wd.w1 .art{background:linear-gradient(90deg,transparent 0 6%,#2a1240 6% 19%,transparent 19% 24%,#341650 24% 34%,transparent 34% 41%,#2a1240 41% 57%,transparent 57% 63%,#3a1a58 63% 76%,transparent 76% 81%,#2a1240 81% 95%,transparent 95%) bottom/100% 46% no-repeat,repeating-linear-gradient(#0000 0 9px,#ffd36a55 9px 12px) bottom/100% 40% no-repeat,linear-gradient(90deg,transparent 0 13%,#1f0d33 13% 29%,transparent 29% 45%,#1f0d33 45% 53%,transparent 53% 67%,#1f0d33 67% 89%,transparent 89%) bottom/100% 66% no-repeat,radial-gradient(circle at 72% 50%,#ff7ab0 0 9%,transparent 10%),linear-gradient(#12081f,#4a1660 55%,#ff4f6d 80%,#ffb347)}
+.wd.w2 .art{background:radial-gradient(circle at 20% 40%,#e6ff7a 0 3px,transparent 5px),radial-gradient(circle at 63% 28%,#e6ff7a 0 2px,transparent 4px),radial-gradient(circle at 82% 52%,#e6ff7a 0 3px,transparent 5px),radial-gradient(circle at 42% 60%,#e6ff7a 0 2px,transparent 4px),radial-gradient(ellipse 13% 40% at 9% 100%,#0d2a24 97%,transparent 100%),radial-gradient(ellipse 12% 50% at 31% 100%,#123a30 97%,transparent 100%),radial-gradient(ellipse 14% 42% at 54% 100%,#0d2a24 97%,transparent 100%),radial-gradient(ellipse 12% 54% at 77% 100%,#123a30 97%,transparent 100%),radial-gradient(ellipse 13% 38% at 96% 100%,#0d2a24 97%,transparent 100%),linear-gradient(#0b1a2a,#1f4a4a 55%,#7a9a5a 82%,#c9a35a)}
+.wd.open{cursor:pointer;border-color:rgba(255,227,106,.6)}.wd.open:hover{border-color:var(--sun)}
 .wd .tx{position:absolute;left:0;right:0;bottom:0;padding:12px 14px;background:linear-gradient(transparent,rgba(20,6,30,.94))}
 .wd h3{margin:0;font:italic 28px var(--fa);color:var(--cream)}
 .wd small{font:700 10px var(--fm);letter-spacing:.14em;color:var(--amber)}
@@ -290,7 +293,7 @@ body.touch .bd-tools{display:flex}
 'use strict';
 {
 /* ===== CORE: constants, palette, helpers, shuffle bags, options, input ===== */
-const VERSION = '0.6.0';
+const VERSION = '0.7.0';
 /* Sunset Wasteland by day, Glowmarsh by night. INK is the outline colour of everything drawn. */
 const C = { INK: '#2a1033', SAND: '#f2b66e', DUNE: '#d97a5c', SUN: '#ffe36a', ROSE: '#ff4f6d', AMBER: '#ffb347', TEAL: '#1fd1c1', ORNG: '#ff8a3d', CREAM: '#fff4e0',
   MINT: '#5effc8', VIOL: '#b48cff', FIRE: '#e6ff7a', ACID: '#86f05a', RD: '#ff3b3b', STEEL: '#9aa0a6', NIGHT: '#04131a', PINK: '#ff9ad8' };
@@ -743,13 +746,13 @@ const flat = (P, col) => { const o = {}; for (const k in P) o[k] = col; o.sh = n
 
 /* enemy archetypes: k = drawer, sc = sprite scale. glow = lights itself up at night */
 const ETYPE = [
-  { id: 'sludge', name: 'SLUDGELING', k: 'sludge', sc: .9, hp: 16, spd: 72, rad: 10, dmg: 5, xp: 2, mass: 1 },
-  { id: 'husk', name: 'HUSK', k: 'husk', sc: .86, hp: 36, spd: 56, rad: 12, dmg: 9, xp: 5, mass: 2 },
-  { id: 'bloat', name: 'BLOAT', k: 'bloat', sc: .85, hp: 56, spd: 42, rad: 14, dmg: 7, xp: 6, mass: 2.5, split: 3 },
-  { id: 'troll', name: 'BOG TROLL', k: 'troll', sc: .62, hp: 170, spd: 40, rad: 19, dmg: 15, xp: 14, mass: 5, regen: 4 },
+  { id: 'sludge', name: 'SLUDGELING', k: 'sludge', sc: .9, hp: 20, spd: 72, rad: 10, dmg: 5, xp: 2, mass: 1 },
+  { id: 'husk', name: 'HUSK', k: 'husk', sc: .86, hp: 44, spd: 56, rad: 12, dmg: 9, xp: 5, mass: 2 },
+  { id: 'bloat', name: 'BLOAT', k: 'bloat', sc: .85, hp: 66, spd: 42, rad: 14, dmg: 7, xp: 6, mass: 2.5, split: 3 },
+  { id: 'troll', name: 'BOG TROLL', k: 'troll', sc: .62, hp: 196, spd: 40, rad: 19, dmg: 15, xp: 14, mass: 5, regen: 4 },
   { id: 'colossus', name: 'VAT COLOSSUS', k: 'colossus', sc: .7, hp: 3400, spd: 33, rad: 42, dmg: 30, xp: 80, mass: 60, boss: true },
-  { id: 'drop', name: 'DROPLET', k: 'sludge', sc: .5, hp: 8, spd: 86, rad: 7, dmg: 4, xp: 1, mass: .6 },
-  { id: 'spore', name: 'SPORELING', k: 'spore', sc: .86, hp: 36, spd: 52, rad: 12, dmg: 7, xp: 5, mass: 1.6, glow: true },
+  { id: 'drop', name: 'DROPLET', k: 'sludge', sc: .5, hp: 10, spd: 86, rad: 7, dmg: 4, xp: 1, mass: .6 },
+  { id: 'spore', name: 'SPORELING', k: 'spore', sc: .86, hp: 43, spd: 52, rad: 12, dmg: 7, xp: 5, mass: 1.6, glow: true },
 ];
 const ELITE_SC = 1.4;
 function bake(kind, s, P, mode, R, night){
@@ -791,7 +794,7 @@ function buildSprites(R){
     c.strokeStyle = C.INK; c.lineWidth = 2; c.strokeRect(-16, -14, 32, 8); c.fillStyle = C.CREAM; c.font = `15px ${FA}`; c.textAlign = 'center'; c.fillText(kind === 'boss' ? '★' : '?', 0, 10);
     SPR.crate[kind] = { c: cv, ax: w / 2, ay: w / 2 + 4, w, h: w }; }
   // soft biome tints, laid over the sand by day
-  SPR.tint = {}; for (const [b, col] of [['salt', '255,246,235,.62'], ['canyon', '190,70,55,.42'], ['scrap', '70,45,60,.32']]){ const S = 128, cv = mkCanvas(S, S), c = cv.getContext('2d'), g = c.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+  SPR.tint = {}; for (const [b, col] of [['salt', '255,246,235,.62'], ['canyon', '190,70,55,.42'], ['scrap', '70,45,60,.32'], ['glade', '255,226,140,.32'], ['deep', '10,46,36,.4'], ['bog', '70,120,100,.3']]){ const S = 128, cv = mkCanvas(S, S), c = cv.getContext('2d'), g = c.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
     g.addColorStop(0, `rgba(${col})`); g.addColorStop(.55, `rgba(${col})`.replace(/,[\d.]+\)$/, m => ',' + (parseFloat(m.slice(1)) * .7) + ')')); g.addColorStop(1, `rgba(${col.replace(/,[\d.]+$/, ',0')})`); c.fillStyle = g; c.fillRect(0, 0, S, S); SPR.tint[b] = cv; }
   // ground deco: rocks, cacti, bones, mushrooms (two colours)
   SPR.rock = [0, 1, 2].map(i => { const R2 = rng(i * 77 + 5), r = 10 + i * 6, w = r * 3.2, cv = mkCanvas(w * R, w * R), c = cv.getContext('2d'); c.scale(R, R); c.translate(w / 2, w * .62);
@@ -853,6 +856,10 @@ function fxText(name){ const f = TFX[name]; if (!f) return ''; return Object.ent
 const DRIVE_NAME = { wheels: ['Stock tires', 'Offroad tires', 'Slicks', 'Spiked tires', 'Monster tires'], treads: ['Stock tracks', 'Mud tracks', 'Light tracks', 'Spiked tracks', 'Wide tracks'],
   legs: ['Stock feet', 'Claw feet', 'Long stride', 'Spiked feet', 'Stomper feet'], hover: ['Stock skirt', 'Mud skirt', 'Low skirt', 'Blade skirt', 'Twin fans'] };
 const locoKey = l => l.startsWith('wheels') ? 'wheels' : l.startsWith('legs') ? 'legs' : l;
+/* tire sets: a level-up card fits a set (or improves the one you have, up to level 3: the gain grows by half each level, the cost stays) */
+const TIRE = { max: 3, sets: ['Offroad', 'Slicks', 'Spiked', 'Monster'], tag: { wheels: 'TIRES', treads: 'TRACKS', legs: 'FEET', hover: 'SKIRT' } };
+const tireK = lv => 1 + .5 * ((lv || 1) - 1);
+const tireText = (n, lv) => Object.entries(TFX[n]).map(([k, v]) => `${v > 0 ? '+' : '−'}${Math.round(Math.abs(v > 0 ? v * tireK(lv) : v) * 100)}% ${FXTXT[k]}`).join(', ');
 const driveName = (v, d = v.t.drive) => DRIVE_NAME[locoKey(CHASSIS[v.ch].loco)][VT.drive.findIndex(x => x[0] === d)];
 const RANKS = [{ id: 'junk', name: 'JUNK', col: '#b59f8a' }, { id: 'common', name: 'COMMON', col: '#fff4e0' }, { id: 'rare', name: 'RARE', col: '#1fd1c1' }, { id: 'epic', name: 'EPIC', col: '#b48cff' }, { id: 'legendary', name: 'LEGENDARY', col: '#ffb347' }];
 const PAINT = { Rust: ['#c2573f', '#e07a5a', '#8a3a2a'], Olive: ['#7a8a3a', '#9aab52', '#525d25'], Sand: ['#d9a86a', '#f2c98e', '#a87a48'], Bone: ['#e9e0c8', '#fff8e6', '#b8ad94'], Teal: ['#1fa39a', '#4fd1c4', '#14706a'],
@@ -872,8 +879,8 @@ function genVehicle(seed, sp, rank, opt = {}){
   return { seed, sp, ch, rank, t, quirks, name };
 }
 /* summed trait effects + rank bonus (+5% hull and damage per rank) */
-function vehFx(v){ const f = { spd: 0, acc: 0, turn: 0, grip: 0, hull: 0, arm: 0, dmg: 0, ram: 0, light: 0, pickup: 0, radar: 0, xp: 0, scrap: 0, acidD: 0, elite: 0, nightD: 0, dayD: 0, rupt: 0, pull: 0, rerolls: 0 };
-  for (const n of [...Object.values(v.t), ...v.quirks]){ const e = TFX[n]; if (e) for (const k in e) f[k] += e[k]; }
+function vehFx(v){ const f = { spd: 0, acc: 0, turn: 0, grip: 0, hull: 0, arm: 0, dmg: 0, ram: 0, light: 0, pickup: 0, radar: 0, xp: 0, scrap: 0, acidD: 0, elite: 0, nightD: 0, dayD: 0, rupt: 0, pull: 0, rerolls: 0 }, tl = tireK(v.tireLv);
+  for (const [g, n] of [...Object.entries(v.t), ...v.quirks.map(q => ['q', q])]){ const e = TFX[n]; if (e) for (const k in e) f[k] += e[k] * (g === 'drive' && e[k] > 0 ? tl : 1); }
   f.hull += .05 * v.rank; f.dmg += .05 * v.rank; return f; }
 function vehChips(v){ const out = [];
   for (const g in VT){ const n = v.t[g]; if (!TFX[n]) continue; const l = VT[g], tot = l.reduce((a, x) => a + x[1], 0), w = l.find(x => x[0] === n)[1] / tot;
@@ -914,10 +921,19 @@ function drawLoco(c, v, cs, ox, oy, ph = 0, o = {}){
 }
 function drawBody(c, v, cs, ox, oy){
   const ch = CHASSIS[v.ch], M = ch.mask, gc = ch.gc, gr = ch.gr, inM = (x, y) => x >= 0 && y >= 0 && x < gc && y < gr && M[y][x] === 'X', col = PAINT[v.t.paint], lw = Math.max(1.4, cs * .16), R = rng(v.seed);
-  // body plates, lit from the top-left
+  // the hull: one shape with chamfered outer corners, lit from the top-left (bevel strips along its edges), panel seams and wheel arches
+  const K = cs * .38, cvx = (x, y, dx, dy) => !inM(x + dx, y) && !inM(x, y + dy) && !inM(x + dx, y + dy);
+  const hull = () => { c.beginPath(); for (let y = 0; y < gr; y++) for (let x = 0; x < gc; x++){ if (!inM(x, y)) continue; const px = ox + x * cs, py = oy + y * cs, tl = cvx(x, y, -1, -1), tr = cvx(x, y, 1, -1), br = cvx(x, y, 1, 1), bl = cvx(x, y, -1, 1);
+    c.moveTo(px + (tl ? K : 0), py); c.lineTo(px + cs - (tr ? K : 0), py); if (tr) c.lineTo(px + cs, py + K); c.lineTo(px + cs, py + cs - (br ? K : 0)); if (br) c.lineTo(px + cs - K, py + cs); c.lineTo(px + (bl ? K : 0), py + cs); if (bl) c.lineTo(px, py + cs - K); c.closePath(); } };
+  hull(); c.fillStyle = col[0]; c.fill(); c.save(); hull(); c.clip();
   for (let y = 0; y < gr; y++) for (let x = 0; x < gc; x++){ if (!inM(x, y)) continue; const px = ox + x * cs, py = oy + y * cs;
-    c.fillStyle = col[0]; c.fillRect(px - .3, py - .3, cs + .6, cs + .6);
-    if (!inM(x, y - 1)){ c.fillStyle = col[1]; c.fillRect(px, py, cs, cs * .26); } if (!inM(x, y + 1)){ c.fillStyle = col[2]; c.fillRect(px, py + cs * .74, cs, cs * .26); } }
+    if (!inM(x, y - 1)){ c.fillStyle = col[1]; c.fillRect(px - 1, py, cs + 2, cs * .26); } if (!inM(x, y + 1)){ c.fillStyle = col[2]; c.fillRect(px - 1, py + cs * .74, cs + 2, cs * .26); }
+    if (!inM(x - 1, y)){ c.fillStyle = 'rgba(42,16,51,.22)'; c.fillRect(px, py, cs * .2, cs); } if (!inM(x + 1, y)){ c.fillStyle = 'rgba(255,255,255,.16)'; c.fillRect(px + cs * .84, py, cs * .16, cs); } }
+  // seams between panels every 2 to 3 columns, and one along the middle on wide hulls
+  c.strokeStyle = col[2]; c.lineWidth = Math.max(.8, lw * .45); c.globalAlpha = .8; c.beginPath();
+  for (let sx = 2 + Math.floor(R() * 2); sx < gc - 1; sx += 2 + Math.floor(R() * 2)) for (let y = 0; y < gr; y++) if (inM(sx - 1, y) && inM(sx, y)){ c.moveTo(ox + sx * cs, oy + y * cs); c.lineTo(ox + sx * cs, oy + (y + 1) * cs); }
+  if (gr >= 5){ const sy = Math.floor(gr / 2) + (gr % 2 ? .5 : 0); for (let x = 0; x < gc; x++) if (inM(x, Math.floor(sy - .5)) && inM(x, Math.ceil(sy - .5))){ c.moveTo(ox + x * cs, oy + sy * cs); c.lineTo(ox + (x + 1) * cs, oy + sy * cs); } }
+  c.stroke(); c.globalAlpha = 1; c.restore();
   // decal
   const d = v.t.decal, my = gr / 2;
   if (d === 'Stripes'){ c.fillStyle = v.t.paint === 'Bone' || v.t.paint === 'Chrome' ? C.INK : C.CREAM; for (const s of [-.28, .16]) c.fillRect(ox + cs * .2, oy + (my + s) * cs, (gc - .4) * cs, cs * .14); }
@@ -927,17 +943,28 @@ function drawBody(c, v, cs, ox, oy){
   if (d === 'Skull'){ const x = ox + 1.5 * cs, y = oy + (gr - .7) * cs; c.fillStyle = C.CREAM; c.beginPath(); c.arc(x, y, cs * .3, 0, TAU); c.fill(); c.fillRect(x - cs * .18, y + cs * .12, cs * .36, cs * .2); c.fillStyle = C.INK; c.beginPath(); c.arc(x - cs * .11, y, cs * .08, 0, TAU); c.arc(x + cs * .11, y, cs * .08, 0, TAU); c.fill(); }
   if (v.t.wear === 'Rusty') for (let k = 0; k < 10; k++){ const x = Math.floor(R() * gc), y = Math.floor(R() * gr); if (!inM(x, y)) continue; c.fillStyle = 'rgba(160,82,30,.75)'; c.beginPath(); c.arc(ox + (x + R()) * cs, oy + (y + R()) * cs, cs * (.08 + R() * .12), 0, TAU); c.fill(); }
   if (v.t.wear === 'Scarred'){ c.strokeStyle = col[2]; c.lineWidth = lw * .7; for (let k = 0; k < 4; k++){ const x = ox + (1 + R() * (gc - 2)) * cs, y = oy + (.5 + R() * (gr - 1)) * cs; c.beginPath(); c.moveTo(x, y); c.lineTo(x + cs * .5, y + cs * .25); c.stroke(); } }
-  // outline
-  c.strokeStyle = C.INK; c.lineWidth = lw; c.lineCap = 'round'; c.beginPath();
-  for (let y = 0; y < gr; y++) for (let x = 0; x < gc; x++){ if (!inM(x, y)) continue; const px = ox + x * cs, py = oy + y * cs;
-    if (!inM(x, y - 1)){ c.moveTo(px, py); c.lineTo(px + cs, py); } if (!inM(x, y + 1)){ c.moveTo(px, py + cs); c.lineTo(px + cs, py + cs); }
-    if (!inM(x - 1, y)){ c.moveTo(px, py); c.lineTo(px, py + cs); } if (!inM(x + 1, y)){ c.moveTo(px + cs, py); c.lineTo(px + cs, py + cs); } }
+  // outline (outer edges only, round the chamfers)
+  c.strokeStyle = C.INK; c.lineWidth = lw; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath();
+  for (let y = 0; y < gr; y++) for (let x = 0; x < gc; x++){ if (!inM(x, y)) continue; const px = ox + x * cs, py = oy + y * cs, tl = cvx(x, y, -1, -1), tr = cvx(x, y, 1, -1), br = cvx(x, y, 1, 1), bl = cvx(x, y, -1, 1);
+    if (!inM(x, y - 1)){ c.moveTo(px + (tl ? K : 0), py); c.lineTo(px + cs - (tr ? K : 0), py); } if (!inM(x, y + 1)){ c.moveTo(px + (bl ? K : 0), py + cs); c.lineTo(px + cs - (br ? K : 0), py + cs); }
+    if (!inM(x - 1, y)){ c.moveTo(px, py + (tl ? K : 0)); c.lineTo(px, py + cs - (bl ? K : 0)); } if (!inM(x + 1, y)){ c.moveTo(px + cs, py + (tr ? K : 0)); c.lineTo(px + cs, py + cs - (br ? K : 0)); }
+    if (tl){ c.moveTo(px, py + K); c.lineTo(px + K, py); } if (tr){ c.moveTo(px + cs - K, py); c.lineTo(px + cs, py + K); } if (br){ c.moveTo(px + cs, py + cs - K); c.lineTo(px + cs - K, py + cs); } if (bl){ c.moveTo(px + K, py + cs); c.lineTo(px, py + cs - K); } }
   c.stroke();
+  // running gear on the hull: arches over the wheels, skirts over the tracks, hip joints for legs
+  { const L = ch.loco, band = (x0, x1, top) => { const y = top ? oy - cs * .1 : oy + gr * cs - cs * .24; c.fillStyle = col[2]; c.strokeStyle = C.INK; c.lineWidth = lw * .8; c.beginPath(); c.roundRect(ox + x0 * cs, y, (x1 - x0) * cs, cs * .34, cs * .14); c.fill(); c.stroke(); c.fillStyle = 'rgba(255,255,255,.22)'; c.fillRect(ox + x0 * cs + cs * .15, y + cs * .05, (x1 - x0) * cs - cs * .3, cs * .07); };
+    if (L === 'wheels' || L === 'wheels6'){ const big = v.t.drive === 'Monster' ? .2 : 0; for (const ax of (L === 'wheels6' ? [.3, gc / 2 - .9, gc - 2.3] : [.5, gc - 2.4])) for (const top of [1, 0]) band(ax - .15 - big, ax + 1.95 + big, top); }
+    else if (L === 'treads'){ for (const top of [1, 0]){ band(.15, gc - .15, top); c.fillStyle = C.INK; for (let x = 1; x < gc - .5; x += 1.5){ c.beginPath(); c.arc(ox + x * cs, top ? oy + cs * .07 : oy + gr * cs - cs * .07, cs * .06, 0, TAU); c.fill(); } } }
+    else if (L !== 'hover'){ const six = L === 'legs6'; for (let i = 0; i < (six ? 3 : 2); i++){ const fx = six ? (1.2 + i * (gc - 2.4) / 2) : (i ? gc - 1.6 : 1.6); for (const yy of [.6, gr - .6]){ c.fillStyle = col[2]; c.strokeStyle = C.INK; c.lineWidth = lw * .8; c.beginPath(); c.arc(ox + fx * cs, oy + yy * cs, cs * .36, 0, TAU); c.fill(); c.stroke(); c.fillStyle = C.STEEL; c.beginPath(); c.arc(ox + fx * cs, oy + yy * cs, cs * .14, 0, TAU); c.fill(); } } } }
+  // tail lights and a rear bumper
+  { const rr2 = []; for (let y = 0; y < gr; y++){ for (let x = 0; x < gc; x++) if (inM(x, y)){ rr2.push([x, y]); break; } }
+    c.fillStyle = '#3a2a44'; c.strokeStyle = C.INK; c.lineWidth = lw * .6; for (const [x, y] of rr2.slice(1, -1)){ c.fillRect(ox + x * cs - cs * .08, oy + (y + .12) * cs, cs * .16, cs * .76); }
+    for (const [x, y] of [rr2[0], rr2[rr2.length - 1]]){ c.fillStyle = '#ff5a5a'; c.beginPath(); c.roundRect(ox + (x + .06) * cs, oy + (y + (y ? .5 : .14)) * cs, cs * .26, cs * .36, cs * .06); c.fill(); c.stroke(); } }
   // front attachment and headlights
   const fr = v.t.front, rows = []; for (let y = 0; y < gr; y++){ let fx = -1; for (let x = gc - 1; x >= 0; x--) if (inM(x, y)){ fx = x; break; } if (fx >= 0) rows.push([fx, y]); }
   if (fr === 'Ram bar'){ c.fillStyle = C.STEEL; for (const [fx, y] of rows){ c.fillRect(ox + (fx + 1) * cs, oy + (y + .08) * cs, cs * .32, cs * .84); } c.strokeStyle = C.INK; c.lineWidth = lw * .8; for (const [fx, y] of rows) c.strokeRect(ox + (fx + 1) * cs, oy + (y + .08) * cs, cs * .32, cs * .84); }
   if (fr === 'Spike plow') for (const [fx, y] of rows){ c.fillStyle = C.CREAM; c.strokeStyle = C.INK; c.lineWidth = lw * .7; c.beginPath(); c.moveTo(ox + (fx + 1) * cs, oy + (y + .1) * cs); c.lineTo(ox + (fx + 1.6) * cs, oy + (y + .5) * cs); c.lineTo(ox + (fx + 1) * cs, oy + (y + .9) * cs); c.closePath(); c.fill(); c.stroke(); }
   if (fr === 'Skull grille'){ const [fx] = rows[Math.floor(rows.length / 2)], x = ox + (fx + 1.15) * cs, y = oy + my * cs; c.fillStyle = C.CREAM; c.strokeStyle = C.INK; c.lineWidth = lw * .8; c.beginPath(); c.ellipse(x, y, cs * .45, cs * .8, 0, 0, TAU); c.fill(); c.stroke(); c.fillStyle = C.INK; c.beginPath(); c.arc(x - cs * .05, y - cs * .32, cs * .13, 0, TAU); c.arc(x - cs * .05, y + cs * .32, cs * .13, 0, TAU); c.fill(); }
+  if (fr === 'None' && rows.length > 2) for (const [fx, y] of rows.slice(1, -1)){ const gx = ox + (fx + .66) * cs, gy = oy + (y + .12) * cs; c.fillStyle = '#2a1a30'; c.fillRect(gx, gy, cs * .28, cs * .76); c.fillStyle = 'rgba(255,255,255,.28)'; for (let q = 0; q < 3; q++) c.fillRect(gx + cs * .04, gy + cs * (.1 + q * .23), cs * .2, cs * .07); }
   const dim = v.quirks.includes('Weak battery'); for (const [fx, y] of [rows[0], rows[rows.length - 1]]){ c.fillStyle = dim ? '#c9b47a' : '#fff6b0'; c.strokeStyle = C.INK; c.lineWidth = lw * .6; c.beginPath(); c.roundRect(ox + (fx + .62) * cs, oy + (y + (y ? .5 : .14)) * cs, cs * .34, cs * .36, cs * .08); c.fill(); c.stroke(); }
 }
 function drawCockpitV(c, v, cs, ox, oy){ const ch = CHASSIS[v.ch], cy = Math.floor(ch.gr / 2), cx = Math.floor(ch.gc / 2) - 1, x = ox + cx * cs, y = oy + cy * cs, lw = Math.max(1.2, cs * .13);
@@ -1102,6 +1129,7 @@ const AU = {
   warn(){ if (!this.ctx) return; for (let i = 0; i < 3; i++){ setTimeout(() => this.tone('square', 620, 620, .18, .07), i * 420); setTimeout(() => this.tone('square', 820, 820, .18, .07), i * 420 + 200); } },
   rail(){ if (this.ok('rail', .1)){ this.tone('sawtooth', 2600, 180, .28, .07); this.noiseHit(this.ctx.currentTime, 'highpass', 4000, .7, .12, .2, this.sfx); } },
   thump(){ if (this.ok('thump', .2)){ this.tone('sine', 110, 40, .4, .5); this.noiseHit(this.ctx.currentTime, 'lowpass', 400, .7, .25, .3, this.sfx); } },
+  pop(){ if (this.ok('pop', .07)) this.noiseHit(this.ctx.currentTime, 'bandpass', 900 + Math.random() * 300, 1, .1, .06, this.sfx); },
   flame(){ if (this.ok('flame', .11)) this.noiseHit(this.ctx.currentTime, 'bandpass', 700 + Math.random() * 500, .8, .07, .14, this.sfx); },
   splash(){ if (this.ok('splash', .3)) this.noiseHit(this.ctx.currentTime, 'lowpass', 1200, .7, .35, .3, this.sfx); },
   crash(){ if (this.ok('crash', .25)){ this.tone('square', 130, 45, .18, .16); this.noiseHit(this.ctx.currentTime, 'lowpass', 900, .6, .3, .22, this.sfx); } },
@@ -1129,7 +1157,10 @@ const MOD = {
   tank:      { name: 'ACID TANK', kind: 'tank', shapes: ['i2', 'o4', 'i2v'], wt: 3, col: C.ACID, vuln: true, desc: '+Acid power, +4% damage per cell. Fragile: on the outside it can leak.' },
   engine:    { name: 'V8 ENGINE', kind: 'engine', shapes: ['i2', 't4'], wt: 5, col: C.ORNG, desc: 'The only way to go faster. Heavy.' },
   capacitor: { name: 'CAPACITOR', kind: 'util', shapes: ['o1'], wt: 1, col: '#4fb6d9', desc: 'All weapons recharge faster.' },
-  magnet:    { name: 'SCRAP MAGNET', kind: 'util', shapes: ['o1', 'i2'], wt: 1, col: C.VIOL, desc: 'Pulls XP shards from much further away.' },
+  magnet:    { name: 'SCRAP MAGNET', kind: 'util', shapes: ['o1', 'i2'], wt: 1, col: C.VIOL, desc: 'Pulls XP shards and scrap in from much further away. Tractor Field and Magnet Coils work through it.' },
+  apbelt:    { name: 'AP BELT', kind: 'util', feeds: 'ap', shapes: ['i2', 'i2v'], wt: 1, col: '#8fc4ef', vuln: true, desc: 'Armor-piercing rounds for the turret it touches: pierce 1 more, +50% against elites and big ones.' },
+  incbelt:   { name: 'INCENDIARY BELT', kind: 'util', feeds: 'inc', shapes: ['i2', 'i2v'], wt: 1, col: '#ff8a3a', vuln: true, desc: 'Fire rounds for the turret it touches: hits set enemies burning, and burning enemies glow at night.' },
+  hebelt:    { name: 'HE BELT', kind: 'util', feeds: 'he', shapes: ['i2', 'i2v'], wt: 1, col: '#ff5a4a', vuln: true, desc: 'Explosive rounds for the turret it touches: every hit bursts. A little slower.' },
   ammo:      { name: 'AMMO RACK', kind: 'util', shapes: ['i2', 'i2v'], wt: 2, col: C.AMBER, vuln: true, desc: '+Damage for turret and rockets. Fragile: on the outside it can blow.' },
   lightbar:  { name: 'LIGHT BAR', kind: 'light', shapes: ['i3v', 'i2v'], wt: 1, col: C.SUN, front: true, desc: 'Wider and longer headlights. Must sit on the front edge.' },
   rearlamp:  { name: 'REAR LAMP', kind: 'light', shapes: ['o1'], wt: 1, col: '#ff6a6a', rear: true, desc: 'A red lamp lights the road behind you. Rear edge only.' },
@@ -1173,7 +1204,7 @@ function autoPlace(m){ let best = null;
       placeMod(m, x, y); const st = vehCompute(), cs = cellsAt(m, x, y), dist = cs.reduce((a, [cx, cy]) => a + Math.abs(cx - CKX) + Math.abs(cy - CKY), 0) / cs.length;
       const edge = MOD[m.key].vuln ? cs.filter(([cx, cy]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => !inMask(cx + dx, cy + dy))).length * 6 : 0;
       const arm = m.key === 'armor' ? -(st.shell * 40 + st.shellF * 25) + cs.filter(([cx, cy]) => isFront(cx, cy)).length * 12 + cs.filter(([cx, cy]) => isRear(cx, cy)).length * 6 : 0, /* armor closes the shell, but leaves the nose and tail free for plows, flamers, lights and mines */ gunOut = MOD[m.key].kind === 'weapon' && !MOD[m.key].front && !MOD[m.key].rear ? st.face.filter(f => f.m === m).length * .4 : 0;
-      const score = (m.on ? 0 : 1000) + st.offline * 200 + st.exposed * 20 + edge + dist + arm + gunOut + (MOD[m.key].kind === 'weapon' && cs.some(([cx]) => cx > CKX) ? 1.5 : 0); liftMod(m);
+      const score = (m.on ? 0 : 1000) + st.offline * 200 + st.exposed * 20 + edge + dist + arm + gunOut + (MOD[m.key].feeds && !m.feed ? 30 : 0) + (MOD[m.key].kind === 'weapon' && cs.some(([cx]) => cx > CKX) ? 1.5 : 0); liftMod(m);
       if (!best || score < best.s) best = { s: score, x, y, cells: m.cells.map(c => c.slice()) }; }
     m.cells = rotCells(m.cells); }
   if (!best || best.s >= 1000){ vehCompute(); return false; } m.cells = best.cells; placeMod(m, best.x, best.y); vehCompute(); return true; }
@@ -1195,8 +1226,9 @@ function vehCompute(){
     if (d.kind === 'engine') st.eng += mul * (n >= 4 ? 1.5 : 1);
     if (d.kind === 'tank'){ st.tank += .16 * mul * n; st.tankCells += n; }
     if (m.key === 'capacitor') st.cd *= 1 - .08 * mul;
-    if (m.key === 'magnet') st.magnet += .4 * mul * n;
+    if (m.key === 'magnet'){ st.magnet += .4 * mul * n; st.hasMag = true; }
     if (m.key === 'ammo') st.gun += .16 * mul * n;
+    if (d.feeds) m.feed = false;
     if (m.key === 'lightbar') st.bar += mul * n / 3;
     if (m.key === 'rearlamp') st.rear += mul;
     if (m.key === 'searchl') st.search += mul;
@@ -1204,6 +1236,9 @@ function vehCompute(){
     if (m.key === 'laser') st.laser += mul;
   }
   for (const w of Object.values(st.wp)) w.rmul /= w.mounts;
+  // ammo belts feed a turret they touch
+  st.ammo = { ap: 0, inc: 0, he: 0 };
+  for (const m of VEH.mods){ const fd = MOD[m.key].feeds; if (!fd || !m.on) continue; for (const [x, y] of cellsAt(m, m.x, m.y)) for (const [dx, dy] of N){ const o = modAt(x + dx, y + dy); if (o && o.on && o.key === 'turret') m.feed = true; } if (m.feed) st.ammo[fd] += RAR[m.rar].mul; }
   // the shell: what a hit from each direction lands on. Armor there catches it, a bare part there gets knocked
   st.face = shellCells().map(([x, y]) => { const m = modAt(x, y); return { x, y, m: m && m.on ? m : null }; });
   const isA = f => f.m && (f.m.key === 'armor' || f.m.key === 'plow'), front = st.face.filter((f, k) => Math.abs(angWrap(k / SHELL_N * TAU)) < 1.05);
@@ -1220,7 +1255,7 @@ function vehCompute(){
   st.mhp = Math.round(ch.hull * (1 + f.hull) * (1 + S.hull));
   st.taken = 1 - st.armor; st.rupt = f.rupt || 0;
   st.acid = 1 + st.tank + f.acidD; st.allDmg = (1 + .04 * st.tankCells) * (1 + f.dmg) * (1 + S.dmg);
-  st.cd *= S.cd; st.magnet = st.magnet * (1 + f.pickup) * (1 + S.magnet);
+  st.cd *= S.cd; st.magnet = (1 + f.pickup) * (st.hasMag ? st.magnet * (1 + S.magnet) : 1);
   st.ram = 1 + f.ram; st.elite = 1 + f.elite; st.nightD = 1 + f.nightD; st.dayD = 1 + f.dayD; st.xp = 1 + f.xp; st.scrap = 1 + f.scrap + S.greed; st.radar = 1 + f.radar; st.rerolls = f.rerolls;
   st.hover = CHASSIS[VEH.ch].loco === 'hover'; st.rad = ch.rad;
   const lr = (1 + f.light + S.light) * (1 + .18 * Math.min(2, st.bar));
@@ -1270,6 +1305,7 @@ function drawModule(c, m, cs, ox, oy, opt = {}){
   else if (k === 'engine'){ for (const [x, y] of cells) for (let i = 0; i < 3; i++) c.fillRect(ox + (x + .2 + i * .22) * u, oy + (y + .22) * u, u * .1, u * .56); }
   else if (k === 'capacitor'){ c.beginPath(); c.moveTo(cx + u * .05, cy - u * .35); c.lineTo(cx - u * .18, cy + u * .05); c.lineTo(cx + u * .05, cy + u * .05); c.lineTo(cx - u * .05, cy + u * .35); c.lineTo(cx + u * .2, cy - u * .08); c.lineTo(cx, cy - u * .08); c.closePath(); c.fill(); }
   else if (k === 'magnet'){ c.beginPath(); c.arc(cx, cy, u * .22, 0, Math.PI); c.stroke(); c.fillRect(cx - u * .26, cy - u * .28, u * .1, u * .28); c.fillRect(cx + u * .16, cy - u * .28, u * .1, u * .28); }
+  else if (MOD[k].feeds){ for (const [x, y] of cells) for (let i = 0; i < 3; i++){ c.beginPath(); c.roundRect(ox + (x + .18 + i * .24) * u, oy + (y + .3) * u, u * .14, u * .48, u * .07); c.fill(); c.fillRect(ox + (x + .16 + i * .24) * u, oy + (y + .18) * u, u * .18, u * .08); } }
   else if (k === 'ammo'){ for (const [x, y] of cells) for (let i = 0; i < 3; i++){ c.beginPath(); c.roundRect(ox + (x + .18 + i * .24) * u, oy + (y + .22) * u, u * .14, u * .56, u * .07); c.fill(); } }
   else if (k === 'lightbar'){ c.fillStyle = '#fffbe0'; for (const [x, y] of cells){ c.beginPath(); c.arc(ox + (x + .55) * u, oy + (y + .5) * u, u * .24, 0, TAU); c.fill(); c.stroke(); } }
   else if (k === 'rearlamp'){ c.fillStyle = '#ffd0d0'; c.beginPath(); c.arc(cx, cy, u * .22, 0, TAU); c.fill(); c.stroke(); }
@@ -1334,6 +1370,8 @@ function drawPartHW(c, m, cs, ox, oy, MK){
   else if (key === 'capacitor'){ foot(u * .08, HW.mount); box(cx - u * .3, cy - u * .32, u * .6, u * .64, u * .12, '#4fb6d9'); c.fillStyle = C.SUN; c.beginPath(); c.moveTo(cx + u * .05, cy - u * .24); c.lineTo(cx - u * .13, cy + u * .04); c.lineTo(cx + u * .02, cy + u * .04); c.lineTo(cx - u * .04, cy + u * .25); c.lineTo(cx + u * .15, cy - u * .06); c.lineTo(cx, cy - u * .06); c.closePath(); c.fill(); }
   else if (key === 'magnet'){ foot(u * .08, HW.mount); c.strokeStyle = I; c.lineWidth = u * .3; c.beginPath(); c.arc(cx, cy + u * .02, u * .2, 0, Math.PI); c.stroke(); c.strokeStyle = '#e0484f'; c.lineWidth = u * .16; c.stroke(); c.fillStyle = HW.chrome; c.fillRect(cx - u * .3, cy - u * .26, u * .16, u * .26); c.fillRect(cx + u * .14, cy - u * .26, u * .16, u * .26); }
   else if (key === 'ammo'){ foot(u * .06, HW.mount); for (const [x, y] of cells) for (let q = 0; q < 3; q++){ box(ox + (x + .16 + q * .24) * u, oy + (y + .2) * u, u * .17, u * .6, u * .08, HW.brass); disc(ox + (x + .245 + q * .24) * u, oy + (y + .26) * u, u * .05, '#8a5a2a', 0); } }
+  else if (MOD[key].feeds){ const tip = { ap: '#8fc4ef', inc: C.ORNG, he: '#ff5a4a' }[MOD[key].feeds]; foot(u * .06, HW.mount);
+    for (const [x, y] of cells) for (let q = 0; q < 3; q++){ const bx = ox + (x + .16 + q * .24) * u, by = oy + (y + .2) * u; box(bx, by, u * .17, u * .6, u * .07, HW.brass); c.fillStyle = tip; c.fillRect(bx + u * .025, by + u * .03, u * .12, u * .16); } }
   else if (key === 'lightbar'){ foot(u * .1, '#2e2433'); for (const [x, y] of cells){ disc(ox + (x + .55) * u, oy + (y + .5) * u, u * .3, '#fff3b0'); disc(ox + (x + .5) * u, oy + (y + .42) * u, u * .1, '#fffdf0', 0); } }
   else if (key === 'rearlamp'){ foot(u * .12, '#2e2433'); disc(cx, cy, u * .28, '#ff5a5a'); disc(cx - u * .06, cy - u * .07, u * .08, '#ffd0d0', 0); }
   else if (key === 'flarel'){ foot(u * .08, HW.mount); const hz = x1 - x0 >= y1 - y0; if (hz) box(ox + (x0 + .15) * u, cy - u * .2, (x1 - x0 - .3) * u, u * .4, u * .2, HW.steel); else box(cx - u * .2, oy + (y0 + .15) * u, u * .4, (y1 - y0 - .3) * u, u * .2, HW.steel); disc(hz ? ox + (x1 - .25) * u : cx, hz ? cy : oy + (y0 + .25) * u, u * .14, '#ff7a5a'); }
@@ -1374,14 +1412,14 @@ function bakeVehicle(R){
 const EMAX = 7000;
 const E = { x: new Float32Array(EMAX), y: new Float32Array(EMAX), kx: new Float32Array(EMAX), ky: new Float32Array(EMAX), hp: new Float32Array(EMAX), mhp: new Float32Array(EMAX),
   spd: new Float32Array(EMAX), rad: new Float32Array(EMAX), dmg: new Float32Array(EMAX), fl: new Float32Array(EMAX), sl: new Float32Array(EMAX), ph: new Float32Array(EMAX),
-  ht: new Float32Array(EMAX), bt: new Float32Array(EMAX), at: new Float32Array(EMAX), mk: new Float32Array(EMAX), t: new Uint8Array(EMAX), el: new Uint8Array(EMAX), on: new Uint8Array(EMAX), free: [], top: 0, count: 0 };
+  ht: new Float32Array(EMAX), bt: new Float32Array(EMAX), at: new Float32Array(EMAX), mk: new Float32Array(EMAX), bu: new Float32Array(EMAX), bd: new Float32Array(EMAX), bk: new Float32Array(EMAX), t: new Uint8Array(EMAX), el: new Uint8Array(EMAX), on: new Uint8Array(EMAX), free: [], top: 0, count: 0 };
 function enemiesReset(){ E.on.fill(0); E.free = []; E.top = 0; E.count = 0; }
 function spawnEnemy(type, x, y, elite = 0){
   if (E.count >= Math.min(EMAX, OPT.cap + (ETYPE[type].boss ? 50 : 0))) return -1;
   const i = E.free.length ? E.free.pop() : E.top++; if (i >= EMAX) return -1;
   const T = ETYPE[type], hm = G.hpMul * (elite ? 6 : 1);
   E.x[i] = x; E.y[i] = y; E.kx[i] = E.ky[i] = 0; E.bt[i] = 0; E.hp[i] = E.mhp[i] = T.hp * hm; E.spd[i] = T.spd * rr(.9, 1.12) * (elite ? .9 : 1) * G.spdMul; E.rad[i] = T.rad * (elite ? ELITE_SC : 1);
-  E.dmg[i] = T.dmg * G.dmgMul * (elite ? 1.6 : 1); E.fl[i] = E.sl[i] = E.ht[i] = E.mk[i] = 0; E.at[i] = rr(1, 3); E.ph[i] = rnd() * TAU; E.t[i] = type; E.el[i] = elite; E.on[i] = 1; E.count++;
+  E.dmg[i] = T.dmg * G.dmgMul * (elite ? 1.6 : 1); E.fl[i] = E.sl[i] = E.ht[i] = E.mk[i] = E.bu[i] = E.bd[i] = E.bk[i] = 0; E.at[i] = rr(1, 3); E.ph[i] = rnd() * TAU; E.t[i] = type; E.el[i] = elite; E.on[i] = 1; E.count++;
   return i;
 }
 function removeEnemy(i){ E.on[i] = 0; E.free.push(i); E.count--; }
@@ -1449,11 +1487,11 @@ function dropGem(x, y, v){
 const SCRAPV = { kill: .015, big: .07, elite: 6, colossus: 15, crate: { supply: 2, elite: 5, boss: 12 }, win: 50,
   drumEvery: 14, drumMax: 5, drum: [[1, 50], [5, 10], [20, 1]] };   /* drum: what a broken drum spills, [value, weight] */
 let SCRAP = [], DRUMS = [];
-const scrapMul = () => VEH.st.scrap * (1 + .2 * G.heat) * (G.ultra ? 1.75 : 1) * (G.hunted ? 1.3 : 1);
+const scrapMul = () => VEH.st.scrap * (1 + .2 * G.heat) * (G.ultra ? 1.75 : 1) * (G.hunted ? 1.3 : 1) * WDEF[WORLD].scrap;
 function dropScrap(x, y, n){ while (n >= 1){ const v = n >= 20 ? 20 : n >= 5 ? 5 : 1; n -= v;
     if (SCRAP.length > 250){ SCRAP[0].v += v; continue; }
     const a = rnd() * TAU, sp = rr(60, 170); SCRAP.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, v, t: 0, mg: 0, ph: rnd() * 9 }); } }
-function scrapUpdate(dt){ const mr = (VEH.st.rad + 22) * G.mod.magnet * VEH.st.magnet, take = VEH.st.rad * .7 + 8, f = Math.exp(-5 * dt); let got = 0;
+function scrapUpdate(dt){ const mr = pickR(), take = VEH.st.rad * .7 + 8, f = Math.exp(-5 * dt); let got = 0;
   for (const c of SCRAP){ c.t += dt; c.x += c.vx * dt; c.y += c.vy * dt; c.vx *= f; c.vy *= f;
     const dx = PL.x - c.x, dy = PL.y - c.y, d = Math.hypot(dx, dy) || 1;
     if (c.t > .3 && (c.mg || d < Math.max(mr, c.v > 1 ? mr * 1.2 : 0))){ c.mg = 1; const sp = (540 + Math.hypot(PL.vx, PL.vy)) * dt; c.vx = c.vy = 0;
@@ -1471,11 +1509,11 @@ function drumsUpdate(dt){
 /* ---- projectiles: kind 0 bullet, 1 rocket ---- */
 const PMAX = 2500;
 const PR = { x: new Float32Array(PMAX), y: new Float32Array(PMAX), vx: new Float32Array(PMAX), vy: new Float32Array(PMAX), life: new Float32Array(PMAX), dmg: new Float32Array(PMAX),
-  pierce: new Int8Array(PMAX), kind: new Uint8Array(PMAX), tgt: new Int32Array(PMAX), last: new Int32Array(PMAX), area: new Float32Array(PMAX), on: new Uint8Array(PMAX), free: [], top: 0 };
+  pierce: new Int8Array(PMAX), kind: new Uint8Array(PMAX), tgt: new Int32Array(PMAX), last: new Int32Array(PMAX), area: new Float32Array(PMAX), fx: new Uint8Array(PMAX), on: new Uint8Array(PMAX), free: [], top: 0 };
 function projReset(){ PR.on.fill(0); PR.free = []; PR.top = 0; }
-function shoot(kind, x, y, vx, vy, dmg, life, pierce = 0, tgt = -1, area = 0){
+function shoot(kind, x, y, vx, vy, dmg, life, pierce = 0, tgt = -1, area = 0, fx = 0){
   const i = PR.free.length ? PR.free.pop() : PR.top++; if (i >= PMAX) return;
-  PR.x[i] = x; PR.y[i] = y; PR.vx[i] = vx; PR.vy[i] = vy; PR.dmg[i] = dmg; PR.life[i] = life; PR.pierce[i] = pierce; PR.kind[i] = kind; PR.tgt[i] = tgt; PR.last[i] = -1; PR.area[i] = area; PR.on[i] = 1;
+  PR.x[i] = x; PR.y[i] = y; PR.vx[i] = vx; PR.vy[i] = vy; PR.dmg[i] = dmg; PR.life[i] = life; PR.pierce[i] = pierce; PR.kind[i] = kind; PR.tgt[i] = tgt; PR.last[i] = -1; PR.area[i] = area; PR.fx[i] = fx; PR.on[i] = 1;
 }
 
 /* ---- particles (pooled), colour by index ---- */
@@ -1498,9 +1536,16 @@ function dropCrate(x, y, kind){ [x, y] = freeSpot(x, y, 26); CRATES.push({ x, y,
    It decides what you can see (and shoot) at night, and it is drawn upscaled as the darkness. ===== */
 const LG = { cs: 16, w: 0, h: 0, x0: 0, y0: 0, a: null, cv: null, ctx: null, img: null };
 const LIT = .28;
+/* ===== WORLDS: Mal-Bago (wastes), Old Haven (a ruined city on a street grid), Thornwood (an old forest).
+   Each one opens with an extraction from the one before. Later worlds are a little tougher and pay a little more ===== */
+let WORLD = 'wastes';
+const WDEF = { wastes: { name: 'MAL-BAGO', road: 62, hp: 1, scrap: 1 }, city: { name: 'OLD HAVEN', road: 46, hp: 1.12, scrap: 1.2 }, forest: { name: 'THORNWOOD', road: 40, hp: 1.25, scrap: 1.4 } };
+const TESTW = /[?&]worlds\b/.test(location.search);
+function setWorld(w){ if (!WDEF[w]) w = 'wastes'; if (w === WORLD) return; WORLD = w; ROAD_W = WDEF[w].road; DECO.clear(); OSPR.clear(); OBSK = ''; if (OVL.pDay) bakeTiles(); }
 /* ground decoration per 512px chunk, seeded by position */
 const CHUNK = 512, DECO = new Map();
-function chunkDeco(cx, cy){ const R = rng((cx * 73856093) ^ (cy * 19349663) ^ 0x5eed), bio = biomeAt(cx, cy), o = { bio, rocks: [], cacti: [], bones: [], pools: [], cracks: [], flies: [], obs: [], circ: [], oil: [], tires: [], debris: [] };
+function chunkDeco(cx, cy){ const R = rng((cx * 73856093) ^ (cy * 19349663) ^ 0x5eed), bio = biomeAt(cx, cy), o = { bio, rocks: [], cacti: [], bones: [], pools: [], cracks: [], flies: [], obs: [], circ: [], oil: [], tires: [], debris: [], lamps: [], swarms: [], flowers: [], bush: [] };
+  if (WORLD !== 'wastes'){ (WORLD === 'city' ? cityChunk : forestChunk)(o, cx, cy, R); return o; }
   chunkObstacles(o, cx, cy, R);
   const wx0 = cx * CHUNK, wy0 = cy * CHUNK, clear = (x, y, r) => roadDist(wx0 + x, wy0 + y) > ROAD_W + r && !o.circ.some(c => Math.hypot(c[0] - wx0 - x, c[1] - wy0 - y) < c[2] + r);
   for (let i = 0, n = Math.floor(R() * (bio === 'canyon' ? 6 : bio === 'salt' ? 2 : 4)); i < n; i++){ const x = R() * CHUNK, y = R() * CHUNK; if (clear(x, y, 20)) o.rocks.push([x, y, Math.floor(R() * 3)]); }
@@ -1525,11 +1570,20 @@ function vnoise(x, y, seed){ const xi = Math.floor(x), yi = Math.floor(y), xf = 
   const h = (a, b) => { let n = (a * 374761393 + b * 668265263 + seed * 1442695041) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
   return lerp(lerp(h(xi, yi), h(xi + 1, yi), u), lerp(h(xi, yi + 1), h(xi + 1, yi + 1), u), v); }
 /* sand (default), salt flats (open, pale), red canyon (rock formations), scrap fields (wrecks, tires, oil) */
-function biomeAt(cx, cy){ const a = vnoise(cx / 5, cy / 5, 11), b = vnoise(cx / 4, cy / 4, 29); return a < .3 ? 'salt' : a > .7 ? 'canyon' : b > .64 ? 'scrap' : 'sand'; }
-const ROAD_H = 3600, ROAD_V = 4400, ROAD_W = 62;
+function biomeAt(cx, cy){ if (WORLD === 'city') return cityBlock(cx, cy); const a = vnoise(cx / 5, cy / 5, 11), b = vnoise(cx / 4, cy / 4, 29);
+  if (WORLD === 'forest') return a < .26 ? 'glade' : a > .66 ? 'deep' : b > .62 ? 'bog' : 'wood';
+  return a < .3 ? 'salt' : a > .7 ? 'canyon' : b > .64 ? 'scrap' : 'sand'; }
+const ROAD_H = 3600, ROAD_V = 4400; let ROAD_W = 62;
+/* the city: streets run along every chunk edge, every third one is a wider avenue. stW: half the width of street line g */
+const stW = g => ROAD_W + (g % 3 === 0 ? 24 : 0);
+/* city blocks: the four around the start are a plaza; downtown (a slow noise) has towers, the outskirts parks, car lots and ruins */
+function cityBlock(cx, cy){ if (cx >= -1 && cx <= 0 && cy >= -1 && cy <= 0) return 'plaza'; const dt = vnoise(cx / 6, cy / 6, 53), v = rng((cx * 92837111) ^ (cy * 689287499) ^ 0xc17)();
+  if (dt > .58) return v < .45 ? 'tower' : v < .8 ? 'split' : v < .92 ? 'quad' : 'rubble';
+  return v < .22 ? 'split' : v < .4 ? 'quad' : v < .58 ? 'park' : v < .76 ? 'lot' : v < .9 ? 'rubble' : 'tower'; }
 const roadHy = (k, x) => k * ROAD_H + 1500 + 150 * Math.sin(x / 1100 + k * 1.7);
 const roadVx = (k, y) => k * ROAD_V - 1900 + 170 * Math.sin(y / 1300 + k * 2.3);
-function roadDist(x, y){ const kh = Math.round((y - 1500) / ROAD_H), kv = Math.round((x + 1900) / ROAD_V); return Math.min(Math.abs(y - roadHy(kh, x)), Math.abs(x - roadVx(kv, y))); }
+function roadDist(x, y){ if (WORLD === 'city'){ const gx = Math.round(x / CHUNK), gy = Math.round(y / CHUNK); return Math.min(Math.abs(x - gx * CHUNK) - stW(gx), Math.abs(y - gy * CHUNK) - stW(gy)) + ROAD_W; }
+  const kh = Math.round((y - 1500) / ROAD_H), kv = Math.round((x + 1900) / ROAD_V); return Math.min(Math.abs(y - roadHy(kh, x)), Math.abs(x - roadVx(kv, y))); }
 /* obstacles of one chunk. lc: collision circles relative to the obstacle [x, y, r, rock outline] */
 function chunkObstacles(o, cx, cy, R){
   const wx0 = cx * CHUNK, wy0 = cy * CHUNK, bio = o.bio; let n = 0;
@@ -1561,6 +1615,75 @@ function chunkObstacles(o, cx, cy, R){
   { const kv = Math.round((wx0 + CHUNK / 2 + 1900) / ROAD_V), y = wy0 + 40 + R() * (CHUNK - 80), xc = roadVx(kv, y), side = R() < .5 ? -1 : 1;
     if (R() < .3 && xc > wx0 && xc < wx0 + CHUNK){ const x = xc + side * (ROAD_W + 36); if (ok(x, y, 44, false)) wreck(x, y, Math.PI / 2 + (R() - .5) * .5); } }
 }
+/* obstacles for the new worlds: circles as before, plus boxes (buildings), stored as [x, y, bounding r, ob, hw, hh] */
+function obsAdder(o, cx, cy){ let n = 0;
+  const add = (k, x, y, lc, ex = {}) => { const ob = { id: cx + ',' + cy + ',' + n++, k, x, y, lc, ...ex }; ob.rad = Math.max(...lc.map(q => Math.hypot(q[0], q[1]) + q[2])); ob.bb = ex.bb || [-ob.rad, -ob.rad, ob.rad, ob.rad]; o.obs.push(ob); for (const q of lc) o.circ.push([x + q[0], y + q[1], q[2], ob]); return ob; };
+  const box = (k, x, y, hw, hh, ex = {}) => { const ob = { id: cx + ',' + cy + ',' + n++, k, x, y, hw, hh, rad: Math.hypot(hw, hh), lc: [[0, 0, Math.min(hw, hh)]], ...ex }; ob.bb = ex.bb || [-hw, -hh, hw, hh]; o.obs.push(ob); o.circ.push([x, y, ob.rad, ob, hw, hh]); return ob; };
+  return { add, box }; }
+/* trees share six looks (baked once, drawn scaled): 0, 1 green, 2 autumn, 3, 4 pines, 5 dead */
+const TREEB = [], treeBase = v => TREEB[v] || (TREEB[v] = { id: 'tree' + v, k: 'tree', v, bb: [-50, -50, 54, 52] });
+function addTree(add, x, y, cr, v){ const s = cr / 40, b = treeBase(v); return add('tree', x, y, [[0, 0, cr * (v === 5 ? .4 : .55)]], { v, sc: s, base: b, bb: b.bb.map(q => q * s) }); }
+function mkPool(o, R, wx0, wy0, rmin, rv){ const x = 90 + R() * (CHUNK - 180), y = 90 + R() * (CHUNK - 180), r = rmin + R() * rv, ry = .55 + R() * .2, sh = [];
+  for (let k = 0, n = 7 + Math.floor(R() * 6); k < n; k++){ const a = R() * TAU, f = 1 + R() * .3; sh.push([Math.cos(a) * r * 1.1 * f, Math.sin(a) * r * ry * 1.1 * f + 6, .7 + R() * .6, R() < .7 ? 0 : 1, R()]); }
+  if (roadDist(wx0 + x, wy0 + y) > ROAD_W + r && Math.hypot(wx0 + x, wy0 + y) > 380 + r && !o.circ.some(c => Math.hypot(c[0] - wx0 - x, c[1] - wy0 - y) < c[2] + r)) o.pools.push([x, y, r, sh, ry, .05 + R() * .06, R() * TAU, R() * TAU]); }
+const inPool = (o, x, y) => o.pools.some(p => Math.hypot(x - p[0], (y - p[1]) / p[4]) < p[2] * 1.25);
+/* Old Haven: one block per chunk inside the streets and sidewalks. Buildings are boxes with a roof that sits hgt above the footprint */
+function cityChunk(o, cx, cy, R){ const wx0 = cx * CHUNK, wy0 = cy * CHUNK, { add, box } = obsAdder(o, cx, cy), bio = o.bio, SW = 16;
+  const L = wx0 + stW(cx) + SW, T = wy0 + stW(cy) + SW, Rr = wx0 + CHUNK - stW(cx + 1) - SW, B = wy0 + CHUNK - stW(cy + 1) - SW; o.blk = [L - wx0, T - wy0, Rr - wx0, B - wy0];
+  const far = (x, y, r) => Math.hypot(x, y) > 440 + r, near = (x, y, r, gap) => o.obs.some(q => Math.hypot(q.x - x, q.y - y) < q.rad + r + gap), blob = () => Array.from({ length: 10 }, () => .86 + R() * .24);
+  const wreck = (x, y, rot) => add('wreck', x, y, [[Math.cos(rot) * 18, Math.sin(rot) * 18, 19], [-Math.cos(rot) * 18, -Math.sin(rot) * 18, 19]], { rot, v: Math.floor(R() * 3), bb: [-46, -46, 52, 52] });
+  const bldg = (x0, y0, x1, y1, tall) => { const hw = (x1 - x0) / 2, hh = (y1 - y0) / 2; if (hw < 30 || hh < 30) return; const x = x0 + hw, y = y0 + hh, hgt = Math.round((tall ? 22 : 12) + R() * (tall ? 14 : 10)), det = [];
+    for (let k = 0, m = 1 + Math.floor(R() * (hw * hh > 12000 ? 4 : 2)); k < m; k++){ const t = Math.floor(R() * 6), w = t === 4 ? 30 + R() * 30 : t === 2 ? 24 + R() * 14 : 12 + R() * 10, h = t === 4 ? 20 + R() * 10 : t === 2 ? 18 + R() * 10 : w * (.7 + R() * .3);
+      det.push([t, (R() - .5) * Math.max(0, hw * 2 - w - 24), (R() - .5) * Math.max(0, hh * 2 - h - 24), w, h]); }
+    const win = [], lit = []; for (let r = 0; r < (hgt >= 20 ? 2 : 1); r++) for (let wx = -hw + 8; wx < hw - 14; wx += 14){ win.push([wx, hh - hgt + 4 + r * 9]); lit.push(R() < .35); }
+    box('bldg', x, y, hw, hh, { hgt, det, win, lit, wc: Math.floor(R() * 3), bp: Math.floor(R() * 5), ruin: bio === 'rubble' ? 1 : 0, neon: R() < (tall ? .35 : .18) && hw > 50 ? [(R() - .5) * (hw - 50), 30 + R() * 24, Math.floor(R() * 3)] : null, bb: [-hw, -hh - hgt, hw + hgt * .6, hh + hgt * .6] }); };
+  if (bio === 'plaza'){ // a building in the far corner of each plaza block, kept out of the start circle
+    const fx = cx === 0 ? Rr - 4 : L + 4, fy = cy === 0 ? B - 4 : T + 4, sx = cx === 0 ? -1 : 1, sy = cy === 0 ? -1 : 1; let w = 150 + R() * 30, h = 150 + R() * 30;
+    while (Math.hypot(Math.abs(fx) - w, Math.abs(fy) - h) < 452 && w > 90){ w -= 8; h -= 8; }
+    if (w > 90) bldg(Math.min(fx, fx + sx * w), Math.min(fy, fy + sy * h), Math.max(fx, fx + sx * w), Math.max(fy, fy + sy * h), R() < .5);
+    for (const [px, py] of [[L + 30, T + 30], [Rr - 30, T + 30], [L + 30, B - 30], [Rr - 30, B - 30], [(L + Rr) / 2, T + 30], [(L + Rr) / 2, B - 30], [L + 30, (T + B) / 2], [Rr - 30, (T + B) / 2]]) if (far(px, py, 20) && !near(px, py, 17, 20) && R() < .7) add('planter', px, py, [[0, 0, 17]]); }
+  else if (bio === 'tower') bldg(L + 4, T + 4, Rr - 4, B - 4, true);
+  else if (bio === 'split'){ const A = 60 + R() * 26, s = .35 + R() * .3;
+    if (R() < .5){ const m = L + (Rr - L) * s; bldg(L + 4, T + 4 + R() * 20, m - A / 2, B - 4 - R() * 20, R() < .5); bldg(m + A / 2, T + 4 + R() * 20, Rr - 4, B - 4 - R() * 20, R() < .5); }
+    else { const m = T + (B - T) * s; bldg(L + 4 + R() * 20, T + 4, Rr - 4 - R() * 20, m - A / 2, R() < .5); bldg(L + 4 + R() * 20, m + A / 2, Rr - 4 - R() * 20, B - 4, R() < .5); } }
+  else if (bio === 'quad'){ const A = 58 + R() * 20, mx = (L + Rr) / 2 + (R() - .5) * 60, my = (T + B) / 2 + (R() - .5) * 60;
+    for (const [a, b, c2, d] of [[L, T, mx, my], [mx, T, Rr, my], [L, my, mx, B], [mx, my, Rr, B]]) if (R() < .88) bldg(a + (a === L ? 4 : A / 2), b + (b === T ? 4 : A / 2), c2 - (c2 === Rr ? 4 : A / 2), d - (d === B ? 4 : A / 2), R() < .3); }
+  else if (bio === 'rubble'){ const v = R() < .5, s = .45 + R() * .2; if (v) bldg(L + 4, T + 4, L + (Rr - L) * s, B - 4, false); else bldg(L + 4, T + 4, Rr - 4, T + (B - T) * s, false);
+    for (let k = 0, m = 3 + Math.floor(R() * 4); k < m; k++){ const x = v ? L + (Rr - L) * (s + .12 + R() * (.82 - s)) : L + 30 + R() * (Rr - L - 60), y = v ? T + 30 + R() * (B - T - 60) : T + (B - T) * (s + .12 + R() * (.82 - s)), r = 13 + R() * 14; if (!near(x, y, r, 30)) add('boulder', x, y, [[0, 0, r, blob()]], { pal: 'c' }); }
+    for (let i = 0, n = 6 + Math.floor(R() * 6); i < n; i++) o.debris.push([L - wx0 + R() * (Rr - L), T - wy0 + R() * (B - T), 5 + R() * 9, 3 + R() * 5, Math.floor(R() * 3)]); }
+  else if (bio === 'park'){ if (R() < .35) mkPool(o, R, wx0, wy0, 40, 30);
+    for (let k = 0, m = 3 + Math.floor(R() * 4); k < m; k++){ const x = L + 40 + R() * (Rr - L - 80), y = T + 40 + R() * (B - T - 80), cr = 30 + R() * 16; if (!near(x, y, cr * .55, 70) && !inPool(o, x - wx0, y - wy0)) addTree(add, x, y, cr, R() < .25 ? 2 : Math.floor(R() * 2)); } }
+  else if (bio === 'lot'){ if (R() < .14 && Math.hypot(wx0 + 256, wy0 + 256) > 1100) add('garage', (L + Rr) / 2, (T + B) / 2 - 30, [[-66, -24, 40], [0, -24, 44], [66, -24, 40]], { glow: true, pad: [0, 65], bb: [-112, -78, 112, 112] });
+    else for (let k = 0, m = 2 + Math.floor(R() * 3); k < m; k++){ const x = L + 50 + R() * (Rr - L - 100), y = T + 50 + R() * (B - T - 100); if (!near(x, y, 40, 30)) wreck(x, y, (R() < .5 ? 0 : Math.PI / 2) + (R() - .5) * .3); } }
+  // cars left on the street, pushed to the curb
+  if (R() < .32){ const y = wy0 + (R() < .5 ? -1 : 1) * (stW(cy) - 6), x = L + 30 + R() * (Rr - L - 60); if (far(x, y, 50)) wreck(x, y, (R() < .5 ? 0 : Math.PI) + (R() - .5) * .4); }
+  if (R() < .28){ const x = wx0 + (R() < .5 ? -1 : 1) * (stW(cx) - 6), y = T + 30 + R() * (B - T - 60); if (far(x, y, 50)) wreck(x, y, Math.PI / 2 + (R() < .5 ? 0 : Math.PI) + (R() - .5) * .4); }
+  // street lamps on the corners: [x, y, 0 dead / 1 on / 2 flickering, phase]
+  for (const [lx, ly] of [[L - 9, T - 9], [Rr + 9, T - 9], [L - 9, B + 9], [Rr + 9, B + 9]]) if (bio === 'plaza' || R() < .5) o.lamps.push([lx - wx0, ly - wy0, bio === 'plaza' ? 1 : R() < .45 ? 0 : R() < .7 ? 1 : 2, R() * TAU]); }
+/* Thornwood: glades, woods, deep woods and bogs. Trees keep a gap a machine fits through (a little tighter in the deep woods) */
+function forestChunk(o, cx, cy, R){ const wx0 = cx * CHUNK, wy0 = cy * CHUNK, { add } = obsAdder(o, cx, cy), bio = o.bio;
+  const ok = (x, y, r, gap) => Math.hypot(x, y) > 440 + r && roadDist(x, y) > ROAD_W + r + 12 && !o.obs.some(q => Math.hypot(q.x - x, q.y - y) < q.rad + r + gap);
+  const at = () => [wx0 + 30 + R() * (CHUNK - 60), wy0 + 30 + R() * (CHUNK - 60)], blob = () => Array.from({ length: 10 }, () => .86 + R() * .24);
+  if (R() < .03){ const x = wx0 + CHUNK / 2, y = wy0 + CHUNK / 2 - 30; if (Math.hypot(x, y) > 1100 && ok(x, y, 130, 10)) add('garage', x, y, [[-66, -24, 40], [0, -24, 44], [66, -24, 40]], { glow: true, pad: [0, 65], bb: [-112, -78, 112, 112] }); }
+  for (let k = 0, n = bio === 'bog' ? 1 + (R() < .5) : bio === 'deep' ? (R() < .25 ? 1 : 0) : bio === 'wood' ? (R() < .2 ? 1 : 0) : 0; k < n; k++) mkPool(o, R, wx0, wy0, 50, 60);
+  const nt = bio === 'deep' ? 9 + Math.floor(R() * 5) : bio === 'wood' ? 5 + Math.floor(R() * 4) : bio === 'bog' ? 2 + Math.floor(R() * 3) : Math.floor(R() * 3), gap = bio === 'deep' ? 58 : 72;
+  for (let k = 0, tries = 0; k < nt && tries < nt * 4; tries++){ const [x, y] = at(), v = bio === 'bog' ? (R() < .6 ? 5 : 3) : bio === 'deep' ? (R() < .55 ? 3 + (R() < .4 ? 1 : 0) : Math.floor(R() * 3)) : R() < .2 ? 2 : R() < .3 ? 3 : Math.floor(R() * 2), cr = (v === 4 ? 44 : 30) + R() * 14;
+    if (!ok(x, y, cr * (v === 5 ? .4 : .55), gap) || inPool(o, x - wx0, y - wy0)) continue; addTree(add, x, y, cr, v); k++; }
+  if (R() < (bio === 'glade' ? .3 : .45)){ const [x, y] = at(), r = 20 + R() * 16; if (ok(x, y, r, 40) && !inPool(o, x - wx0, y - wy0)) add('boulder', x, y, [[0, 0, r, blob()]], { pal: 'f' }); }
+  if (R() < (bio === 'glade' ? .1 : .3)){ const [x, y] = at(), rot = R() * Math.PI, len = 90 + R() * 50, lc = []; for (let q = -len / 2 + 13; q <= len / 2 - 13; q += 20) lc.push([Math.cos(rot) * q, Math.sin(rot) * q, 13]);
+    if (ok(x, y, len / 2, 30) && !inPool(o, x - wx0, y - wy0)) add('log', x, y, lc, { rot, len, bb: [-len / 2 - 16, -len / 2 - 16, len / 2 + 22, len / 2 + 22] }); }
+  for (let c = 0, m = bio === 'glade' ? 4 + Math.floor(R() * 4) : R() < .4 ? 1 + Math.floor(R() * 2) : 0; c < m; c++){ const x = R() * CHUNK, y = R() * CHUNK, ci = Math.floor(R() * 4); for (let k = 0; k < 6; k++) o.flowers.push([x + (R() - .5) * 40, y + (R() - .5) * 26, ci]); }
+  for (let i = 0, n = bio === 'glade' ? 2 : 4 + Math.floor(R() * 4); i < n; i++){ const x = R() * CHUNK, y = R() * CHUNK; if (roadDist(wx0 + x, wy0 + y) > ROAD_W + 10 && !inPool(o, x, y)) o.bush.push([x, y, .7 + R() * .6, R() < .2 ? 1 : 0]); }
+  for (let i = 0; i < 14; i++) o.flies.push([R() * CHUNK, R() * CHUNK, R() * TAU]);
+  if (bio !== 'glade' && R() < .6) o.swarms.push([60 + R() * (CHUNK - 120), 60 + R() * (CHUNK - 120), R() * TAU]);
+  o.obs.sort((a, b) => a.y - b.y); }
+/* overlap of a circle (x, y, r) with an obstacle entry (circle, or box with rounded corners). Returns the depth (0: apart) and leaves the push-out direction in CNX, CNY */
+let CNX = 0, CNY = 0; const BOXR = 14;
+function cpt(c, x, y, r){ const dx = x - c[0], dy = y - c[1];
+  if (c.length < 5){ const m = c[2] + r, d2 = dx * dx + dy * dy; if (d2 >= m * m) return 0; const d = Math.sqrt(d2) || 1; CNX = d2 ? dx / d : 1; CNY = d2 ? dy / d : 0; return m - d; }
+  const iw = c[4] - BOXR, ih = c[5] - BOXR, qx = dx < -iw ? -iw : dx > iw ? iw : dx, qy = dy < -ih ? -ih : dy > ih ? ih : dy, ex = dx - qx, ey = dy - qy, m = BOXR + r;
+  if (ex || ey){ const d2 = ex * ex + ey * ey; if (d2 >= m * m) return 0; const d = Math.sqrt(d2); CNX = ex / d; CNY = ey / d; return m - d; }
+  const px = iw - Math.abs(dx), py = ih - Math.abs(dy); if (px < py){ CNX = dx < 0 ? -1 : 1; CNY = 0; return px + m; } CNX = 0; CNY = dy < 0 ? -1 : 1; return py + m; }
 /* collision circles around the player, gathered whenever the player enters another chunk, plus a grid for bullets */
 let OBS = [], OBSK = '', OBSG = null, GAR = []; const OGR = { cs: 128, w: 0, h: 0, x0: 0, y0: 0 };
 function obsGather(){ const cx = Math.floor(PL.x / CHUNK), cy = Math.floor(PL.y / CHUNK), key = cx + ',' + cy; if (key === OBSK) return; OBSK = key;
@@ -1570,8 +1693,8 @@ function obsGather(){ const cx = Math.floor(PL.x / CHUNK), cy = Math.floor(PL.y 
   OBS.forEach((c, i) => { const g0 = Math.max(0, Math.floor((c[0] - c[2] - OGR.x0) / OGR.cs)), g1 = Math.min(OGR.w - 1, Math.floor((c[0] + c[2] - OGR.x0) / OGR.cs)), h0 = Math.max(0, Math.floor((c[1] - c[2] - OGR.y0) / OGR.cs)), h1 = Math.min(OGR.h - 1, Math.floor((c[1] + c[2] - OGR.y0) / OGR.cs));
     for (let gy = h0; gy <= h1; gy++) for (let gx = g0; gx <= g1; gx++) OBSG[gy * OGR.w + gx].push(i); }); }
 function obsHit(x, y, pad = 0){ if (!OBSG) return -1; const gx = Math.floor((x - OGR.x0) / OGR.cs), gy = Math.floor((y - OGR.y0) / OGR.cs); if (gx < 0 || gy < 0 || gx >= OGR.w || gy >= OGR.h) return -1;
-  for (const i of OBSG[gy * OGR.w + gx]){ const c = OBS[i]; if (c[3].dead) continue; const dx = x - c[0], dy = y - c[1], r = c[2] + pad; if (dx * dx + dy * dy < r * r) return i; } return -1; }
-function freeSpot(x, y, r){ for (let k = 0; k < 8; k++){ const i = obsHit(x, y, r); if (i < 0) break; const c = OBS[i], dx = x - c[0], dy = y - c[1], d = Math.hypot(dx, dy) || 1; x = c[0] + dx / d * (c[2] + r + 3); y = c[1] + dy / d * (c[2] + r + 3); } return [x, y]; }
+  for (const i of OBSG[gy * OGR.w + gx]){ const c = OBS[i]; if (c[3].dead) continue; if (cpt(c, x, y, pad) > 0) return i; } return -1; }
+function freeSpot(x, y, r){ for (let k = 0; k < 8; k++){ const i = obsHit(x, y, r); if (i < 0) break; const p = cpt(OBS[i], x, y, r) + 3; x += CNX * p; y += CNY * p; } return [x, y]; }
 /* sludge pools: a soft depth field 0..1 with a slightly wobbly edge. Pools: [x, y, r, shrooms, y-squash, wobble, phase1, phase2] */
 const poolW = (p, a) => 1 + p[5] * Math.sin(3 * a + p[6]) + p[5] * .6 * Math.sin(5 * a + p[7]);
 function mudAt(x, y){ const cx = Math.floor(x / CHUNK), cy = Math.floor(y / CHUNK); let dep = 0;
@@ -1582,7 +1705,7 @@ function mudAt(x, y){ const cx = Math.floor(x / CHUNK), cy = Math.floor(y / CHUN
 /* wheels, treads and legs feel the mud (hover skims over it); roads are a little faster */
 function terrainAt(x, y){ const depth = mudAt(x, y); return { mud: depth > .05, depth, road: roadDist(x, y) < ROAD_W }; }
 /* terrain height: gentle hills (about ±30 px over 1100 px plus a ±10 px layer). Roads follow a smoothed centreline. Cached per chunk on a 16 px grid */
-const hRaw = (x, y) => (vnoise(x / 1100, y / 1100, 71) * 2 - 1) * 30 + (vnoise(x / 300, y / 300, 83) * 2 - 1) * 10;
+const hRaw = (x, y) => WORLD === 'city' ? 0 : (vnoise(x / 1100, y / 1100, 71) * 2 - 1) * 30 + (vnoise(x / 300, y / 300, 83) * 2 - 1) * 10;
 function hRoad(x, y){ let h = hRaw(x, y);
   const kh = Math.round((y - 1500) / ROAD_H), yc = roadHy(kh, x), dh = Math.abs(y - yc);
   if (dh < ROAD_W + 160) h = lerp((hRaw(x - 260, roadHy(kh, x - 260)) + hRaw(x, yc) + hRaw(x + 260, roadHy(kh, x + 260))) / 3, h, sstep(ROAD_W * .8, ROAD_W + 160, dh));
@@ -1596,17 +1719,17 @@ function heightAt(x, y){ const cx = Math.floor(x / CHUNK), cy = Math.floor(y / C
 function slopeAt(x, y){ const cx = Math.floor(x / CHUNK), cy = Math.floor(y / CHUNK), d = getChunk(cx, cy), g = d.hg || chunkH(d, cx, cy);
   const fx = (x - cx * CHUNK) / 16, fy = (y - cy * CHUNK) / 16, ix = Math.min(31, fx | 0), iy = Math.min(31, fy | 0), tx = fx - ix, ty = fy - iy, k = iy * 33 + ix;
   return [lerp(g[k + 1] - g[k], g[k + 34] - g[k + 33], ty) / 16, lerp(g[k + 33] - g[k], g[k + 34] - g[k + 1], tx) / 16]; }
-const SMASH = { boulder: 1, wreck: 1, pillar: 1, crystal: 1 }, SMASHED = [];
+const SMASH = { boulder: 1, wreck: 1, pillar: 1, crystal: 1, tree: 1, log: 1, planter: 1 }, SMASHED = [];
 function smashObs(ob){ ob.dead = true; SMASHED.push(ob); OBSK = ''; G.smashed = (G.smashed || 0) + 1; for (const c of ob.lc) burst(ob.x + c[0], ob.y + c[1], 10, 4, 300); shake(6); AU.crash(); PL.vx *= .8; PL.vy *= .8; }
 function playerObstacles(){ const pr = VEH.st.rad * .85; let hv = 0;
-  for (const c of OBS){ if (c[3].dead) continue; const dx = PL.x - c[0], dy = PL.y - c[1], m = c[2] + pr; if (dx > m || dx < -m || dy > m || dy < -m) continue; const d2 = dx * dx + dy * dy; if (d2 >= m * m) continue;
-    const d = Math.sqrt(d2) || 1, nx = dx / d, ny = dy / d, vn = PL.vx * nx + PL.vy * ny; if (VEH.st.ogre && SMASH[c[3].k] && vn < -40){ smashObs(c[3]); continue; } PL.x = c[0] + nx * m; PL.y = c[1] + ny * m;
+  for (const c of OBS){ if (c[3].dead) continue; const dx = PL.x - c[0], dy = PL.y - c[1], m = c[2] + pr; if (dx > m || dx < -m || dy > m || dy < -m) continue; const pen = cpt(c, PL.x, PL.y, pr); if (pen <= 0) continue;
+    const nx = CNX, ny = CNY, vn = PL.vx * nx + PL.vy * ny; if (VEH.st.ogre && SMASH[c[3].k] && vn < -40){ smashObs(c[3]); continue; } PL.x += nx * pen; PL.y += ny * pen;
     if (vn < 0){ PL.vx -= 1.4 * vn * nx; PL.vy -= 1.4 * vn * ny; PL.vx *= .82; PL.vy *= .82; hv = Math.max(hv, -vn); } }
   if (hv > 140){ shake(Math.min(8, hv / 40)); AU.crash(); burst(PL.x, PL.y, 4, 4, 160); if (hv > 190 && PL.inv <= 0){ G.lastHit = 'a crash'; damagePlayer(2 + (hv - 190) * .03, Math.cos(PL.h), Math.sin(PL.h)); } } }
 function enemyObstacles(dt){ const vr = (G.viewR + 600) ** 2;
   for (const c of OBS){ if (c[3].dead) continue; const ex = c[0] - PL.x, ey = c[1] - PL.y; if (ex * ex + ey * ey > vr) continue;
-    query(c[0], c[1], c[2] + 46, (i, d2) => { const m = c[2] + E.rad[i] * .9; if (d2 >= m * m) return; const d = Math.sqrt(d2) || 1, nx = (E.x[i] - c[0]) / d, ny = (E.y[i] - c[1]) / d;
-      E.x[i] = c[0] + nx * m; E.y[i] = c[1] + ny * m;
+    query(c[0], c[1], c[2] + 46, i => { const pen = cpt(c, E.x[i], E.y[i], E.rad[i] * .9); if (pen <= 0) return; const nx = CNX, ny = CNY;
+      E.x[i] += nx * pen; E.y[i] += ny * pen;
       const dot = -ny * (PL.x - E.x[i]) + nx * (PL.y - E.y[i]), sd = dot > 20 ? 1 : dot < -20 ? -1 : (i & 1 ? 1 : -1), k = E.spd[i] * dt * .9 * sd; E.x[i] -= ny * k; E.y[i] += nx * k; }); } }
 /* obstacle art, baked once per obstacle (day and night versions) */
 const OPAL = [{ side: '#9a4f3f', top: '#c4705a', hi: 'rgba(255,225,190,.45)', line: 'rgba(110,40,35,.4)', ink: '#2a1033', sh: 'rgba(70,20,50,.28)', bone: '#fff4e0', steel: '#b7b0bd', steel2: '#8a8494', glass: '#86f05a' },
@@ -1617,8 +1740,27 @@ function rockBlob(c, x, y, r, pts, P, mesa){
   path(.8, -r * .2); c.fillStyle = P.top; c.fill();
   if (mesa){ c.save(); path(.8, -r * .2); c.clip(); c.strokeStyle = P.line; c.lineWidth = 2; for (let k = -2; k <= 2; k++){ c.beginPath(); c.moveTo(x - r, y - r * .2 + k * r * .22); c.quadraticCurveTo(x, y - r * .32 + k * r * .22, x + r, y - r * .2 + k * r * .22); c.stroke(); } c.restore(); }
   c.fillStyle = P.hi; c.beginPath(); c.ellipse(x - r * .3, y - r * .45, r * .32, r * .14, -.3, 0, TAU); c.fill(); }
-function drawObs(c, o, night){ const P = OPAL[night ? 1 : 0];
-  if (o.k === 'boulder' || o.k === 'mesa'){ c.fillStyle = P.sh; for (const [x, y, r] of o.lc){ c.beginPath(); c.ellipse(x + r * .3, y + r * .35, r * 1.05, r * .8, 0, 0, TAU); c.fill(); } for (const [x, y, r, pts] of o.lc) rockBlob(c, x, y, r, pts, P, o.k === 'mesa'); }
+const OPALC = OPAL.map((p, i) => ({ ...p, ...[{ side: '#8a7480', top: '#bfa8ac', hi: 'rgba(255,240,230,.4)', line: 'rgba(80,40,60,.35)' }, { side: '#1d2f34', top: '#2b434a', hi: 'rgba(150,255,220,.12)' }][i] }));
+const OPALF = OPAL.map((p, i) => ({ ...p, ...[{ side: '#6f6a78', top: '#938e9a', hi: 'rgba(255,250,235,.4)', line: 'rgba(60,50,70,.35)' }, { side: '#15302c', top: '#1f423c', hi: 'rgba(150,255,220,.12)' }][i] }));
+const TREEP = [[['#2f6a3f', '#4f9a4a', '#86c860'], ['#071e1c', '#0f3330', '#1b4a42']], [['#2c6440', '#5aa450', '#9ad66a'], ['#082220', '#123a34', '#205248']], [['#9a4a2f', '#d07a3a', '#f2b65a'], ['#1c1c28', '#2c2a38', '#3e3a4c']], [['#1f5244', '#2f7a5a', '#57a878'], ['#06201c', '#0d2e2a', '#174640']]];
+function drawTree(c, v, night){ const ink = night ? '#02090c' : C.INK, r = 40, R = rng(91 + v);
+  c.fillStyle = night ? 'rgba(0,0,0,.38)' : 'rgba(40,24,48,.3)'; c.beginPath(); c.ellipse(9, 11, r * 1.02, r * .82, 0, 0, TAU); c.fill();
+  if (v === 5){ const col = night ? '#2a3a3a' : '#6a5560', br = []; c.lineCap = 'round'; c.lineJoin = 'round'; for (let k = 0; k < 6; k++){ const a = k / 6 * TAU + R() * .6; br.push([a, r * (.6 + R() * .4), a + (R() - .5) * 1.4]); }
+    for (const [w, cl] of [[9, ink], [5, col]]){ c.strokeStyle = cl; c.lineWidth = w; c.beginPath(); for (const [a, l, a2] of br){ const mx = Math.cos(a) * l * .55, my = Math.sin(a) * l * .55; c.moveTo(0, 0); c.lineTo(mx, my); c.lineTo(Math.cos(a) * l, Math.sin(a) * l); c.moveTo(mx, my); c.lineTo(mx + Math.cos(a2) * l * .4, my + Math.sin(a2) * l * .4); } c.stroke(); }
+    c.fillStyle = col; c.strokeStyle = ink; c.lineWidth = 2.5; c.beginPath(); c.arc(0, 0, 9, 0, TAU); c.fill(); c.stroke(); return; }
+  const P = TREEP[v >= 3 ? 3 : v][night ? 1 : 0];
+  if (v >= 3){ const star = (k, rot) => { c.beginPath(); for (let i = 0; i < 18; i++){ const a = i / 18 * TAU + rot, q = r * k * (i % 2 ? .72 : 1.08); c.lineTo(Math.cos(a) * q, Math.sin(a) * q); } c.closePath(); };
+    star(1, 0); c.fillStyle = P[0]; c.fill(); c.strokeStyle = ink; c.lineWidth = 2.5; c.lineJoin = 'round'; c.stroke(); star(.72, .3); c.fillStyle = P[1]; c.fill(); star(.42, .1); c.fillStyle = P[2]; c.fill();
+    c.fillStyle = ink; c.beginPath(); c.arc(0, 0, 2.5, 0, TAU); c.fill(); return; }
+  const lobes = [[0, 0, r * .62]]; for (let k = 0; k < 6; k++){ const a = k / 6 * TAU + R() * .5, d = r * (.42 + R() * .12); lobes.push([Math.cos(a) * d, Math.sin(a) * d * .92, r * (.4 + R() * .14)]); }
+  c.fillStyle = ink; for (const [x, y, q] of lobes){ c.beginPath(); c.arc(x, y, q + 2.5, 0, TAU); c.fill(); }
+  c.fillStyle = P[0]; for (const [x, y, q] of lobes){ c.beginPath(); c.arc(x, y, q, 0, TAU); c.fill(); }
+  c.fillStyle = P[1]; for (const [x, y, q] of lobes){ c.beginPath(); c.arc(x - q * .18, y - q * .22, q * .78, 0, TAU); c.fill(); }
+  c.fillStyle = P[2]; for (const [x, y, q] of lobes.slice(0, 4)){ c.beginPath(); c.arc(x - q * .38, y - q * .42, q * .36, 0, TAU); c.fill(); }
+  c.fillStyle = 'rgba(0,0,0,.12)'; for (let k = 0; k < 8; k++){ c.beginPath(); c.arc((R() - .5) * r * 1.2, (R() - .5) * r * 1.1, 2 + R() * 2, 0, TAU); c.fill(); } }
+function drawObs(c, o, night){ const P = (o.pal === 'c' ? OPALC : o.pal === 'f' ? OPALF : OPAL)[night ? 1 : 0];
+  if (o.k === 'boulder' || o.k === 'mesa'){ c.fillStyle = P.sh; for (const [x, y, r] of o.lc){ c.beginPath(); c.ellipse(x + r * .3, y + r * .35, r * 1.05, r * .8, 0, 0, TAU); c.fill(); } for (const [x, y, r, pts] of o.lc) rockBlob(c, x, y, r, pts, P, o.k === 'mesa');
+    if (o.pal === 'f'){ c.fillStyle = night ? 'rgba(60,140,100,.3)' : 'rgba(110,160,70,.8)'; for (const [x, y, r] of o.lc){ c.beginPath(); c.ellipse(x - r * .2, y - r * .38, r * .48, r * .22, -.2, 0, TAU); c.fill(); c.beginPath(); c.ellipse(x + r * .3, y - r * .1, r * .2, r * .12, .3, 0, TAU); c.fill(); } } }
   else if (o.k === 'wreck'){ const body = (night ? ['#26383a', '#1c2b2d', '#33494a'] : ['#a0533e', '#6f7a5a', '#7b5f8f'])[o.v]; c.save(); c.rotate(o.rot);
     c.fillStyle = P.sh; c.beginPath(); c.roundRect(-30, -10, 72, 36, 10); c.fill(); c.fillStyle = P.ink; for (const [x, y] of [[-24, -21], [14, -21], [-24, 16]]) c.fillRect(x, y, 13, 5);
     c.fillStyle = body; c.strokeStyle = P.ink; c.lineWidth = 2.5; c.beginPath(); c.roundRect(-36, -18, 72, 36, 10); c.fill(); c.stroke();
@@ -1650,18 +1792,26 @@ function drawObs(c, o, night){ const P = OPAL[night ? 1 : 0];
     for (const a of [-.6, 1.5, 3.4]){ const x = Math.cos(a) * 34, y = Math.sin(a) * 34; c.fillStyle = P.glass; c.strokeStyle = P.ink; c.lineWidth = 2.5; c.beginPath(); c.arc(x, y, 15, 0, TAU); c.fill(); c.stroke();
       c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(x - 5, y - 6, 5, 2.4, -.5, 0, TAU); c.fill(); }
     c.strokeStyle = P.ink; c.lineWidth = 2; c.beginPath(); c.moveTo(48, -40); c.lineTo(30, -18); c.lineTo(40, -6); c.moveTo(-60, 20); c.lineTo(-40, 26); c.stroke(); }
+  else if (o.k === 'tree') drawTree(c, o.v, night);
+  else if (o.k === 'log'){ const L = o.len / 2; c.save(); c.rotate(o.rot); c.fillStyle = P.sh; c.beginPath(); c.roundRect(-L + 6, -8, L * 2, 26, 13); c.fill();
+    c.fillStyle = night ? '#1f2c2c' : '#7a5040'; c.strokeStyle = P.ink; c.lineWidth = 2.5; c.beginPath(); c.roundRect(-L, -13, L * 2, 26, 13); c.fill(); c.stroke();
+    c.strokeStyle = night ? 'rgba(0,0,0,.35)' : 'rgba(60,30,30,.45)'; c.lineWidth = 1.5; c.beginPath(); for (let q = -L + 16, k = 0; q < L - 20; q += 12, k++){ const yy = k % 2 ? -6 : 4; c.moveTo(q, yy); c.lineTo(q + 9, yy); } c.stroke();
+    c.fillStyle = night ? '#3a4a44' : '#d8b48a'; c.beginPath(); c.ellipse(L - 5, 0, 6, 12, 0, 0, TAU); c.fill(); c.stroke(); c.strokeStyle = night ? 'rgba(0,0,0,.3)' : 'rgba(120,70,50,.6)'; c.lineWidth = 1.2; c.beginPath(); c.ellipse(L - 5, 0, 3, 6, 0, 0, TAU); c.stroke();
+    c.fillStyle = night ? 'rgba(60,140,100,.3)' : 'rgba(110,160,70,.85)'; c.beginPath(); c.ellipse(-L * .3, -8, L * .28, 5, 0, 0, TAU); c.fill(); c.restore(); }
+  else if (o.k === 'planter'){ c.fillStyle = P.sh; c.beginPath(); c.arc(5, 6, 19, 0, TAU); c.fill(); c.fillStyle = night ? '#2b434a' : '#bfa8ac'; c.strokeStyle = P.ink; c.lineWidth = 2.5; c.beginPath(); c.arc(0, 0, 18, 0, TAU); c.fill(); c.stroke();
+    c.fillStyle = night ? '#0f3330' : '#5f9a4a'; c.beginPath(); c.arc(0, -1, 12, 0, TAU); c.fill(); c.fillStyle = night ? '#1b4a42' : '#8fcf5f'; c.beginPath(); c.arc(-3, -4, 6, 0, TAU); c.fill(); }
   else if (o.k === 'ribs'){ c.fillStyle = P.sh; c.beginPath(); c.ellipse(20, 14, 210, 70, 0, 0, TAU); c.fill(); c.lineCap = 'round';
     const bone = (w, col) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(-180, 0); c.lineTo(160, 0); for (let k = 0; k < 6; k++){ const rx = -130 + k * 50; for (const sd of [-1, 1]){ c.moveTo(rx, 0); c.quadraticCurveTo(rx - 34, sd * 58, rx + 8, sd * 76); } } c.stroke(); };
     bone(13, P.ink); bone(8, P.bone);
     c.fillStyle = P.bone; c.strokeStyle = P.ink; c.lineWidth = 3; c.beginPath(); c.ellipse(195, 0, 46, 36, 0, 0, TAU); c.fill(); c.stroke();
     c.fillStyle = P.ink; c.beginPath(); c.ellipse(206, -14, 9, 7, 0, 0, TAU); c.ellipse(206, 14, 9, 7, 0, 0, TAU); c.fill(); for (let k = 0; k < 5; k++) c.fillRect(226 + k * 4, -8 + (k % 2) * 3, 2.5, 16 - (k % 2) * 6); } }
 const OSPR = new Map();
-function obsSprite(o, night){ const key = o.id + (night ? 'n' : 'd'); let sp = OSPR.get(key); if (sp && sp.rs === RS) return sp; if (OSPR.size > 180) OSPR.clear();
-  const pad = 14, [b0, b1, b2, b3] = o.bb, w = b2 - b0 + pad * 2, h = b3 - b1 + pad * 2, cv = mkCanvas(w * RS, h * RS), c = cv.getContext('2d'); c.scale(RS, RS); c.translate(pad - b0, pad - b1); drawObs(c, o, night);
+function obsSprite(o, night){ const src = o.base || o, key = src.id + (night ? 'n' : 'd'); let sp = OSPR.get(key); if (sp && sp.rs === RS) return sp; if (OSPR.size > 260) OSPR.clear();
+  const q = o.base ? RS * 1.5 : RS, pad = 14, [b0, b1, b2, b3] = src.bb, w = b2 - b0 + pad * 2, h = b3 - b1 + pad * 2, cv = mkCanvas(w * q, h * q), c = cv.getContext('2d'); c.scale(q, q); c.translate(pad - b0, pad - b1); drawObs(c, src, night);
   sp = { c: cv, x: b0 - pad, y: b1 - pad, w, h, rs: RS }; OSPR.set(key, sp); return sp; }
 function drawObstacles(x0, y0, x1, y1){ const night = G.D > .5;
-  eachChunk(x0 - 260, y0 - 260, x1 + 260, y1 + 260, d => { for (const o of d.obs){ if (o.dead || o.x + o.bb[2] < x0 || o.x + o.bb[0] > x1 || o.y + o.bb[3] < y0 || o.y + o.bb[1] > y1) continue; const sp = obsSprite(o, night); X.drawImage(sp.c, o.x + sp.x, o.y + sp.y, sp.w, sp.h); } }); }
-function drawRoads(x0, y0, x1, y1){ const n = sstep(.05, .85, G.D), roads = [];
+  eachChunk(x0 - 260, y0 - 260, x1 + 260, y1 + 260, d => { for (const o of d.obs){ if (o.dead || o.x + o.bb[2] < x0 || o.x + o.bb[0] > x1 || o.y + o.bb[3] < y0 || o.y + o.bb[1] > y1) continue; if (o.k === 'bldg'){ drawBldg(X, o, night); continue; } const sp = obsSprite(o, night), s = o.sc || 1; X.drawImage(sp.c, o.x + sp.x * s, o.y + sp.y * s, sp.w * s, sp.h * s); } }); }
+function drawRoads(x0, y0, x1, y1){ if (WORLD === 'city'){ drawStreets(x0, y0, x1, y1); return; } const n = sstep(.05, .85, G.D), roads = [];
   for (let k = Math.floor((y0 - 1800) / ROAD_H); k <= Math.ceil((y1 - 1200) / ROAD_H); k++){ const pts = []; for (let x = Math.floor((x0 - 80) / 40) * 40; x <= x1 + 80; x += 40) pts.push([x, roadHy(k, x)]); if (pts.some(q => q[1] > y0 - 150 && q[1] < y1 + 150)) roads.push({ h: 1, k, pts }); }
   for (let k = Math.floor((x0 + 1600) / ROAD_V); k <= Math.ceil((x1 + 2200) / ROAD_V); k++){ const pts = []; for (let y = Math.floor((y0 - 80) / 40) * 40; y <= y1 + 80; y += 40) pts.push([roadVx(k, y), y]); if (pts.some(q => q[0] > x0 - 150 && q[0] < x1 + 150)) roads.push({ h: 0, k, pts }); }
   if (!roads.length) return; X.lineJoin = 'round'; X.lineCap = 'butt';
@@ -1669,6 +1819,9 @@ function drawRoads(x0, y0, x1, y1){ const n = sstep(.05, .85, G.D), roads = [];
   // centre dashes sit at fixed world positions, so they never slide when the view moves
   const dashes = () => { X.beginPath(); for (const r of roads){ if (r.h){ for (let x = Math.floor((x0 - 80) / 66) * 66; x <= x1 + 80; x += 66){ X.moveTo(x, roadHy(r.k, x)); X.lineTo(x + 36, roadHy(r.k, x + 36)); } }
       else for (let y = Math.floor((y0 - 80) / 66) * 66; y <= y1 + 80; y += 66){ X.moveTo(roadVx(r.k, y), y); X.lineTo(roadVx(r.k, y + 36), y + 36); } } X.stroke(); };
+  if (WORLD === 'forest'){ for (const [a, night] of [[1, 0], [n, 1]]){ if (a < .02) continue; X.globalAlpha = a;   // dirt trails with a grass strip down the middle
+      stroke(ROAD_W * 2 + 12, night ? 'rgba(2,14,16,.45)' : 'rgba(80,90,40,.35)'); stroke(ROAD_W * 2, night ? '#10241e' : '#a8805a'); stroke(ROAD_W * .5, night ? 'rgba(30,70,50,.5)' : 'rgba(120,150,70,.75)'); }
+    X.globalAlpha = 1; return; }
   for (const [a, night] of [[1, 0], [n, 1]]){ if (a < .02) continue; X.globalAlpha = a;
     stroke(ROAD_W * 2 + 16, night ? 'rgba(2,14,16,.5)' : 'rgba(150,70,60,.32)'); stroke(ROAD_W * 2, night ? 'rgba(94,255,200,.16)' : 'rgba(255,233,200,.7)'); stroke(ROAD_W * 2 - 9, night ? '#0b2125' : '#7a5058');
     X.strokeStyle = night ? 'rgba(94,255,200,.2)' : 'rgba(255,227,106,.8)'; X.lineWidth = 4; dashes(); }
@@ -1681,6 +1834,8 @@ function lgCone(x, y, ang, R, hw, I){ const cs = LG.cs, w = LG.w, a = LG.a, gx =
   const c0 = Math.max(0, Math.floor(gx - rc)), c1 = Math.min(w - 1, Math.ceil(gx + rc)), r0 = Math.max(0, Math.floor(gy - rc)), r1 = Math.min(LG.h - 1, Math.ceil(gy + rc)), ir = 1 / (rc * rc);
   for (let yy = r0; yy <= r1; yy++){ const dy = yy + .5 - gy, row = yy * w; for (let xx = c0; xx <= c1; xx++){ const dx = xx + .5 - gx, d2 = dx * dx + dy * dy, q = d2 * ir; if (q >= 1 || d2 < .01) continue;
     const d = Math.sqrt(d2), dot = (dx * ca + dy * sa) / d; if (dot < cw) continue; const edge = (1 - dot) / (1 - cw), v = I * (1 - q * .82) * (1 - edge * edge * edge); if (v > a[row + xx]) a[row + xx] = v; } } }
+/* the flame cone sits on the nose of the machine, every frame (it is only refreshed by the weapon 8 times a second) */
+function flameAt(f){ const c = Math.cos(PL.h), s = Math.sin(PL.h), r = VEH.st.rad * .7; f.a = PL.h; f.x = PL.x + c * r; f.y = PL.y + s * r; return f; }
 function lightBuild(){
   const cs = LG.cs = TOUCH ? 20 : 16, hw = VW / 2 / ZOOM + 90, hh = VH / 2 / ZOOM + 90, w = Math.ceil(hw * 2 / cs), h = Math.ceil(hh * 2 / cs);
   if (w !== LG.w || h !== LG.h || !LG.a){ LG.w = w; LG.h = h; LG.a = new Float32Array(w * h); LG.cv = mkCanvas(w, h); LG.ctx = LG.cv.getContext('2d'); LG.img = LG.ctx.createImageData(w, h); }
@@ -1692,10 +1847,14 @@ function lightBuild(){
   for (const l of LIGHTS) lgCircle(l.x, l.y, l.col === 'boom' ? l.r * Math.max(.2, l.t / l.life) : l.r * Math.min(1, l.t / 1.2), l.col === 'boom' ? .95 : .8);
   for (const f of FLARES) if (f.land) lgCircle(f.x, f.y, f.r * Math.min(1, f.t / 1.5), 1);
   if (G.D > .3){ const k = sstep(.3, .55, G.D); for (const d of DRUMS) lgCircle(d.x, d.y, 150 + Math.sin(G.t * 9 + d.ph) * 8, .8 * k); }
+  if (WORLD !== 'wastes' && G.D > .3){ const k = sstep(.3, .6, G.D); eachChunk(LG.x0 - 200, LG.y0 - 200, LG.x0 + w * cs + 200, LG.y0 + h * cs + 200, (d, ox, oy) => {
+    for (const L of d.lamps) if (lampOn(L)) lgCircle(ox + L[0], oy + L[1], 175, .85 * k);
+    for (const s of d.swarms) lgCircle(ox + s[0] + Math.sin(G.t * .4 + s[2]) * 30, oy + s[1] + Math.cos(G.t * .3 + s[2]) * 20, 100, .7 * k);
+    for (const ob of d.obs) if (ob.neon) lgCircle(ob.x + ob.neon[0], ob.y + ob.hh + 30, 125, .7 * k); }); }
   const x0 = LG.x0, y0 = LG.y0, x1 = x0 + w * cs, y1 = y0 + h * cs;
   let np = 0; for (const p of PUD){ if (p.x < x0 || p.x > x1 || p.y < y0 || p.y > y1 || ++np > 90) continue; lgCircle(p.x, p.y, p.r * 1.6, .5 * Math.min(1, p.life / p.max * 2)); }
   if (G.drones) for (const [x, y] of G.drones) lgCircle(x, y, 62, .75);
-  if (G.flame && G.flame.t > 0) lgCone(G.flame.x, G.flame.y, G.flame.a, G.flame.r * 1.15, G.flame.w, .9);
+  if (G.flame && G.flame.t > 0){ flameAt(G.flame); lgCone(G.flame.x, G.flame.y, G.flame.a, G.flame.r * 1.15, G.flame.w, .9); }
   for (const m of MINES) lgCircle(m.x, m.y, 24, .45);
   for (const r of RAILS) for (let q = 60; q < r.L; q += 110) lgCircle(r.x + Math.cos(r.a) * q, r.y + Math.sin(r.a) * q, 70, .8 * r.t / .3);
   for (const q of RINGS) lgCircle(q.x, q.y, q.max * (.2 + .8 * q.t / .35), .45 * (1 - q.t / .35));
@@ -1720,8 +1879,8 @@ function drawDarkness(X){
 const WMAX = 8;
 const WPN = {
   turret:  { name: 'TWIN TURRET', icon: 'blade', col: C.ROSE,
-    st: (lv, m) => ({ dmg: 9 + 2 * lv + (lv >= 8 ? 4 : 0), cd: .62 - .03 * lv, n: 1 + (lv >= 3) + (lv >= 6) + (m - 1), pierce: lv >= 7 ? 1 : 0, range: 300 + 12 * lv }),
-    txt: lv => ['', 'Shoots the nearest enemy you can see.', '+Damage, faster.', '+1 bullet per volley.', '+Damage, longer range.', '+Damage, faster.', '+1 bullet per volley.', 'Bullets pierce 1 enemy.', '+Damage. Max level.'][lv] },
+    st: (lv, m) => ({ dmg: 8 + 2 * lv + (lv >= 8 ? 4 : 0), cd: .82 - .035 * lv, n: 1 + (lv >= 4) + (lv >= 7) + (m - 1), pierce: 0, range: 250 + 12 * lv }),
+    txt: lv => ['', 'Shoots the nearest enemy you can see. Ammo belts next to it change its rounds.', '+Damage, faster.', '+Damage, longer range.', '+1 bullet per volley.', '+Damage, faster.', '+Damage, longer range.', '+1 bullet per volley.', '+Damage. Max level.'][lv] },
   tesla:   { name: 'TESLA COIL', icon: 'bolt', col: C.TEAL,
     st: (lv, m) => ({ dmg: 12 + 5 * lv, cd: 1.45 - .07 * lv, chain: 3 + lv + 2 * (m - 1), range: 320, jump: 165 }),
     txt: lv => ['', 'Lightning chains through 4 enemies, even unseen ones.', '+1 jump, +damage.', '+1 jump, faster.', '+1 jump, +damage.', '+1 jump, faster.', '+1 jump, +damage.', '+1 jump, faster.', '+1 jump. Max level.'][lv] },
@@ -1760,10 +1919,10 @@ function weaponsUpdate(dt){
     G.wcd[key] = (G.wcd[key] || 0) - dt; if (G.jam[key] > G.t) continue;
     if (key === 'turret'){
       if (G.wcd[key] > 0) continue; const t = nearest(PL.x, PL.y, S.range * M.area ** .3, null, true); if (t < 0){ G.wcd[key] = .1; continue; }
-      G.wcd[key] = S.cd * cdAll; const a0 = Math.atan2(E.y[t] - PL.y, E.x[t] - PL.x); wAim.turret = a0;
+      G.wcd[key] = S.cd * cdAll * (st.ammo.he ? 1.15 : 1); const a0 = Math.atan2(E.y[t] - PL.y, E.x[t] - PL.x), af = (st.ammo.ap ? 1 : 0) | (st.ammo.inc ? 2 : 0) | (st.ammo.he ? 4 : 0); wAim.turret = a0;
       if (G.D > .55 && st.laser && !litAt(E.x[t], E.y[t])) LASERS.push([E.x[t], E.y[t]]);
       for (let k = 0; k < S.n; k++){ const a = a0 + (k - (S.n - 1) / 2) * .07 + rr(-.03, .03), sp = 980;
-        shoot(0, PL.x + Math.cos(a) * 16, PL.y + Math.sin(a) * 16, Math.cos(a) * sp, Math.sin(a) * sp, S.dmg * dm * st.gun, .62, S.pierce); }
+        shoot(0, PL.x + Math.cos(a) * 16, PL.y + Math.sin(a) * 16, Math.cos(a) * sp, Math.sin(a) * sp, S.dmg * dm * st.gun, .62, S.pierce + (af & 1), -1, 0, af); }
       AU.shot();
     } else if (key === 'tesla'){
       if (G.wcd[key] > 0) continue; let t = nearest(PL.x, PL.y, S.range * M.area ** .5, null, true); if (t < 0){ G.wcd[key] = .15; continue; }
@@ -1787,7 +1946,7 @@ function weaponsUpdate(dt){
       if (G.wcd[key] > 0) continue; G.wcd[key] = .12;
       const R = S.range * M.area ** .4, fx = Math.cos(PL.h), fy = Math.sin(PL.h), ox = PL.x + fx * st.rad * .7, oy = PL.y + fy * st.rad * .7, cw = Math.cos(S.half);
       query(ox, oy, R, (i, d2) => { const d = Math.sqrt(d2) || 1; if (((E.x[i] - ox) * fx + (E.y[i] - oy) * fy) / d < cw) return; hurtEnemy(i, S.dps * .12 * dm, fx * 30, fy * 30); E.mk[i] = Math.max(E.mk[i], 1.5); });
-      G.flame = { x: ox, y: oy, a: PL.h, r: R, w: S.half, t: .16 }; spray(ox, oy, PL.h, S.half * .8, 5, 5, R * 4); spray(ox, oy, PL.h, S.half * .5, 3, 7, R * 3); AU.flame();
+      G.flame = { x: ox, y: oy, a: PL.h, r: R, w: S.half, t: .2 }; spray(ox, oy, PL.h, S.half * .8, 5, 5, R * 4); spray(ox, oy, PL.h, S.half * .5, 3, 7, R * 3); AU.flame();
     } else if (key === 'mines'){
       if (G.wcd[key] > 0 || Math.hypot(PL.vx, PL.vy) < 25) continue; if (MINES.length >= S.max){ G.wcd[key] = .3; continue; } G.wcd[key] = S.cd * cdAll;
       const bx = PL.x - Math.cos(PL.h) * (st.rad + 10), by = PL.y - Math.sin(PL.h) * (st.rad + 10);
@@ -1847,7 +2006,11 @@ function projUpdate(dt){
     let hit = -1; query(PR.x[i], PR.y[i], 26, (j, d2) => { if (j === PR.last[i]) return; const r = E.rad[j] + 5; if (d2 < r * r){ hit = j; return false; } });
     if (hit >= 0){
       if (PR.kind[i] === 1){ explode(i); PR.on[i] = 0; PR.free.push(i); continue; }
-      const k = 90 / Math.hypot(PR.vx[i], PR.vy[i]); hurtEnemy(hit, PR.dmg[i], PR.vx[i] * k, PR.vy[i] * k); PR.last[i] = hit;
+      const k = 90 / Math.hypot(PR.vx[i], PR.vy[i]), f = PR.fx[i], am = VEH.st.ammo, hx = E.x[hit], hy = E.y[hit]; let dm = PR.dmg[i];
+      if (f & 1){ const T = ETYPE[E.t[hit]]; if (E.el[hit] || T.boss || T.mass >= 2.5) dm *= 1 + .5 * am.ap; }
+      if (f & 2){ E.bu[hit] = 2.5; E.bd[hit] = Math.max(E.bd[hit], dm * .35 * am.inc); E.mk[hit] = Math.max(E.mk[hit], 2.5); }
+      hurtEnemy(hit, dm, PR.vx[i] * k, PR.vy[i] * k); PR.last[i] = hit;
+      if (f & 4){ const r = 40 * G.mod.area ** .5, sd = dm * .5 * am.he; query(hx, hy, r, j => { if (j !== hit) hurtEnemy(j, sd, 0, 0); }); FX.push({ x: hx, y: hy, r: r * .55, t: 0, life: .22 }); AU.pop(); }
       if (rnd() < .35) burst(PR.x[i], PR.y[i], 2, 4, 120);
       if (PR.pierce[i]-- <= 0){ PR.on[i] = 0; PR.free.push(i); }
     }
@@ -1869,16 +2032,16 @@ const PL = { x: 0, y: 0, h: 0, vx: 0, vy: 0, hp: 60, mhp: 60, inv: 0, combo: 0, 
 let TRAIL = [], RUTS = [], RUN = null;
 const RUN_END = 900, COLOSSI = [240, 480, 720];
 const xpNeed = l => Math.floor(10 + l * 9 + l * l * 2.4);
-const BASE_POOL = { turret: 2, sprayer: 3, plow: 2, flamer: 2, mines: 2, armor: 6, tank: 3, engine: 3, magnet: 2 };
-const UNLOCK_POOL = { tesla: 3, rockets: 3, drones: 3, rail: 3, thumper: 3, capacitor: 2, ammo: 2, lightbar: 2, rearlamp: 2, flarel: 2, searchl: 2, laser: 2 };
+const BASE_POOL = { turret: 2, sprayer: 3, plow: 2, flamer: 2, mines: 2, armor: 6, tank: 3, engine: 3, magnet: 2, incbelt: 2 };
+const UNLOCK_POOL = { apbelt: 2, hebelt: 2, tesla: 3, rockets: 3, drones: 3, rail: 3, thumper: 3, capacitor: 2, ammo: 2, lightbar: 2, rearlamp: 2, flarel: 2, searchl: 2, laser: 2 };
 function buildModBag(){ const e = Object.entries(BASE_POOL); for (const [k, n] of Object.entries(UNLOCK_POOL)) if (modUnlocked(k)) e.push([k, n]); return new Bag(e); }
 
 /* cfg: { veh, pilot, kit, preset, heat, stress, vet } */
 function newRun(cfg){
-  enemiesReset(); gemsReset(); projReset(); partsReset(); DN = []; PUD = []; BOLTS = []; FX = []; CRATES = []; SCRAP = []; DRUMS = []; SHOCK = []; TRAIL = []; RUTS = []; LIGHTS = []; FLARES = []; LASERS = []; MINES = []; RAILS = []; RINGS = [];
+  setWorld(cfg.world || curWorld()); enemiesReset(); gemsReset(); projReset(); partsReset(); DN = []; PUD = []; BOLTS = []; FX = []; CRATES = []; SCRAP = []; DRUMS = []; SHOCK = []; TRAIL = []; RUTS = []; LIGHTS = []; FLARES = []; LASERS = []; MINES = []; RAILS = []; RINGS = [];
   RUN = cfg; setupVehicle(cfg.veh, cfg.kit, cfg.preset); for (const m of VEH.mods) m.weld = true;
   const S = metaFx(), heat = cfg.heat || 0;
-  Object.assign(G, { t: 0, kills: 0, nightKills: 0, elites: 0, colossi: 0, nightColossi: 0, dealt: 0, hpMul: 1, dmgMul: 1, spdMul: 1, spawnAcc: 0, nextElite: 100, nextHorde: 210, nextSupply: 90, eliteDrops: 0, eggs: 0, jam: {}, scrap: 0, scrapF: 0, drumT: 6, flame: null, giantIx: 0, warned: -1, bossAlive: 0,
+  Object.assign(G, { t: 0, kills: 0, nightKills: 0, elites: 0, colossi: 0, nightColossi: 0, dealt: 0, hpMul: 1, dmgMul: 1, spdMul: 1, spawnAcc: 0, nextElite: 100, nextHorde: 210, nextSupply: 90, eliteDrops: 0, eggs: 0, jam: {}, tire: { k: cfg.veh.t.drive, lv: TIRE.sets.includes(cfg.veh.t.drive) ? cfg.veh.tireLv || 1 : 0 }, scrap: 0, scrapF: 0, drumT: 6, flame: null, giantIx: 0, warned: -1, bossAlive: 0,
     wl: {}, wcd: {}, mod: { might: 1, rate: 1, area: 1, dur: 1, magnet: 1, speed: 1, regen: S.regen, armor: 0, luck: S.luck, drift: 0 }, cardLv: {},
     rerolls: (M.unl.reroll ? 1 + S.rerolls : 0) + VEH.st.rerolls, banish: M.unl.banish ? 1 : 0, banned: new Set(), banMode: false, pendingLv: 0,
     crates: 0, installs: 0, sinceEpic: 0, rarBag: new Bag([[0, 6], [1, 3], [2, 1]]), ocBag: new Bag([['n', 7], ['r', 3]]), lastOffer: [], held: null, drones: null, plow: null, droneA: 0,
@@ -2079,10 +2242,10 @@ function impulseAt(cx, cy, nx, ny, e, fr, other, Iz){
 function bodyObstacles(){
   const st = VEH.st, D = DRIVE, hl = GC * VCS / 2, hw = GR * VCS / 2, rc = Math.min(hw * .95, hl), dd = Math.max(0, hl - rc), Iz = dIz();
   for (let k = -1; k <= 1; k++){ const c = Math.cos(PL.h), s = Math.sin(PL.h); let px = PL.x + c * dd * k, py = PL.y + s * dd * k;
-    for (const o of OBS){ if (o[3].dead) continue; const dx = px - o[0], dy = py - o[1], m = o[2] + rc; if (dx > m || dx < -m || dy > m || dy < -m) continue; const d2 = dx * dx + dy * dy; if (d2 >= m * m) continue;
-      const d = Math.sqrt(d2) || 1, nx = dx / d, ny = dy / d;
+    for (const o of OBS){ if (o[3].dead) continue; const dx = px - o[0], dy = py - o[1], m = o[2] + rc; if (dx > m || dx < -m || dy > m || dy < -m) continue; const pen = cpt(o, px, py, rc); if (pen <= 0) continue;
+      const nx = CNX, ny = CNY;
       if (st.ogre && SMASH[o[3].k] && PL.vx * nx + PL.vy * ny < -40){ smashObs(o[3]); continue; }
-      const pen = m - d; PL.x += nx * pen; PL.y += ny * pen; px += nx * pen; py += ny * pen;
+      PL.x += nx * pen; PL.y += ny * pen; px += nx * pen; py += ny * pen;
       const hv = impulseAt(px - nx * rc, py - ny * rc, nx, ny, D.rest, D.fric, Infinity, Iz); if (hv > 40 && hv > D.hv * .5) D.stats.hits++; D.hv = Math.max(D.hv, hv); } } }
 /* one frame: fixed substeps, then the effects (spray, splash, ruts, tire marks, dirt) and the pose to draw (between the last two substeps) */
 function driveUpdate(dt){
@@ -2137,9 +2300,9 @@ function damagePlayer(d, ax, ay){
   if (f){ const c = Math.cos(PL.h), s = Math.sin(PL.h), lx = (f.x + .5 - GC / 2) * VCS, ly = (f.y + .5 - GR / 2) * VCS, hx = PL.x + lx * c - ly * s, hy = PL.y + lx * s + ly * c, m = f.m;
     if (m && m.key === 'armor' && m.php > 0){ const ab = dmg * (ARM.abs + ARM.absR * m.rar); m.php = Math.max(0, m.php - ab); m.quiet = G.t + ARM.quiet; dmg -= ab; blk = true; burst(hx, hy, 7, 7, 230); AU.tink(); plateLook(m); }
     else if (m && m.key === 'plow'){ dmg *= 1 - ARM.plow; blk = true; burst(hx, hy, 6, 7, 230); AU.tink(); }
-    else if (m && MOD[m.key].kind === 'weapon'){ if (rnd() < ARM.jam){ G.jam[MOD[m.key].wpn] = G.t + ARM.jamT; burst(hx, hy, 9, 4, 200); } else burst(hx, hy, 4, 1, 160); }
+    else if (m && MOD[m.key].kind === 'weapon' && !MOD[m.key].front && !MOD[m.key].rear){ if (rnd() < ARM.jam){ G.jam[MOD[m.key].wpn] = G.t + ARM.jamT; burst(hx, hy, 9, 4, 200); } else burst(hx, hy, 4, 1, 160); }
     else if (m && m.key === 'tank'){ if (!PL.leak && rnd() < ARM.leak + st.rupt) rupture(m); }
-    else if (m && m.key === 'ammo'){ if (rnd() < ARM.cook){ dmg *= 1.5; boomFx(hx, hy, 34); AU.boom(.5); } }
+    else if (m && (m.key === 'ammo' || MOD[m.key].feeds)){ if (rnd() < ARM.cook){ dmg *= 1.5; boomFx(hx, hy, 34); AU.boom(.5); } }
     else burst(hx, hy, 4, 1, 160); }
   PL.hp -= dmg; PL.inv = .6; G.redT = blk ? .06 : .2; if (!blk) AU.hurt(); shake(blk ? 2 : 5);
   DN.push({ x: PL.x, y: PL.y - 30, v: dmg, t: .8, big: false, me: true, blk });
@@ -2152,15 +2315,16 @@ function rupture(m){ const cs = cellsAt(m, m.x, m.y), row = cs.reduce((a, q) => 
   banner(`TANK RUPTURED · ${side < 0 ? 'LEFT' : 'RIGHT'} SIDE SLUGGISH`, C.RD); AU.rupture(); }
 
 /* ---- the horde director ---- */
-function spawnPoint(){ const sp = Math.hypot(PL.vx, PL.vy), a = (sp > 60 && rnd() < .35) ? Math.atan2(PL.vy, PL.vx) + rr(-1.1, 1.1) : rnd() * TAU, r = G.viewR + rr(30, 160);
-  return [PL.x + Math.cos(a) * r, PL.y + Math.sin(a) * r]; }
+function spawnPoint(ahead = .35){ const sp = Math.hypot(PL.vx, PL.vy); let x = 0, y = 0;
+  for (let k = 0; k < 8; k++){ const a = (sp > 60 && rnd() < ahead) ? Math.atan2(PL.vy, PL.vx) + rr(-1.1, 1.1) : rnd() * TAU, r = G.viewR + rr(30, 160); x = PL.x + Math.cos(a) * r; y = PL.y + Math.sin(a) * r; if (obsHit(x, y, 16) < 0) return [x, y]; }
+  return freeSpot(x, y, 16); }
 const FAM = [0, 1, 2, 3, 6];
 function familyPick(t){ const night = G.D > .55, w = [10, t > 60 ? 1.5 + t / 70 : 0, t > 140 ? 2 + t / 90 : 0, t > 260 ? 1.2 + t / 160 : 0, night ? 3 + Math.max(0, t - G.nightAt) / 50 : 0];
   let s = w.reduce((a, b) => a + b), v = rnd() * s; for (let k = 0; k < w.length; k++){ if ((v -= w[k]) < 0) return FAM[k]; } return 0; }
 function directorUpdate(dt){
   const t = G.t, h = G.heat;
   G.D = darkness(t);
-  G.hpMul = (1 + t / 60 * .24 + Math.pow(t / 300, 2) * 1.0) * (1 + .15 * h) * (G.ultra ? 1.5 : 1); G.dmgMul = (1 + t / 300 * .3) * (1 + .08 * h);
+  G.hpMul = (1 + t / 60 * .24 + Math.pow(t / 300, 2) * 1.0) * (1 + .15 * h) * (G.ultra ? 1.5 : 1) * WDEF[WORLD].hp; G.dmgMul = (1 + t / 300 * .3) * (1 + .08 * h);
   // the director keeps a target number of enemies around and refills it at a limited rate, so a strong build can't farm endless kills
   const um = G.ultra ? 1.6 : 1, want = (8 + t * .2 + Math.pow(t / 60, 2) * 1.5) * (1 + .15 * h) * um, fill = (.9 + t / 80) * um;
   G.want = want; G.spawnAcc += (G.stress ? (1.4 + t * .032 + Math.pow(t / 60, 2) * .5) * 2.5 : E.count < want ? fill : 0) * (1 + .1 * h) * dt;
@@ -2168,7 +2332,7 @@ function directorUpdate(dt){
     const [x, y] = spawnPoint(), type = familyPick(t); for (let k = 0; k < g; k++) spawnEnemy(type, x + rr(-45, 45), y + rr(-45, 45)); }
   if (t >= G.nextElite){ G.nextElite = t + (G.hunted ? rr(35, 50) : rr(70, 100)); const [x, y] = spawnPoint(); spawnEnemy(G.D > .55 && rnd() < .4 ? 6 : t > 260 ? 3 : t > 140 ? 2 : t > 40 ? 1 : 0, x, y, 1); }
   if (t >= G.nextHorde){ G.nextHorde = t + 120; const n = Math.min(OPT.cap - E.count, Math.floor(36 + t * .11)), type = G.D > .55 ? 6 : t > 300 ? 1 : 0;
-    for (let k = 0; k < n; k++){ const a = k / n * TAU, r = G.viewR * .95 + rr(-20, 20); spawnEnemy(type, PL.x + Math.cos(a) * r, PL.y + Math.sin(a) * r); }
+    for (let k = 0; k < n; k++){ const a = k / n * TAU, r = G.viewR * .95 + rr(-20, 20), [sx, sy] = freeSpot(PL.x + Math.cos(a) * r, PL.y + Math.sin(a) * r, 14); spawnEnemy(type, sx, sy); }
     banner('SURROUNDED!', C.ROSE); }
   if (t >= G.nextSupply){ G.nextSupply = t + 180; const a = rnd() * TAU, r = rr(420, 620); dropCrate(PL.x + Math.cos(a) * r, PL.y + Math.sin(a) * r, 'supply'); banner('SUPPLY DROP', C.SUN); }
   const gt = COLOSSI[G.giantIx];
@@ -2181,12 +2345,19 @@ function directorUpdate(dt){
   if (t >= RUN_END && !G.extract) startExtract();
 }
 function enemiesUpdate(dt){
-  const px = PL.x, py = PL.y, far = G.viewR + 520, kd = Math.exp(-7 * dt), night = G.D > .55;
+  const px = PL.x, py = PL.y, far = G.viewR + 520, farB = G.viewR + 240, kd = Math.exp(-7 * dt), night = G.D > .55, pvx = PL.vx, pvy = PL.vy, psp = Math.hypot(pvx, pvy), wob = G.t * 1.7;
   for (let i = 0; i < E.top; i++){ if (!E.on[i]) continue;
     const dx = px - E.x[i], dy = py - E.y[i], d = Math.sqrt(dx * dx + dy * dy) || 1, T = ETYPE[E.t[i]];
-    if (d > far && !T.boss){ if (T.glow && !night){ removeEnemy(i); continue; } const p = spawnPoint(); E.x[i] = p[0]; E.y[i] = p[1]; continue; }
+    // too far, or left behind off screen while you drive away: it comes back from around you, often from ahead
+    if (!T.boss && (d > far || (psp > 70 && d > farB && dx * pvx + dy * pvy > .5 * d * psp))){ if (T.glow && !night){ removeEnemy(i); continue; } const p = spawnPoint(.65); E.x[i] = p[0]; E.y[i] = p[1]; E.kx[i] = E.ky[i] = 0; continue; }
     const sp = E.spd[i] * (E.sl[i] > 0 ? .55 : 1);
-    E.x[i] += (dx / d * sp + E.kx[i]) * dt; E.y[i] += (dy / d * sp + E.ky[i]) * dt; E.kx[i] *= kd; E.ky[i] *= kd;
+    // three ways in (by a per-enemy roll): straight at you, cutting off where you are going, or round the side. A little sway so the horde does not move as one block
+    let tx = dx, ty = dy; const role = E.ph[i] < 2.4 ? 0 : E.ph[i] < 4.3 ? 1 : 2;
+    if (!T.boss && d > 60){ if (role === 1){ const ld = Math.min(d / Math.max(30, E.spd[i]), 1.6) * .75; tx += pvx * ld; ty += pvy * ld; }
+      else if (role === 2){ const k = (i & 1 ? 1 : -1) * Math.min(d * .5, 200) / d; tx -= dy * k; ty += dx * k; } }
+    const tl = Math.hypot(tx, ty) || 1, sw = T.boss ? 0 : Math.sin(wob + E.ph[i] * 3) * .22; let ux = tx / tl, uy = ty / tl; if (sw){ const ax = ux - uy * sw, ay = uy + ux * sw, al = Math.hypot(ax, ay); ux = ax / al; uy = ay / al; }
+    E.x[i] += (ux * sp + E.kx[i]) * dt; E.y[i] += (uy * sp + E.ky[i]) * dt; E.kx[i] *= kd; E.ky[i] *= kd;
+    if (E.bu[i] > 0){ E.bu[i] -= dt; if ((E.bk[i] -= dt) <= 0){ E.bk[i] = .33; hurtEnemy(i, E.bd[i] * .33); if (!E.on[i]) continue; if (rnd() < .6) burst(E.x[i], E.y[i] - E.rad[i], 1, 5, 40); } if (E.bu[i] <= 0) E.bd[i] = 0; }
     if (E.fl[i] > 0) E.fl[i] -= dt; if (E.sl[i] > 0) E.sl[i] -= dt; if (E.ht[i] > 0) E.ht[i] -= dt; if (E.mk[i] > 0) E.mk[i] -= dt;
     if (T.regen && E.hp[i] < E.mhp[i]) E.hp[i] = Math.min(E.mhp[i], E.hp[i] + T.regen * G.hpMul * dt);
     if (T.boss){ E.at[i] -= dt; if (E.at[i] <= 0 && d < 720){ E.at[i] = 3.3; SHOCK.push({ x: E.x[i], y: E.y[i], r: 10, max: 330, hit: false, dmg: E.dmg[i] }); AU.stomp(); shake(9);
@@ -2200,8 +2371,10 @@ function stompUpdate(dt){ const st = VEH.st; if (!st.legs4) return; const sp = M
   RINGS.push({ x: PL.x, y: PL.y, max: R, t: 0, col: '255,179,71' }); AU.thump(); shake(2.5); }
 function shockUpdate(dt){ for (const s of SHOCK){ s.r += 440 * dt; const d = Math.hypot(PL.x - s.x, PL.y - s.y) || 1; if (!s.hit && Math.abs(d - s.r) < 22){ s.hit = true; G.lastHit = 'a colossus stomp'; if (PL.inv <= 0) damagePlayer(s.dmg * .9, (s.x - PL.x) / d, (s.y - PL.y) / d);
     const k = DRIVE.model === 'legacy' ? 260 : DRIVE.shove * clamp(8 / dWt(), .55, 1.25); PL.vx += (PL.x - s.x) / d * k; PL.vy += (PL.y - s.y) / d * k; } } SHOCK = SHOCK.filter(s => s.r < s.max); }
+/* pickup range: small on its own; the Scrap Magnet part, Tractor Field cards and Magnet Coils only count with a magnet on board */
+const pickR = () => (VEH.st.rad + 22) * VEH.st.magnet * (VEH.st.hasMag ? G.mod.magnet : 1);
 function gemsUpdate(dt){
-  const mr = (VEH.st.rad + 22) * G.mod.magnet * VEH.st.magnet, mr2 = mr * mr, take = VEH.st.rad * .7 + 6;
+  const mr = pickR(), mr2 = mr * mr, take = VEH.st.rad * .7 + 6;
   for (let i = 0; i < GM.top; i++){ if (!GM.on[i]) continue; const dx = PL.x - GM.x[i], dy = PL.y - GM.y[i], d2 = dx * dx + dy * dy;
     if (GM.mg[i] || d2 < mr2){ GM.mg[i] = 1; const d = Math.sqrt(d2) || 1, s = 560 + Math.hypot(PL.vx, PL.vy); GM.x[i] += dx / d * s * dt; GM.y[i] += dy / d * s * dt;
       if (d < take){ GM.on[i] = 0; GM.free.push(i); GM.count--; gainXp(GM.v[i] * VEH.st.xp); AU.pickup(); } } }
@@ -2237,7 +2410,7 @@ const STATC = {
   area:    { name: 'WIDE LOAD', icon: 'ring', max: 5, val: .1, txt: v => `+${Math.round(v * 100)}% area and range`, apply: v => G.mod.area += v },
   hull:    { name: 'REINFORCED HULL', icon: 'heart', max: 5, val: 15, txt: v => `+${Math.round(v)} max hull, repairs ${Math.round(v)}`, apply: v => { PL.mhp += v; PL.hp = Math.min(PL.mhp, PL.hp + v); } },
   regen:   { name: 'AUTO-REPAIR', icon: 'wrench', max: 5, val: .3, txt: v => `+${v.toFixed(1)} hull per second`, apply: v => G.mod.regen += v },
-  magnet:  { name: 'TRACTOR FIELD', icon: 'magnet', max: 5, val: .3, txt: v => `+${Math.round(v * 100)}% pickup range`, apply: v => G.mod.magnet += v },
+  magnet:  { name: 'TRACTOR FIELD', icon: 'magnet', max: 5, val: .3, part: 'magnet', txt: v => `+${Math.round(v * 100)}% Scrap Magnet range`, apply: v => G.mod.magnet += v },
   plating: { name: 'BLAST PLATING', icon: 'shield', max: 4, val: .05, txt: v => `−${Math.round(v * 100)}% damage taken`, apply: v => G.mod.armor = Math.min(.4, G.mod.armor + v) },
   dur:     { name: 'SLOW BURN', icon: 'drop', max: 4, val: .15, txt: v => `+${Math.round(v * 100)}% acid and flare duration`, apply: v => G.mod.dur += v },
   luck:    { name: 'LUCKY DICE', icon: 'dice', max: 3, val: 1, noOc: true, txt: () => '+1 reroll, better crate odds', apply: v => { G.mod.luck += v; G.rerolls += 1; } },
@@ -2247,7 +2420,9 @@ function makeOffer(){
   for (const k in VEH.st.wp){ const lv = G.wl[k] || 1; if (lv < WMAX && !G.banned.has('w' + k)) c.push({ type: 'w', key: k, w: 2.2 }); }
   { const owned = new Set([...VEH.mods, ...VEH.stash].map(m => MOD[m.key].wpn).filter(Boolean)), nw = Object.keys(MOD).filter(k => MOD[k].kind === 'weapon' && !owned.has(MOD[k].wpn) && modUnlocked(k) && !G.banned.has('n' + k));
     if (owned.size < 6) for (const k of nw) c.push({ type: 'n', key: k, w: 4 / nw.length * (owned.size < 3 ? 1 : .6) }); }
-  for (const k in STATC) if ((G.cardLv[k] || 0) < STATC[k].max && !G.banned.has('s' + k) && (!STATC[k].need || M.unl[STATC[k].need])) c.push({ type: 's', key: k, w: 1.6 });
+  for (const k in STATC) if ((G.cardLv[k] || 0) < STATC[k].max && !G.banned.has('s' + k) && (!STATC[k].need || M.unl[STATC[k].need]) && (!STATC[k].part || VEH.st.hasMag)) c.push({ type: 's', key: k, w: 1.6 });
+  { const T = G.tire; if (TIRE.sets.includes(T.k) && T.lv < TIRE.max && !G.banned.has('t' + T.k) && rnd() < .55) c.push({ type: 't', key: T.k, w: 1.1 });
+    else { const o = TIRE.sets.filter(k => k !== T.k && !G.banned.has('t' + k)); if (o.length) c.push({ type: 't', key: o[Math.floor(rnd() * o.length)], w: .9 }); } }
   for (const x of c) if (G.lastOffer.includes(x.type + x.key)) x.w *= .3;
   const out = [];
   while (out.length < 3 && c.length){ let s = c.reduce((a, x) => a + x.w, 0), v = rnd() * s, j = 0; for (; j < c.length - 1; j++){ if ((v -= c[j].w) < 0) break; } out.push(c.splice(j, 1)[0]); }
@@ -2259,6 +2434,8 @@ function makeOffer(){
 function applyCard(x){
   if (x.type === 'w') G.wl[x.key] = (G.wl[x.key] || 1) + 1;
   else if (x.type === 's'){ STATC[x.key].apply(STATC[x.key].val * (x.oc ? 1.5 : 1)); G.cardLv[x.key] = (G.cardLv[x.key] || 0) + 1; }
+  else if (x.type === 't'){ if (G.tire.k === x.key) G.tire.lv++; else G.tire = { k: x.key, lv: 1 }; const v = VEH.v, m0 = VEH.st.mhp; v.t.drive = x.key; v.tireLv = G.tire.lv; VEH.fx = vehFx(v); vehCompute(); VEH.dirty = true;
+    const dm = VEH.st.mhp - m0; PL.mhp += dm; PL.hp = clamp(PL.hp + Math.max(0, dm), 1, PL.mhp); }
   else PL.hp = Math.min(PL.mhp, PL.hp + PL.mhp * .35);
 }
 /* ---- crates: rarity from a shuffle bag (6 common / 3 rare / 1 epic) with a pity timer; pick 1 of 3 modules ---- */
@@ -2271,20 +2448,22 @@ function crateOffer(kind){
   const owned = new Set([...VEH.mods, ...VEH.stash].map(m => MOD[m.key].wpn).filter(Boolean)), keys = [];
   if (owned.size < 6){ const k = G.modBag.drawWhere(k => MOD[k].kind === 'weapon' && !owned.has(MOD[k].wpn)); if (k) keys.push(k); }
   if (G.D > .3){ const k = G.modBag.drawWhere(k => MOD[k].kind === 'light' && !keys.includes(k)); if (k) keys.push(k); }
-  { const k = G.modBag.drawWhere(k => MOD[k].kind !== 'weapon' && !keys.includes(k)); if (k) keys.push(k); }
-  while (keys.length < 3){ const k = G.modBag.drawWhere(k => !keys.includes(k)); if (!k) break; keys.push(k); }
+  const fed = k => !MOD[k].feeds || owned.has('turret');
+  { const k = G.modBag.drawWhere(k => MOD[k].kind !== 'weapon' && !keys.includes(k) && fed(k)); if (k) keys.push(k); }
+  while (keys.length < 3){ const k = G.modBag.drawWhere(k => !keys.includes(k) && fed(k)); if (!k) break; keys.push(k); }
   keys.length = Math.min(3, keys.length); keys.sort(() => rnd() - .5);
   return { rar, kind, mods: keys.map(k => newMod(k, rar)) };
 }
 /* ===== META: save, scrap, upgrades, race prestige, unlocks (achievements), scrapyard, veterans, lineage, workshop ===== */
 const SAVE_KEY = 'hordefall.save.v2';
-const BASE_BP = ['turret', 'sprayer', 'plow', 'flamer', 'mines', 'armor', 'tank', 'engine', 'magnet'];
+const BASE_BP = ['turret', 'sprayer', 'plow', 'flamer', 'mines', 'armor', 'tank', 'engine', 'magnet', 'incbelt'];
 function freshMeta(){ return { v: 2, scrap: 0, runs: 0, kills: 0, nightKills: 0, elites: 0, colossi: 0, nightColossi: 0, crates: 0, installs: 0, time: 0, maxCombo: 0,
   best: { time: 0, kills: 0 }, shop: {}, unl: {}, ach: {}, species: { orc: true }, bp: Object.fromEntries(BASE_BP.map(k => [k, 1])), presets: {}, useLoadout: true,
-  yard: null, vets: [], lineage: [], life: 0, heir: null, sel: 'orc', bought: 0, mutOn: {}, extracts: 0, prest: {}, eggs: 0 }; }
+  yard: null, vets: [], lineage: [], life: 0, heir: null, sel: 'orc', bought: 0, mutOn: {}, extracts: 0, prest: {}, eggs: 0, wext: {}, wbest: {}, world: 'wastes' }; }
 const M = freshMeta();
 function loadMeta(){ try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s && s.v === 2){ Object.assign(M, freshMeta(), s); } } catch (e) {}
   if (M.perks || M.marks !== undefined) migrateMarks();
+  if (M.extracts && !Object.keys(M.wext || {}).length) M.wext = { wastes: M.extracts };   // before 0.7 every extraction was on Mal-Bago
   for (const k of BASE_BP) M.bp[k] = 1; for (const a of ACH) if (M.ach[a.id]) for (const u of a.unl) M.unl[u] = 1; checkAch(); }
 /* 0.5: Vat Marks are gone. Yard Favours and Workshop Bench keep their levels as scrap upgrades; Yard Contacts (now race prestige) is refunded; every mark left becomes 30 scrap */
 function migrateMarks(){ const p = M.perks || {}; let mk = M.marks || 0; for (let l = 0; l < (p.yard || 0); l++) mk += 1 + Math.floor(l / 2);
@@ -2298,7 +2477,7 @@ function importSave(txt){ try { const s = JSON.parse(decodeURIComponent(escape(a
 const SHOP = {
   hull:    { name: 'HULL', icon: 'heart', max: 5, base: 50, txt: l => `+${l * 10}% max hull`, fx: (S, l) => S.hull += .1 * l },
   dmg:     { name: 'DAMAGE', icon: 'bolt', max: 5, base: 70, txt: l => `+${l * 5}% damage`, fx: (S, l) => S.dmg += .05 * l },
-  magnet:  { name: 'MAGNET', icon: 'magnet', max: 5, base: 40, txt: l => `+${l * 12}% pickup range`, fx: (S, l) => S.magnet += .12 * l },
+  magnet:  { name: 'MAGNET COILS', icon: 'magnet', max: 5, base: 40, txt: l => `Scrap Magnet pulls +${l * 12}%`, fx: (S, l) => S.magnet += .12 * l },
   spd:     { name: 'ENGINE TUNE', icon: 'wing', max: 5, base: 60, txt: l => `+${l * 5}% acceleration`, fx: (S, l) => S.acc += .05 * l },
   regen:   { name: 'REPAIR KIT', icon: 'wrench', max: 5, base: 90, need: 'u_regen', txt: l => `+${(l * .15).toFixed(2)} hull per second`, fx: (S, l) => S.regen += .15 * l },
   plating: { name: 'PLATING', icon: 'shield', max: 5, base: 80, need: 'u_plating', txt: l => `−${l * 3}% damage taken`, fx: (S, l) => S.plating += .03 * l },
@@ -2321,8 +2500,8 @@ const ACH = [
   { id: 'blood', name: 'FIRST BLOOD', desc: 'Kill 300 enemies in total', val: () => M.kills, need: 300, unl: ['reroll', 'u_regen'], rtxt: 'Rerolls, Repair Kit upgrade' },
   { id: 'scav', name: 'SCAVENGER', desc: 'Open 6 crates in total', val: () => M.crates, need: 6, unl: ['radar1', 'u_luck'], rtxt: 'Radar I, Luck upgrade' },
   { id: 'road', name: 'ROAD WARRIOR', desc: 'Survive 4 minutes', val: () => M.best.time, need: 240, time: 1, unl: ['thumper', 'u_plating'], rtxt: 'Thumper in crates, Plating upgrade' },
-  { id: 'garage', name: 'GARAGE RAT', desc: 'Bolt on 15 parts in total', val: () => M.installs, need: 15, unl: ['capacitor', 'ammo', 'u_cd'], rtxt: 'Capacitor, Ammo Rack, Cooldown upgrade' },
-  { id: 'rail', name: 'SHARPSHOOTER', desc: 'Kill 1,000 enemies in total', val: () => M.kills, need: 1000, unl: ['rail', 'u_greed'], rtxt: 'Railgun in crates, Greed upgrade' },
+  { id: 'garage', name: 'GARAGE RAT', desc: 'Bolt on 15 parts in total', val: () => M.installs, need: 15, unl: ['capacitor', 'ammo', 'apbelt', 'u_cd'], rtxt: 'Capacitor, Ammo Rack, AP Belt, Cooldown upgrade' },
+  { id: 'rail', name: 'SHARPSHOOTER', desc: 'Kill 1,000 enemies in total', val: () => M.kills, need: 1000, unl: ['rail', 'hebelt', 'u_greed'], rtxt: 'Railgun and HE Belt in crates, Greed upgrade' },
   { id: 'dusk', name: 'DUSK RIDER', desc: 'Survive until the sun goes down (06:00)', val: () => M.best.time, need: 360, time: 1, unl: ['dusk', 'rearlamp', 'lightbar'], rtxt: 'Rear Lamp, Light Bar, Headlights upgrade' },
   { id: 'spark', name: 'SPARK PLUG', desc: 'Kill 2,000 enemies in total', val: () => M.kills, need: 2000, unl: ['tesla'], rtxt: 'Tesla Coil in crates' },
   { id: 'game', name: 'BIG GAME', desc: 'Kill 8 elites in total', val: () => M.elites, need: 8, unl: ['rockets', 'm_hunted'], rtxt: 'Rocket Pod in crates, and something hidden' },
@@ -2331,10 +2510,11 @@ const ACH = [
   { id: 'swarm', name: 'SAW BLADES', desc: 'Kill 5,000 enemies in total', val: () => M.kills, need: 5000, unl: ['drones'], rtxt: 'Drone Bay in crates' },
   { id: 'owl', name: 'NIGHT OWL', desc: 'Kill 1,500 enemies at night in total', val: () => M.nightKills, need: 1500, unl: ['laser'], rtxt: 'Laser Sight in crates' },
   { id: 'beam', name: 'IN THE SPOTLIGHT', desc: 'Kill a colossus at night', val: () => M.nightColossi, need: 1, unl: ['searchl'], rtxt: 'Searchlight in crates' },
-  { id: 'dawn', name: 'EXTRACTED', desc: 'Reach the dropship on Mal-Bago', val: () => M.extracts || 0, need: 1, unl: ['radar3', 'workshop', 'm_ultra'], rtxt: 'Radar III, the Workshop and a modifier' },
+  { id: 'dawn', name: 'EXTRACTED', desc: 'Reach the dropship on Mal-Bago', val: () => (M.wext || {}).wastes || 0, need: 1, unl: ['radar3', 'workshop', 'm_ultra', 'w_city'], rtxt: 'A new world, Radar III, the Workshop and a modifier' },
+  { id: 'haven', name: 'CITY LIGHTS', desc: 'Reach the dropship in Old Haven', val: () => (M.wext || {}).city || 0, need: 1, unl: ['w_forest'], rtxt: 'A new world' },
   { id: 'family', name: 'BIG FAMILY', desc: 'Lead 10 pilots', val: () => M.life, need: 10, unl: [], eggs: 1, rtxt: '+1 Brood Egg' },
 ];
-const UNL_NAME = { reroll: 'REROLLS', radar1: 'RADAR I', radar2: 'RADAR II', radar3: 'RADAR III', driftking: 'DRIFT KING', banish: 'BANISH', dusk: 'HEADLIGHTS UPGRADE', night: 'SECOND WIND UPGRADE', workshop: 'WORKSHOP', m_ultra: 'ULTRA MODE', m_hunted: 'HUNTED MODE', u_regen: 'REPAIR KIT UPGRADE', u_luck: 'LUCK UPGRADE', u_plating: 'PLATING UPGRADE', u_cd: 'COOLDOWN UPGRADE', u_greed: 'GREED UPGRADE' };
+const UNL_NAME = { w_city: 'OLD HAVEN', w_forest: 'THORNWOOD', reroll: 'REROLLS', radar1: 'RADAR I', radar2: 'RADAR II', radar3: 'RADAR III', driftking: 'DRIFT KING', banish: 'BANISH', dusk: 'HEADLIGHTS UPGRADE', night: 'SECOND WIND UPGRADE', workshop: 'WORKSHOP', m_ultra: 'ULTRA MODE', m_hunted: 'HUNTED MODE', u_regen: 'REPAIR KIT UPGRADE', u_luck: 'LUCK UPGRADE', u_plating: 'PLATING UPGRADE', u_cd: 'COOLDOWN UPGRADE', u_greed: 'GREED UPGRADE' };
 const achNum = (a, v) => a.time ? fmtTime(v) : fmtNum(v);
 const modUnlocked = k => BASE_POOL[k] !== undefined || !!M.unl[k];
 const radarLv = () => M.unl.radar3 ? 3 : M.unl.radar2 ? 2 : M.unl.radar1 ? 1 : 0;
@@ -2373,7 +2553,7 @@ function endRun(win){
   if (RUN.stress) return { stress: true };
   const t = G.t, st = VEH.st;
   const scrap = G.scrap + (win ? Math.round(SCRAPV.win * scrapMul()) : 0);   /* what you picked up, plus the dropship's pay */
-  M.scrap += scrap; M.runs++; if (win) M.extracts = (M.extracts || 0) + 1; M.kills += G.kills; M.nightKills += G.nightKills; M.elites += G.elites; M.colossi += G.colossi; M.nightColossi += G.nightColossi; M.crates += G.crates; M.installs += G.installs;
+  M.scrap += scrap; M.runs++; if (win) M.extracts = (M.extracts || 0) + 1; M.wext = M.wext || {}; M.wbest = M.wbest || {}; if (win) M.wext[WORLD] = (M.wext[WORLD] || 0) + 1; M.wbest[WORLD] = Math.max(M.wbest[WORLD] || 0, Math.round(t)); M.kills += G.kills; M.nightKills += G.nightKills; M.elites += G.elites; M.colossi += G.colossi; M.nightColossi += G.nightColossi; M.crates += G.crates; M.installs += G.installs;
   M.time += t; M.maxCombo = Math.max(M.maxCombo, Math.floor(G.maxCombo)); const rec = t > M.best.time; M.best.time = Math.max(M.best.time, t); M.best.kills = Math.max(M.best.kills, G.kills);
   const eggs = G.eggs || 0, pxp = runPrestXp(win), psp = RUN.veh.sp; M.eggs += eggs; if (prest(psp).lv < PREST.max) prest(psp).xp += pxp;
   if (!win){ M.life++; M.lineage.unshift(lineageRec('fallen')); if (RUN.vet !== undefined) M.vets.splice(RUN.vet, 1); }
@@ -2402,27 +2582,53 @@ function resize(){
 }
 addEventListener('resize', () => { resize(); if (G.state === 'build') bdRefresh(); });
 /* ground tiles: drawn at screen resolution, used as world-space patterns */
-function bakeTiles(){ const T = 256, k = RS, R = rng(9);
-  const day = mkCanvas(T * k, T * k), d = day.getContext('2d'); d.scale(k, k); d.fillStyle = '#e9a36a'; d.fillRect(0, 0, T, T);
+function bakeTiles(){ const T = 256, k = RS, R = rng(9), wrap = (c, x, y, r, a, b) => { for (const ox of [-T, 0, T]) for (const oy of [-T, 0, T]) rgrad(c, x + ox, y + oy, r, a, b); };
+  const day = mkCanvas(T * k, T * k), d = day.getContext('2d'); d.scale(k, k); const ngt = mkCanvas(T * k, T * k), n = ngt.getContext('2d'); n.scale(k, k);
+  const grid = (c, col) => { c.strokeStyle = col; c.lineWidth = 1.2; c.beginPath(); for (let q = 0; q < T; q += 32){ c.moveTo(q + .5, 0); c.lineTo(q + .5, T); c.moveTo(0, q + .5); c.lineTo(T, q + .5); } c.stroke(); };
+  const tufts = (c, col, m) => { c.strokeStyle = col; c.lineWidth = 1.3; c.beginPath(); for (let i = 0; i < m; i++){ const x = R() * T, y = R() * T; c.moveTo(x, y); c.lineTo(x + (R() - .5) * 4, y - 4 - R() * 4); } c.stroke(); };
+  if (WORLD === 'city'){
+    d.fillStyle = '#d2b2a2'; d.fillRect(0, 0, T, T); for (let i = 0; i < 12; i++) wrap(d, R() * T, R() * T, 40 + R() * 60, 'rgba(150,90,110,.14)', 'rgba(150,90,110,0)'); grid(d, 'rgba(120,70,90,.2)');
+    for (let i = 0; i < 90; i++){ d.fillStyle = `rgba(90,40,60,${.1 + R() * .12})`; d.fillRect(R() * T, R() * T, 1.6, 1.6); }
+    n.fillStyle = '#0f2327'; n.fillRect(0, 0, T, T); for (let i = 0; i < 8; i++) wrap(n, R() * T, R() * T, 50 + R() * 60, 'rgba(24,54,60,.7)', 'rgba(24,54,60,0)'); grid(n, 'rgba(0,0,0,.3)');
+    for (let i = 0; i < 50; i++){ n.fillStyle = `rgba(94,255,200,${.03 + R() * .05})`; n.fillRect(R() * T, R() * T, 2, 2); } }
+  else if (WORLD === 'forest'){
+    d.fillStyle = '#8c9a56'; d.fillRect(0, 0, T, T); for (let i = 0; i < 16; i++) wrap(d, R() * T, R() * T, 40 + R() * 60, R() < .5 ? 'rgba(186,190,104,.35)' : 'rgba(90,110,60,.3)', 'rgba(140,150,80,0)'); tufts(d, 'rgba(70,96,46,.4)', 120);
+    for (let i = 0; i < 60; i++){ d.fillStyle = ['rgba(210,120,60,.55)', 'rgba(240,180,80,.5)', 'rgba(130,60,50,.4)'][i % 3]; d.fillRect(R() * T, R() * T, 3, 2); }
+    n.fillStyle = '#0b2321'; n.fillRect(0, 0, T, T); for (let i = 0; i < 10; i++) wrap(n, R() * T, R() * T, 50 + R() * 60, 'rgba(20,56,48,.8)', 'rgba(20,56,48,0)'); tufts(n, 'rgba(0,0,0,.3)', 90);
+    for (let i = 0; i < 40; i++){ n.fillStyle = `rgba(150,255,170,${.03 + R() * .05})`; n.fillRect(R() * T, R() * T, 2, 2); } }
+  else { d.fillStyle = '#e9a36a'; d.fillRect(0, 0, T, T);
   for (let i = 0; i < 14; i++){ const x = R() * T, y = R() * T; for (const ox of [-T, 0, T]) for (const oy of [-T, 0, T]) rgrad(d, x + ox, y + oy, 60 + R() * 60, 'rgba(255,214,150,.22)', 'rgba(255,214,150,0)'); }
   for (let i = 0; i < 70; i++){ const x = R() * T, y = R() * T, l = 20 + R() * 40; d.strokeStyle = `rgba(140,60,50,${.08 + R() * .1})`; d.lineWidth = 1.2; for (const ox of [-T, 0]) { d.beginPath(); d.moveTo(x + ox, y); d.quadraticCurveTo(x + ox + l / 2, y - 5, x + ox + l, y); d.stroke(); } }
   for (let i = 0; i < 90; i++){ d.fillStyle = `rgba(110,40,40,${.12 + R() * .12})`; d.fillRect(R() * T, R() * T, 1.6, 1.6); }
-  const ngt = mkCanvas(T * k, T * k), n = ngt.getContext('2d'); n.scale(k, k); n.fillStyle = '#0d2a2e'; n.fillRect(0, 0, T, T);
+  n.fillStyle = '#0d2a2e'; n.fillRect(0, 0, T, T);
   for (let i = 0; i < 10; i++){ const x = R() * T, y = R() * T; for (const ox of [-T, 0, T]) for (const oy of [-T, 0, T]) rgrad(n, x + ox, y + oy, 50 + R() * 70, 'rgba(18,58,62,.8)', 'rgba(18,58,62,0)'); }
   n.strokeStyle = 'rgba(3,14,16,.8)'; n.lineWidth = 2.4; for (let i = 0; i < 6; i++){ let x = R() * T, y = R() * T; n.beginPath(); n.moveTo(x, y); for (let q = 0; q < 6; q++){ x += (R() - .5) * 70; y += (R() - .5) * 50; n.lineTo(x, y); } n.stroke(); }
   for (let i = 0; i < 60; i++){ n.fillStyle = `rgba(94,255,200,${.04 + R() * .06})`; n.fillRect(R() * T, R() * T, 2, 2); }
+  }
   OVL.pDay = X.createPattern(day, 'repeat'); OVL.pNight = X.createPattern(ngt, 'repeat');
   try { const m = new DOMMatrix().scale(1 / k); OVL.pDay.setTransform(m); OVL.pNight.setTransform(m); } catch (e) {}
+  bakeExtras(k);
 }
+/* soft light blobs (lamps, neon, firefly swarms) and the forest's bushes and stumps */
+function bakeExtras(k){ const glow = col => { const cv = mkCanvas(64, 64), c = cv.getContext('2d'), g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, `rgba(${col},1)`); g.addColorStop(.35, `rgba(${col},.45)`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.fillRect(0, 0, 64, 64); return cv; };
+  OVL.glow = { w: glow('255,214,130'), p: glow('255,80,180'), c: glow('80,240,255'), g: glow('200,255,80'), f: glow('220,255,120') };
+  const spr = fn => [0, 1].map(night => { const cv = mkCanvas(40 * k, 40 * k), c = cv.getContext('2d'); c.scale(k, k); c.translate(20, 20); fn(c, night); return cv; });
+  OVL.bush = spr((c, night) => { const ink = night ? '#02090c' : C.INK, P = night ? ['#082220', '#123a34'] : ['#3a6e3a', '#5f9a4a'], L = [[-6, 2, 8], [5, 3, 8], [0, -4, 9]];
+    c.fillStyle = night ? 'rgba(0,0,0,.3)' : 'rgba(40,24,48,.25)'; c.beginPath(); c.ellipse(4, 8, 14, 7, 0, 0, TAU); c.fill();
+    for (const [col, k2, ox, oy] of [[ink, 1, 0, 0], [P[0], 1, 0, 0], [P[1], .6, -2, -2]]){ c.fillStyle = col; for (const [x, y, r] of L){ c.beginPath(); c.arc(x + ox, y + oy, col === ink ? r + 2 : r * k2, 0, TAU); c.fill(); } } });
+  OVL.stump = spr((c, night) => { c.fillStyle = night ? 'rgba(0,0,0,.3)' : 'rgba(40,24,48,.25)'; c.beginPath(); c.ellipse(4, 6, 12, 7, 0, 0, TAU); c.fill();
+    c.fillStyle = night ? '#1f2c2c' : '#7a5040'; c.strokeStyle = night ? '#02090c' : C.INK; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 10, 0, TAU); c.fill(); c.stroke();
+    c.fillStyle = night ? '#3a4a44' : '#d8b48a'; c.beginPath(); c.arc(0, -1, 7, 0, TAU); c.fill(); c.strokeStyle = night ? 'rgba(0,0,0,.3)' : 'rgba(120,70,50,.6)'; c.lineWidth = 1; c.beginPath(); c.arc(0, -1, 4, 0, TAU); c.stroke(); }); }
 
 function drawGround(x0, y0, x1, y1){
   const D = G.D; X.fillStyle = OVL.pDay; X.fillRect(x0 - 2, y0 - 2, x1 - x0 + 4, y1 - y0 + 4);
   if (D > .02){ X.globalAlpha = sstep(.05, .85, D); X.fillStyle = OVL.pNight; X.fillRect(x0 - 2, y0 - 2, x1 - x0 + 4, y1 - y0 + 4); X.globalAlpha = 1; }
   const day = 1 - sstep(.2, .8, D);
   if (day > .05){ X.globalAlpha = day; eachChunk(x0 - CHUNK, y0 - CHUNK, x1 + CHUNK, y1 + CHUNK, (d, ox, oy) => { const t = SPR.tint[d.bio]; if (t) X.drawImage(t, ox - CHUNK * .35, oy - CHUNK * .35, CHUNK * 1.7, CHUNK * 1.7); }); X.globalAlpha = 1; }
-  if (DRIVE.hillshade) drawHillshade(x0, y0, x1, y1, D);
+  if (DRIVE.hillshade && WORLD !== 'city') drawHillshade(x0, y0, x1, y1, D);
   drawRoads(x0, y0, x1, y1);
   eachChunk(x0 - 120, y0 - 80, x1 + 120, y1 + 120, (d, ox, oy) => {
+    if (WORLD === 'city'){ drawCityChunk(d, ox, oy, D); return; } if (WORLD === 'forest'){ drawForestChunk(d, ox, oy, D, day); return; }
     if (day > .05){ X.strokeStyle = d.bio === 'salt' ? `rgba(255,255,255,${.6 * day})` : `rgba(110,40,40,${.28 * day})`; X.lineWidth = d.bio === 'salt' ? 1.8 : 1.3; X.beginPath(); for (const p of d.cracks){ p.forEach(([x, y], i) => i ? X.lineTo(ox + x, oy + y) : X.moveTo(ox + x, oy + y)); } X.stroke();
       if (d.oil.length){ X.fillStyle = `rgba(40,16,36,${.4 * day})`; for (const [x, y, r] of d.oil){ X.beginPath(); X.ellipse(ox + x, oy + y, r, r * .55, .3, 0, TAU); X.fill(); } } }
     if (d.debris.length){ for (const [x, y, w, h, ci] of d.debris){ X.fillStyle = D > .5 ? '#16292c' : ['#8a4b3a', '#6f7a5a', '#9aa0a6'][ci]; X.fillRect(ox + x, oy + y, w, h); }
@@ -2432,11 +2638,70 @@ function drawGround(x0, y0, x1, y1){
     for (const [x, y] of d.bones){ const sp = SPR.bones; X.drawImage(sp.c, ox + x - sp.ax, oy + y - sp.ay, sp.w, sp.h); }
     for (const [x, y, s] of d.cacti){ const sp = SPR.cactus; X.drawImage(sp.c, ox + x - sp.ax * s, oy + y - sp.ay * s, sp.w * s, sp.h * s); } });
 }
+/* city buildings: drawn each frame as a few shapes (a sprite each would cost too much memory). The roof sits hgt above the footprint and the street face shows below it */
+const BPAL = [['#c48f98', '#8e5a6e', '#e6b8b4'], ['#9a86b0', '#66557f', '#c4b4d8'], ['#d0a07a', '#94654f', '#efc8a0'], ['#8fa0b0', '#5e6e80', '#bccad6'], ['#b07a68', '#7a4a44', '#d8a490']];
+const BPALN = [['#18303a', '#0b1a20', '#25444e'], ['#1b2a3c', '#0d1724', '#2a3c52'], ['#20322e', '#0f1c1a', '#2f4842']];
+const WINC = ['#ffd36a', '#7ff0ff', '#ff8ac0'], NEONC = ['#ff4fb0', '#4ff0ff', '#c6ff4f'], FLOWC = ['#ff7ab0', '#ffe36a', '#fff4e0', '#b48cff'];
+function drawBldg(c, o, night){ const x = o.x, y = o.y, hw = o.hw, hh = o.hh, g = o.hgt, P = night ? BPALN[o.bp % 3] : BPAL[o.bp], ink = night ? '#02090c' : C.INK, top = y - hh - g, fy = y + hh - g, s = g * .6, cy = y - g;
+  c.fillStyle = night ? 'rgba(0,0,0,.4)' : 'rgba(70,20,50,.26)'; c.fillRect(x - hw + s, top + s, hw * 2, hh * 2 + g);
+  c.fillStyle = P[1]; c.fillRect(x - hw, fy, hw * 2, g);
+  c.fillStyle = night ? '#081418' : '#3a2440'; c.beginPath(); for (const [wx, wy] of o.win) c.rect(x + wx, y + wy, 7, 6); c.fill();
+  c.fillStyle = P[0]; c.fillRect(x - hw, top, hw * 2, hh * 2);
+  c.strokeStyle = P[2]; c.lineWidth = 3; c.strokeRect(x - hw + 5, top + 5, hw * 2 - 10, hh * 2 - 10);
+  c.strokeStyle = night ? 'rgba(0,0,0,.25)' : 'rgba(60,20,40,.18)'; c.lineWidth = 1.5; c.strokeRect(x - hw + 9, top + 9, hw * 2 - 18, hh * 2 - 18);
+  for (const [t, dx, dy, w, h] of o.det){ const px = x + dx, py = cy + dy; c.lineWidth = 1.5; c.strokeStyle = ink;
+    if (t === 1){ c.fillStyle = night ? '#24363a' : '#a07a6a'; c.beginPath(); c.arc(px, py, w * .55, 0, TAU); c.fill(); c.stroke(); c.strokeStyle = night ? 'rgba(0,0,0,.3)' : 'rgba(60,30,30,.35)'; c.beginPath(); c.arc(px, py, w * .3, 0, TAU); c.stroke(); }
+    else if (t === 4){ c.fillStyle = night ? '#0e1c33' : '#3a4a8a'; c.fillRect(px - w / 2, py - h / 2, w, h); c.strokeRect(px - w / 2, py - h / 2, w, h); c.strokeStyle = night ? 'rgba(120,180,255,.15)' : 'rgba(180,210,255,.5)'; c.beginPath(); for (let q = px - w / 2 + 6; q < px + w / 2 - 1; q += 6){ c.moveTo(q, py - h / 2); c.lineTo(q, py + h / 2); } c.stroke(); }
+    else if (t === 2){ c.fillStyle = P[1]; c.fillRect(px - w / 2, py - h / 2, w, h); c.strokeRect(px - w / 2, py - h / 2, w, h); c.fillStyle = P[0]; c.fillRect(px - w / 2 + 2, py - h / 2 + 2, w - 4, h * .45); c.fillStyle = night ? '#050c0e' : '#2a1a22'; c.fillRect(px - 4, py + h / 2 - 8, 8, 8); }
+    else if (t === 5){ c.fillStyle = night ? '#0d2a33' : '#9ad8e6'; c.fillRect(px - w / 2, py - h / 2, w, h); c.strokeRect(px - w / 2, py - h / 2, w, h); c.strokeStyle = night ? 'rgba(150,255,220,.15)' : 'rgba(255,255,255,.6)'; c.beginPath(); c.moveTo(px - w / 2 + 3, py + h / 2 - 3); c.lineTo(px + w / 2 - 3, py - h / 2 + 3); c.stroke(); }
+    else if (t === 3){ c.fillStyle = night ? '#24363a' : '#8a8494'; for (let q = 0; q < 3; q++){ c.beginPath(); c.arc(px - 8 + q * 8, py, 3.2, 0, TAU); c.fill(); c.stroke(); } }
+    else { c.fillStyle = night ? '#2a3d44' : '#cfc6cf'; c.fillRect(px - w / 2, py - h / 2, w, h); c.strokeRect(px - w / 2, py - h / 2, w, h); c.fillStyle = night ? '#0b1a1e' : '#5a5060'; c.beginPath(); c.arc(px, py, Math.min(w, h) * .3, 0, TAU); c.fill(); } }
+  if (o.ruin){ const rx = x + hw * .2, ry = cy - hh * .1; c.fillStyle = night ? '#030a0c' : '#3a2230'; c.beginPath(); c.moveTo(rx - hw * .5, ry - hh * .3); c.lineTo(rx - hw * .1, ry - hh * .5); c.lineTo(rx + hw * .4, ry - hh * .2); c.lineTo(rx + hw * .2, ry + hh * .3); c.lineTo(rx - hw * .3, ry + hh * .2); c.closePath(); c.fill();
+    c.strokeStyle = night ? 'rgba(0,0,0,.4)' : 'rgba(60,20,40,.4)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x - hw + 10, cy + hh * .4); c.lineTo(x - hw * .2, cy); c.lineTo(x + hw * .1, cy + hh * .6); c.stroke(); }
+  if (o.neon){ const [nx, nw] = o.neon; c.fillStyle = night ? '#0b1418' : '#4a3044'; c.strokeStyle = ink; c.lineWidth = 2; c.fillRect(x + nx - nw / 2, fy - 12, nw, 8); c.strokeRect(x + nx - nw / 2, fy - 12, nw, 8); }
+  c.strokeStyle = ink; c.lineWidth = 2.5; c.strokeRect(x - hw, top, hw * 2, hh * 2 + g); c.beginPath(); c.moveTo(x - hw, fy); c.lineTo(x + hw, fy); c.stroke(); }
+const lampOn = L => L[2] === 1 || (L[2] === 2 && Math.sin(G.t * 11 + L[3]) + Math.sin(G.t * 3.7 + L[3] * 2) > -.5);
+/* the city at night, drawn above the darkness: lamps, lit windows, neon on the roofs */
+function cityGlow(x0, y0, x1, y1, k){ const win = [[], [], []], GL = OVL.glow;
+  eachChunk(x0 - 200, y0 - 200, x1 + 200, y1 + 200, (d, ox, oy) => {
+    for (const L of d.lamps){ if (!lampOn(L)) continue; const x = ox + L[0], y = oy + L[1]; if (x < x0 - 90 || x > x1 + 90 || y < y0 - 90 || y > y1 + 90) continue; X.globalAlpha = .5 * k; X.drawImage(GL.w, x - 80, y - 80, 160, 160); X.globalAlpha = k; X.fillStyle = '#fff4d0'; X.fillRect(x - 3, y - 3, 6, 6); }
+    for (const o of d.obs){ if (o.k !== 'bldg' || o.x + o.bb[2] < x0 || o.x + o.bb[0] > x1 || o.y + o.bb[3] < y0 || o.y + o.bb[1] > y1) continue; for (let i = 0; i < o.win.length; i++) if (o.lit[i]) win[o.wc].push(o.x + o.win[i][0], o.y + o.win[i][1]);
+      if (o.neon){ const [nx, nw, ci] = o.neon, fy = o.y + o.hh - o.hgt, gx = o.x + nx; X.globalAlpha = .4 * k; X.drawImage(GL['pcg'[ci]], gx - nw, fy - 8 - nw * .5, nw * 2, nw); X.globalAlpha = k; X.fillStyle = NEONC[ci]; X.fillRect(gx - nw / 2 + 2, fy - 10, nw - 4, 4); } } });
+  X.globalAlpha = k; win.forEach((a, ci) => { if (!a.length) return; X.fillStyle = WINC[ci]; X.beginPath(); for (let i = 0; i < a.length; i += 2) X.rect(a[i], a[i + 1], 7, 6); X.fill(); }); X.globalAlpha = 1; }
+/* streets: sidewalks, asphalt, lane marks between the crossings and zebra crossings, all at fixed world positions */
+function drawStreets(x0, y0, x1, y1){ const n = sstep(.05, .85, G.D), gx0 = Math.ceil((x0 - 110) / CHUNK), gx1 = Math.floor((x1 + 110) / CHUNK), gy0 = Math.ceil((y0 - 110) / CHUNK), gy1 = Math.floor((y1 + 110) / CHUNK);
+  const V = (w, col) => { X.fillStyle = col; for (let g = gx0; g <= gx1; g++){ const q = w(g); X.fillRect(g * CHUNK - q, y0 - 10, q * 2, y1 - y0 + 20); } }, H = (w, col) => { X.fillStyle = col; for (let g = gy0; g <= gy1; g++){ const q = w(g); X.fillRect(x0 - 10, g * CHUNK - q, x1 - x0 + 20, q * 2); } };
+  for (const [a, night] of [[1, 0], [n, 1]]){ if (a < .02) continue; X.globalAlpha = a;
+    const sw = night ? '#162a2e' : '#e0c2ae', cb = night ? '#05121a' : '#a0707a', as = night ? '#0a181c' : '#6e5466';
+    V(g => stW(g) + 16, sw); H(g => stW(g) + 16, sw); V(g => stW(g) + 3, cb); H(g => stW(g) + 3, cb); V(stW, as); H(stW, as);
+    X.fillStyle = night ? 'rgba(94,255,200,.15)' : 'rgba(255,227,106,.8)'; X.beginPath();
+    for (let g = gx0; g <= gx1; g++) for (let h = gy0 - 1; h <= gy1; h++){ const a0 = h * CHUNK + stW(h) + 34, b0 = (h + 1) * CHUNK - stW(h + 1) - 34; for (let y = a0 + ((b0 - a0) % 54) / 2; y + 30 <= b0; y += 54) X.rect(g * CHUNK - 2, y, 4, 30); }
+    for (let h = gy0; h <= gy1; h++) for (let g = gx0 - 1; g <= gx1; g++){ const a0 = g * CHUNK + stW(g) + 34, b0 = (g + 1) * CHUNK - stW(g + 1) - 34; for (let x = a0 + ((b0 - a0) % 54) / 2; x + 30 <= b0; x += 54) X.rect(x, h * CHUNK - 2, 30, 4); }
+    X.fill(); X.fillStyle = night ? 'rgba(150,255,220,.1)' : 'rgba(255,244,224,.72)'; X.beginPath();
+    for (let g = gx0; g <= gx1; g++) for (let h = gy0; h <= gy1; h++){ const cx = g * CHUNK, cy = h * CHUNK, wx = stW(g), wy = stW(h);
+      for (let q = -wx + 6; q < wx - 6; q += 12){ X.rect(cx + q, cy - wy - 22, 7, 16); X.rect(cx + q, cy + wy + 6, 7, 16); }
+      for (let q = -wy + 6; q < wy - 6; q += 12){ X.rect(cx - wx - 22, cy + q, 16, 7); X.rect(cx + wx + 6, cy + q, 16, 7); } }
+    X.fill(); }
+  X.globalAlpha = 1; }
+function drawCityChunk(d, ox, oy, D){ const [L, T, R2, B] = d.blk, n = sstep(.05, .85, D), w = R2 - L, h = B - T, nt = D > .5;
+  const two = (dc, nc, f) => { X.fillStyle = dc; f(); if (n > .02){ X.globalAlpha = n; X.fillStyle = nc; f(); X.globalAlpha = 1; } };
+  if (d.bio === 'park'){ two('#8fb862', '#0c2a24', () => { X.beginPath(); X.roundRect(ox + L, oy + T, w, h, 14); X.fill(); }); two('rgba(255,236,200,.55)', 'rgba(60,110,100,.25)', () => { X.fillRect(ox + L + w / 2 - 7, oy + T, 14, h); X.fillRect(ox + L, oy + T + h / 2 - 7, w, 14); }); }
+  else if (d.bio === 'lot'){ two('#7a6070', '#0c1c20', () => X.fillRect(ox + L, oy + T, w, h)); X.fillStyle = nt ? 'rgba(150,255,220,.12)' : 'rgba(255,244,224,.6)'; X.beginPath(); for (let x = L + 30; x < R2 - 20; x += 44){ X.rect(ox + x, oy + T + 8, 3, 50); X.rect(ox + x, oy + B - 58, 3, 50); } X.fill(); }
+  else if (d.bio === 'plaza') two('rgba(255,236,220,.35)', 'rgba(40,80,84,.35)', () => X.fillRect(ox + L, oy + T, w, h));
+  else if (d.bio === 'rubble') two('rgba(140,100,100,.3)', 'rgba(0,0,0,.2)', () => { X.beginPath(); X.ellipse(ox + (L + R2) / 2, oy + (T + B) / 2, w * .45, h * .4, 0, 0, TAU); X.fill(); });
+  for (const [x, y, ww, hh, ci] of d.debris){ X.fillStyle = nt ? '#16292c' : ['#8a6a70', '#a89585', '#6f6070'][ci]; X.fillRect(ox + x, oy + y, ww, hh); }
+  for (const p of d.pools) drawPool(ox + p[0], oy + p[1], p, nt);
+  for (const Lm of d.lamps){ const x = ox + Lm[0], y = oy + Lm[1]; if (!nt){ X.strokeStyle = 'rgba(70,20,50,.28)'; X.lineWidth = 3; X.beginPath(); X.moveTo(x, y); X.lineTo(x + 20, y + 12); X.stroke(); }
+    X.fillStyle = nt ? '#0b1a1e' : '#3a2a44'; X.beginPath(); X.arc(x, y, 4.5, 0, TAU); X.fill(); X.fillStyle = nt ? '#1a2a2e' : '#fff4e0'; X.fillRect(x - 2, y - 2, 4, 4); } }
+function drawForestChunk(d, ox, oy, D, day){
+  if (day > .05 && d.flowers.length){ X.globalAlpha = day; for (let ci = 0; ci < 4; ci++){ X.fillStyle = FLOWC[ci]; X.beginPath(); for (const [x, y, c2] of d.flowers) if (c2 === ci) X.rect(ox + x - 2, oy + y - 2, 4, 4); X.fill(); } X.globalAlpha = 1; }
+  for (const p of d.pools) drawPool(ox + p[0], oy + p[1], p, D > .5);
+  const Bs = OVL.bush[D > .5 ? 1 : 0], Ss = OVL.stump[D > .5 ? 1 : 0]; for (const [x, y, s, k] of d.bush) X.drawImage(k ? Ss : Bs, ox + x - 20 * s, oy + y - 20 * s, 40 * s, 40 * s); }
 /* hillshade: light from the top left plus a slight height tint, baked once per chunk into a 32x32 map and drawn scaled up */
 function shadeMap(d, cx, cy, night){ const key = night ? 'shN' : 'shD'; if (d[key]) return d[key];
   const D = DRIVE, g = d.hg || chunkH(d, cx, cy), cv = mkCanvas(32, 32), c = cv.getContext('2d'), img = c.createImageData(32, 32), px = img.data, x0 = cx * CHUNK, y0 = cy * CHUNK;
   const H = (i, j) => i >= 0 && i <= 32 && j >= 0 && j <= 32 ? g[j * 33 + i] : hRoad(x0 + i * 16, y0 + j * 16), Ll = Math.hypot(1, 1, 1.1), Lx = -1 / Ll, Ly = -1 / Ll, Lz = 1.1 / Ll;
-  const lc = night ? [150, 230, 225] : D.hsLc, dc = night ? [0, 8, 14] : D.hsDc, k = night ? .5 : 1;
+  const lc = night ? [150, 230, 225] : D.hsLc, dc = night ? [0, 8, 14] : WORLD === 'forest' ? [16, 44, 40] : D.hsDc, k = night ? .5 : 1;
   for (let j = 0; j < 32; j++) for (let i = 0; i < 32; i++){ const nx = -(H(i + 1, j) - H(i - 1, j)) / 32 * D.hsE, ny = -(H(i, j + 1) - H(i, j - 1)) / 32 * D.hsE, nl = Math.hypot(nx, ny, 1);
     const v = ((nx * Lx + ny * Ly + Lz) / nl - Lz) * D.hsS + g[j * 33 + i] / 40 * D.hsT, o = (j * 32 + i) * 4, cl = v >= 0 ? lc : dc;
     px[o] = cl[0]; px[o + 1] = cl[1]; px[o + 2] = cl[2]; px[o + 3] = Math.min(255, Math.abs(v) * 255 * (v >= 0 ? D.hsL : D.hsD) * k); }
@@ -2453,9 +2718,11 @@ function drawPool(x, y, p, night){ const r = p[2];
   if (!night){ X.fillStyle = 'rgba(255,255,255,.5)'; X.beginPath(); X.ellipse(x - r * .3, y - r * p[4] * .3, r * .3, r * .08, 0, 0, TAU); X.fill(); }
   else { X.strokeStyle = 'rgba(94,255,200,.22)'; X.lineWidth = 1; for (let k = 0; k < 4; k++){ X.beginPath(); X.moveTo(x - r * .6, y - r * p[4] * .5 + k * r * p[4] * .3); X.lineTo(x + r * .3, y - r * p[4] * .5 + k * r * p[4] * .3); X.stroke(); } } }
 /* glowing mushrooms + fireflies: drawn above the darkness so the marsh glows */
-function drawGlowLife(x0, y0, x1, y1){ const g = shroomGrow(), D = G.D; if (g < .03 && D < .2) return;
+function drawGlowLife(x0, y0, x1, y1){ const g = shroomGrow(), D = G.D; if (WORLD === 'city' && D > .3) cityGlow(x0, y0, x1, y1, sstep(.3, .6, D)); if (g < .03 && D < .2) return;
   eachChunk(x0 - 120, y0 - 80, x1 + 120, y1 + 120, (d, ox, oy) => {
     if (g > .03) for (const [px, py, r, sh] of d.pools) for (const [dx, dy, s, ci, ph] of sh){ const k = s * g * clamp((g - ph * .3) * 2, 0, 1); if (k < .05) continue; const sp = SPR.shroom[ci]; X.drawImage(sp.c, ox + px + dx - sp.ax * k, oy + py + dy - sp.ay * k, sp.w * k, sp.h * k); }
+    if (D > .3) for (const s of d.swarms){ const sx = ox + s[0] + Math.sin(G.t * .4 + s[2]) * 30, sy = oy + s[1] + Math.cos(G.t * .3 + s[2]) * 20; X.globalAlpha = (D - .3) * .55; X.drawImage(OVL.glow.f, sx - 70, sy - 70, 140, 140); X.globalAlpha = 1;
+      X.fillStyle = 'rgba(230,255,122,.9)'; for (let q = 0; q < 14; q++){ const t = G.t * 1.3 + q * 1.7 + s[2]; if (Math.sin(t * 2.3 + q) < -.5) continue; X.fillRect(sx + Math.sin(t) * 46 * Math.sin(q * 2.1 + 1) - 1.5, sy + Math.cos(t * .8 + q) * 30 - 1.5, 3, 3); } }
     if (D > .3){ X.fillStyle = `rgba(230,255,122,${(D - .3) * 1.2})`; for (const [fx, fy, ph] of d.flies){ const t = G.t * .6 + ph, x = ox + fx + Math.sin(t * 1.3) * 30, y = oy + fy + Math.cos(t) * 18; if (Math.sin(t * 3 + ph * 5) < -.3) continue; X.fillRect(x - 1.5, y - 1.5, 3, 3); X.globalAlpha = .25; X.fillRect(x - 4, y - 4, 8, 8); X.globalAlpha = 1; } } });
 }
 const HUBST = new Set(['menu', 'hub', 'yard', 'shop', 'unl', 'lin', 'ws', 'worlds']);
@@ -2503,7 +2770,7 @@ function render(now){
   }
   for (const s of SHOCK){ const k = s.r / s.max; X.strokeStyle = `rgba(255,244,224,${1 - k})`; X.lineWidth = 6; X.beginPath(); X.ellipse(s.x, s.y, s.r, s.r * .6, 0, 0, TAU); X.stroke(); X.strokeStyle = `rgba(255,79,109,${.7 - k * .7})`; X.lineWidth = 14; X.stroke(); }
   if (!G.cut) drawVehicle(); if (G.extract) drawDropship();
-  if (G.flame && G.flame.t > 0){ const f = G.flame; X.save(); X.globalCompositeOperation = 'lighter'; const g = X.createRadialGradient(f.x, f.y, 4, f.x, f.y, f.r); g.addColorStop(0, 'rgba(255,230,140,.5)'); g.addColorStop(.5, 'rgba(255,120,50,.32)'); g.addColorStop(1, 'rgba(255,60,40,0)');
+  if (G.flame && G.flame.t > 0){ const f = flameAt(G.flame); X.save(); X.globalCompositeOperation = 'lighter'; const g = X.createRadialGradient(f.x, f.y, 4, f.x, f.y, f.r); g.addColorStop(0, 'rgba(255,230,140,.5)'); g.addColorStop(.5, 'rgba(255,120,50,.32)'); g.addColorStop(1, 'rgba(255,60,40,0)');
     X.fillStyle = g; X.beginPath(); X.moveTo(f.x, f.y); X.arc(f.x, f.y, f.r, f.a - f.w, f.a + f.w); X.closePath(); X.fill(); X.restore(); }
   for (const q of RINGS){ const k = q.t / .35, r = q.max * (.2 + .8 * k); X.strokeStyle = `rgba(${q.col || '180,140,255'},${1 - k})`; X.lineWidth = 10 * (1 - k) + 2; X.beginPath(); X.ellipse(q.x, q.y, r, r * .8, 0, 0, TAU); X.stroke(); }
   if (G.drones) for (const [x, y] of G.drones){ X.save(); X.translate(x, y); X.rotate(tt * 14); X.fillStyle = C.VIOL; X.strokeStyle = C.INK; X.lineWidth = 2; X.beginPath(); X.arc(0, 0, 9, 0, TAU); X.fill(); X.stroke();
@@ -2519,9 +2786,9 @@ function render(now){
         for (const ep of EYES[T.k]) X.rect(E.x[i] + ep[0] * k * dir - 1.4, ey - 1.1, 2.8, 2.2); }
       X.fill(); } }
   // bullets: one path for all tracers
-  X.strokeStyle = night ? '#ffd0e0' : C.ROSE; X.lineWidth = 3.2; X.lineCap = 'round'; X.beginPath();
-  for (let i = 0; i < PR.top; i++){ if (!PR.on[i] || PR.kind[i]) continue; X.moveTo(PR.x[i] - PR.vx[i] * .026, PR.y[i] - PR.vy[i] * .026); X.lineTo(PR.x[i], PR.y[i]); } X.stroke();
-  X.strokeStyle = C.CREAM; X.lineWidth = 1.2; X.stroke();
+  for (const [col, g0] of [[night ? '#ffd0e0' : C.ROSE, 0], ['#8fc4ef', 1], [C.ORNG, 2], ['#ff5a4a', 4]]){ X.strokeStyle = col; X.lineWidth = 3.2; X.lineCap = 'round'; X.beginPath(); let any = false;
+    for (let i = 0; i < PR.top; i++){ if (!PR.on[i] || PR.kind[i]) continue; const f = PR.fx[i]; if ((f & 4 ? 4 : f & 2 ? 2 : f & 1) !== g0) continue; any = true; X.moveTo(PR.x[i] - PR.vx[i] * .026, PR.y[i] - PR.vy[i] * .026); X.lineTo(PR.x[i], PR.y[i]); }
+    if (any){ X.stroke(); X.strokeStyle = C.CREAM; X.lineWidth = 1.2; X.stroke(); } }
   for (let i = 0; i < PR.top; i++){ if (!PR.on[i] || PR.kind[i] !== 1) continue; X.save(); X.translate(PR.x[i], PR.y[i]); X.rotate(Math.atan2(PR.vy[i], PR.vx[i]));
     X.fillStyle = C.CREAM; X.strokeStyle = C.INK; X.lineWidth = 1.5; X.fillRect(-8, -3, 14, 6); X.strokeRect(-8, -3, 14, 6); X.fillStyle = C.ROSE; X.beginPath(); X.moveTo(6, -3); X.lineTo(12, 0); X.lineTo(6, 3); X.fill(); X.fillStyle = C.SUN; X.beginPath(); X.moveTo(-8, -3); X.lineTo(-15 - rnd() * 5, 0); X.lineTo(-8, 3); X.fill(); X.restore(); }
   if (LASERS.length){ X.strokeStyle = 'rgba(255,59,59,.75)'; X.lineWidth = 1.4; X.beginPath(); for (const [x, y] of LASERS){ X.moveTo(PL.x, PL.y); X.lineTo(x, y); } X.stroke(); X.fillStyle = C.RD; for (const [x, y] of LASERS) X.fillRect(x - 2, y - 2, 4, 4); }
@@ -2640,6 +2907,7 @@ function renderMenuBg(now){
 }
 /* ===== UI (in a run): HUD, level-up cards, crates, garage, pause, run end, options, help, input ===== */
 const ICON = {
+  tire: '<path fill-rule="evenodd" d="M12 2 A10 10 0 1 1 11.99 2 Z M12 7.5 A4.5 4.5 0 1 0 12.01 7.5 Z"/><circle cx="12" cy="12" r="2"/>',
   egg: '<path d="M12 2.5 C16.5 2.5 19.5 10 19.5 14.5 A7.5 7.5 0 0 1 4.5 14.5 C4.5 10 7.5 2.5 12 2.5 Z"/>',
   flame: '<path d="M12 2 C14 7 19 9 19 15 A7 7 0 0 1 5 15 C5 11 8 9 9 6 C10 9 11 10 12 10 C12 7 11 5 12 2 Z"/>',
   mine: '<circle cx="12" cy="14" r="6"/><path d="M12 3 V7 M3.5 14 H6 M18 14 H20.5 M6 7.5 L8 9.5 M18 7.5 L16 9.5" fill="none" stroke-width="2.2"/>',
@@ -2703,8 +2971,8 @@ function hudUpdate(dt){ { const b = $('#h-drift'), want = TOUCH && OPT.hb && G.s
   if (sig !== wpSig){ wpSig = sig; const ks = Object.keys(VEH.st.wp), col = G.D > .55 ? C.MINT : C.SUN; H.wp.innerHTML = Array.from({ length: 6 }, (_, i) => { const k = ks[i]; if (!k) return '<div class="e"></div>';
       return `<div title="${WPN[k].name}">${icon(WPN[k].icon, col, 18)}<b>${G.wl[k] || 1}</b></div>`; }).join(''); }
   // passives (stat cards taken this run) under the weapons
-  const ps = Object.keys(STATC).filter(k => G.cardLv[k]), psig = ps.map(k => k + G.cardLv[k]).join(',') + (G.D > .55);
-  if (psig !== pvSig){ pvSig = psig; const col = G.D > .55 ? C.MINT : C.TEAL; H.pv.innerHTML = ps.map(k => `<div class="${G.cardLv[k] >= STATC[k].max ? 'mx' : ''}" title="${STATC[k].name}">${icon(STATC[k].icon, col, 12)}<b>${G.cardLv[k]}</b></div>`).join(''); }
+  const ps = Object.keys(STATC).filter(k => G.cardLv[k]), psig = ps.map(k => k + G.cardLv[k]).join(',') + (G.D > .55) + G.tire.k + G.tire.lv;
+  if (psig !== pvSig){ pvSig = psig; const col = G.D > .55 ? C.MINT : C.TEAL; H.pv.innerHTML = ps.map(k => `<div class="${G.cardLv[k] >= STATC[k].max ? 'mx' : ''}" title="${STATC[k].name}">${icon(STATC[k].icon, col, 12)}<b>${G.cardLv[k]}</b></div>`).join('') + (G.tire.lv ? `<div class="${G.tire.lv >= TIRE.max ? 'mx' : ''}" title="${driveName(VEH.v)}">${icon('tire', C.AMBER, 12)}<b>${G.tire.lv}</b></div>` : ''); }
   if (radarLv() >= 2) drawRadar();
 }
 function drawRadar(){
@@ -2726,6 +2994,7 @@ function cardInfo(x){
   if (x.type === 'n'){ const d = MOD[x.key], W = WPN[d.wpn]; return { name: W.name, ic: W.icon, col: W.col, tag: '<b>NEW WEAPON</b>BOLT IT ON', desc: d.desc }; }
   if (x.type === 'w'){ const W = WPN[x.key], lv = G.wl[x.key] || 1; return { name: W.name, ic: W.icon, col: W.col, tag: `<b>WEAPON</b>LV ${lv} → ${lv + 1}`, desc: W.txt(lv + 1) }; }
   if (x.type === 's'){ const S = STATC[x.key], v = S.val * (x.oc ? 1.5 : 1), lv = G.cardLv[x.key] || 0; return { name: S.name, ic: S.icon, col: x.oc ? C.ROSE : C.TEAL, tag: `<b>TUNING</b>${lv}/${S.max}`, desc: S.txt(v) + '.' }; }
+  if (x.type === 't'){ const lv = G.tire.k === x.key ? G.tire.lv : 0, tg = TIRE.tag[locoKey(CHASSIS[VEH.ch].loco)]; return { name: driveName(VEH.v, x.key).toUpperCase(), ic: 'tire', col: C.AMBER, tag: lv ? `<b>${tg}</b>LV ${lv} → ${lv + 1}` : `<b>${tg}</b>FIT A NEW SET`, desc: tireText(x.key, lv + 1) + '.' }; }
   return { name: 'FIELD REPAIR', ic: 'wrench', col: C.ACID, tag: '<b>REPAIR</b>', desc: 'Restore 35% hull.' };
 }
 function renderLevelUp(){
@@ -2835,7 +3104,8 @@ function bdDraw(){
   if (BD.held){ const fit = new Set(); for (let ay = -4; ay < GR + 1; ay++) for (let ax = -4; ax < GC + 1; ax++) if (!canPlace(BD.held, ax, ay)) for (const [x, y] of cellsAt(BD.held, ax, ay)) fit.add(x + ',' + y);
     c.fillStyle = 'rgba(126,217,87,.2)'; for (const k of fit){ const [x, y] = k.split(',').map(Number); c.fillRect(ox + x * cs + 2, oy + y * cs + 2, cs - 4, cs - 4); } }
   if (VEH.v) drawCockpitV(c, VEH.v, cs, ox, oy);
-  for (const m of VEH.mods){ drawModule(c, m, cs, ox, oy); if (!m.on){ const [x, y] = cellsAt(m, m.x, m.y)[0]; c.fillStyle = C.RD; c.font = `700 ${Math.max(9, cs * .17)}px ${FM}`; c.textAlign = 'left'; c.fillText('OFFLINE', ox + x * cs + 3, oy + y * cs + cs * .3); } }
+  for (const m of VEH.mods){ drawModule(c, m, cs, ox, oy); if (m.on && MOD[m.key].feeds && !m.feed){ const [x, y] = cellsAt(m, m.x, m.y)[0]; c.fillStyle = C.RD; c.font = `700 ${Math.max(9, cs * .17)}px ${FM}`; c.textAlign = 'left'; c.fillText('NO FEED', ox + x * cs + 3, oy + y * cs + cs * .3); }
+    if (!m.on){ const [x, y] = cellsAt(m, m.x, m.y)[0]; c.fillStyle = C.RD; c.font = `700 ${Math.max(9, cs * .17)}px ${FM}`; c.textAlign = 'left'; c.fillText('OFFLINE', ox + x * cs + 3, oy + y * cs + cs * .3); } }
   c.fillStyle = C.SUN; const N = [[1, 0], [0, 1]];
   for (let y = 0; y < GR; y++) for (let x = 0; x < GC; x++){ const a = modAt(x, y), ac = isCockpit(x, y); if (!a && !ac) continue; if (a && !a.on) continue;
     for (const [dx, dy] of N){ const nx = x + dx, ny = y + dy, b = modAt(nx, ny), bc = isCockpit(nx, ny); if ((!b && !bc) || (b && !b.on) || (a && b && a === b) || (ac && bc)) continue;
@@ -2853,15 +3123,21 @@ function bdDraw(){
 }
 
 /* ===== WORLDS and MODIFIERS. Only Mal-Bago is open for now; modifiers show up after the first extraction ===== */
-const WORLDS = [{ name: 'MAL-BAGO', sub: 'SUNSET WASTELAND · GLOWMARSH' }, { name: '???', sub: 'UNAVAILABLE' }, { name: '???', sub: 'UNAVAILABLE' }, { name: '???', sub: 'UNAVAILABLE' }];
+const WORLDS = [{ id: 'wastes', name: 'MAL-BAGO', sub: 'SUNSET WASTELAND · GLOWMARSH' }, { id: 'city', name: 'OLD HAVEN', sub: 'RUINED CITY · NEON NIGHT', need: 'w_city', from: 'MAL-BAGO' },
+  { id: 'forest', name: 'THORNWOOD', sub: 'OLD FOREST · FIREFLY NIGHT', need: 'w_forest', from: 'OLD HAVEN' }, { name: '???', sub: 'UNAVAILABLE' }];
+const worldOpen = w => !!w.id && (!w.need || TESTW || !!M.unl[w.need]);
+const curWorld = () => { const w = WORLDS.find(q => q.id === M.world); return w && worldOpen(w) ? w.id : 'wastes'; };
+function worldStep(d){ const op = WORLDS.filter(worldOpen), i = op.findIndex(w => w.id === curWorld()); M.world = op[(i + d + op.length) % op.length].id; saveMeta(); AU.click(); renderWorlds(); }
 const MUTS = { ultra: { name: 'ULTRA', need: 'm_ultra', txt: 'More enemies, much tougher. +75% scrap.' }, hunted: { name: 'HUNTED', need: 'm_hunted', txt: 'Elites come twice as often and always drop a crate. +30% scrap.' } };
 function openWorlds(){ G.state = 'worlds'; hudShow(false); renderWorlds(); showScreen('worlds'); }
 function renderWorlds(){ M.mutOn = M.mutOn || {}; const showM = (M.extracts || 0) > 0 || Object.values(MUTS).some(d => M.unl[d.need]);
   $('#scr-worlds').innerHTML = `<div class="hub"><div class="hdr"><h2 class="grad">WORLDS</h2><p>WHERE DO YOU DROP?</p><span class="sp"></span>${curs()}${backBtn('wo-back')}</div>
-    <div class="worlds">${WORLDS.map((w, i) => `<div class="wd ${i ? 'lock' : 'on'} w${i}"><div class="art"></div><div class="tx"><h3>${w.name}</h3><small>${w.sub}</small></div></div>`).join('')}</div>
+    <div class="worlds">${WORLDS.map((w, i) => { const op = worldOpen(w), hint = w.from && worldOpen(WORLDS[i - 1]) ? 'EXTRACT FROM ' + w.from : w.id ? 'LOCKED' : w.sub;
+      return `<div class="wd ${op ? (w.id === curWorld() ? 'on' : 'open') : 'lock'} w${i}"${op ? ` data-w="${w.id}"` : ''}><div class="art"></div><div class="tx"><h3>${op ? w.name : '???'}</h3><small>${op ? w.sub : hint}</small></div></div>`; }).join('')}</div>
     ${showM ? `<div class="sec" style="color:#b48cff">MODIFIERS</div><div class="muts">${Object.entries(MUTS).map(([k, d]) => M.unl[d.need] ? `<button class="mut ${M.mutOn[k] ? 'on' : ''}" data-m="${k}"><h4>${d.name} · ${M.mutOn[k] ? 'ON' : 'OFF'}</h4><p>${d.txt}</p></button>` : '<div class="mut lock"><h4>???</h4><p>Hidden. Keep playing.</p></div>').join('')}</div>` : ''}
-    <div class="row" style="margin-top:18px"><button class="btn on" id="wo-go"><span>DROP INTO MAL-BAGO <span class="key">ENTER</span></span></button></div></div>`;
+    <div class="row" style="margin-top:18px"><button class="btn on" id="wo-go"><span>DROP INTO ${WDEF[curWorld()].name} <span class="key">ENTER</span></span></button></div></div>`;
   $('#wo-back').onclick = openHub; $('#wo-go').onclick = () => { AU.click(); openYard(); };
+  $('#scr-worlds').querySelectorAll('[data-w]').forEach(b => b.onclick = () => { M.world = b.dataset.w; saveMeta(); AU.click(); renderWorlds(); });
   $('#scr-worlds').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const k = b.dataset.m; M.mutOn[k] = !M.mutOn[k]; saveMeta(); AU.click(); renderWorlds(); }); }
 
 /* ===== ROADSIDE GARAGES: rare buildings in the wasteland. Drive onto the pad, pay scrap, and unbolt and move your parts ===== */
@@ -2881,7 +3157,8 @@ function roadshopNo(){ if (G.state !== 'roadshop') return; if (RSG){ RSG.decline
 
 /* ===== EXTRACTION: at 15:00 a dropship lands nearby. Reach it, hold on, and it lifts you to the seedship ===== */
 const OVERSEER = ['Specimen returned. Adequate.', 'You lived. The vats are almost disappointed.', 'Cargo intact. Pilot... acceptable.', 'Another one back. Hose it down.', 'Good. The vats were getting hungry anyway.'];
-function startExtract(){ const a = rnd() * TAU, [x, y] = freeSpot(PL.x + Math.cos(a) * 820, PL.y + Math.sin(a) * 820, 150); G.extract = { x, y, t: 0, hold: 0, landed: false }; banner('DROPSHIP INCOMING · GET TO IT', C.SUN); AU.warn(); }
+function startExtract(){ const a = rnd() * TAU; let x = PL.x + Math.cos(a) * 820, y = PL.y + Math.sin(a) * 820;
+  if (WORLD === 'city'){ x = Math.round(x / CHUNK) * CHUNK; y = Math.round(y / CHUNK) * CHUNK; } else [x, y] = freeSpot(x, y, WORLD === 'forest' ? 70 : 150); G.extract = { x, y, t: 0, hold: 0, landed: false }; banner('DROPSHIP INCOMING · GET TO IT', C.SUN); AU.warn(); }
 function extractUpdate(dt){ const e = G.extract; if (!e) return; e.t += dt;
   if (!e.landed && e.t >= 6){ e.landed = true; shake(8); AU.stomp(); RINGS.push({ x: e.x, y: e.y, max: 260, t: 0, col: '255,227,106' }); banner('IT HAS LANDED · DRIVE IN', C.SUN);
     query(e.x, e.y, 260, (i, d2) => { if (!E.on[i] || ETYPE[E.t[i]].boss) return; const d = Math.sqrt(d2) || 1; hurtEnemy(i, 9999, (E.x[i] - e.x) / d * 300, (E.y[i] - e.y) / d * 300); }); }
@@ -3040,7 +3317,7 @@ function onKey(e){
     case 'hub': hubKey(k); break;
     case 'yard': case 'shop': case 'unl': case 'lin': case 'ws': if (k === 'escape') openHub(); else if (G.state === 'ws' && k === 'r') rotateHeld(); else if (G.state === 'yard' && ['1', '2', '3'].includes(k)) startFromYard(+k - 1); break;
     case 'extract': if (k === 'enter' || k === ' ' || k === 'escape') skipCut(); break;
-    case 'worlds': if (k === 'enter') openYard(); else if (k === 'escape') openHub(); break;
+    case 'worlds': if (k === 'enter') openYard(); else if (k === 'escape') openHub(); else if (k === 'arrowright' || k === 'd') worldStep(1); else if (k === 'arrowleft' || k === 'a') worldStep(-1); break;
     case 'roadshop': if (k === 'enter') roadshopGo(); else if (k === 'escape') roadshopNo(); break;
     case 'play': if (k === 'escape' || k === 'p') pauseGame(); else if (k === 'g' && VEH.stash.length) openGarage(); break;
     case 'levelup': if (k === '1' || k === '2' || k === '3') pickCard(+k - 1); else if (k === 'r') reroll(); else if (k === 'b' && G.banish && M.unl.banish){ G.banMode = !G.banMode; renderLevelUp(); } break;
@@ -3061,7 +3338,7 @@ CV.addEventListener('pointerup', joyEnd); CV.addEventListener('pointercancel', j
 const curs = () => `<span class="cur"><i>⚙</i> ${fmtNum(M.scrap)} SCRAP</span>${M.eggs || Object.values(M.prest).some(P => P.lv) ? `<span class="cur eg">${icon('egg', C.VIOL, 15)} ${M.eggs}</span>` : ''}`;
 const backBtn = id => `<button class="btn sm" id="${id}"><span>◀ HUB <span class="key">ESC</span></span></button>`;
 let hubSel = 0;
-const HUBL = () => [['PLAY', 'MAL-BAGO', () => openWorlds()], ['UPGRADES', `${fmtNum(M.scrap)} ⚙`, () => openShop()], ['UNLOCKS', `${ACH.filter(a => M.ach[a.id]).length}/${ACH.length}`, () => openUnl()],
+const HUBL = () => [['PLAY', WDEF[curWorld()].name, () => openWorlds()], ['UPGRADES', `${fmtNum(M.scrap)} ⚙`, () => openShop()], ['UNLOCKS', `${ACH.filter(a => M.ach[a.id]).length}/${ACH.length}`, () => openUnl()],
   ['LINEAGE', `${M.life} PILOT${M.life === 1 ? '' : 'S'}`, () => openLin()], ['WORKSHOP', M.unl.workshop ? `${workshopCredits()} CREDITS` : '🔒 GET EXTRACTED', () => openWs()], ['OPTIONS', 'SOUND · SAVE', () => openOptions('hub')], ['HOW TO PLAY', '', () => openHelp('hub')]];
 function openHub(){ G.state = 'hub'; hudShow(false); AU.setIntensity(0); warn(false); document.body.classList.remove('night'); renderHub(); showScreen('hub'); }
 function renderHub(){
@@ -3202,7 +3479,7 @@ function boot(){
   requestAnimationFrame(frame);
 }
 window.HFT = { getChunk, roadHy, roadDist, terrainAt, OBS: () => OBS, biomeAt, mudAt, heightAt, slopeAt, hRaw, cam };
-window.HF = { DRIVE, dWt, PA, DN: () => DN, damagePlayer, shellCells, ARM, plateMax, canPlace, SCRAPV, dropScrap, SCRAP: () => SCRAP, DRUMS: () => DRUMS, migrateMarks, TJ, applyCard, hurtEnemy, inputDir, inputTick, yardOdds, prestUp, openOptions, gameOver, keyCar, RUTS: () => RUTS, TRAIL: () => TRAIL, G, PL, E, VEH, GM, OPT, M, AU, IN, BD, RUN: () => RUN, CRATES: () => CRATES, LG, newRun, step, spawnEnemy, vehCompute, bakeVehicle, openGarage, closeGarage, openCrate, openLevelUp, pickCard, takeMod, bdClick, rotateHeld,
+window.HF = { openWorlds, endRun, showScreen, openGarage, setWorld, getChunk, W: () => WORLD, OBSL: () => OBS, cpt, worldOpen, curWorld, WORLDS, obsHit, DRIVE, dWt, PA, DN: () => DN, makeOffer, cardInfo, pickR, STATC, TIRE, PR, ETYPE, spawnPoint, damagePlayer, shellCells, ARM, plateMax, canPlace, SCRAPV, dropScrap, SCRAP: () => SCRAP, DRUMS: () => DRUMS, migrateMarks, TJ, applyCard, hurtEnemy, inputDir, inputTick, yardOdds, prestUp, openOptions, gameOver, keyCar, RUTS: () => RUTS, TRAIL: () => TRAIL, G, PL, E, VEH, GM, OPT, M, AU, IN, BD, RUN: () => RUN, CRATES: () => CRATES, LG, newRun, step, spawnEnemy, vehCompute, bakeVehicle, openGarage, closeGarage, openCrate, openLevelUp, pickCard, takeMod, bdClick, rotateHeld,
   render, resize, crateOffer, makeOffer, MOD, placeMod, liftMod, canPlace, newMod, gainXp, damagePlayer, pauseGame, openHub, openYard, openShop, openUnl, openLin, openWs, startFromYard, startVet, genVehicle, genPilot,
   rollYard, setupVehicle, autoPlace, skipCrate, openWorlds, renderLevelUp, endRun, prestigeStay, prestigeRetire, checkAch, saveMeta, resetMeta, metaFx, lightBuild, canSee, litAt, CHASSIS, SPECIES, ETYPE, buySpecies, buyShop, wsClick, gameOver, resumePlay,
   get FPS(){ return FPS; }, get RS(){ return RS; }, get ZOOM(){ return ZOOM; } };
