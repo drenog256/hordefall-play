@@ -4,15 +4,16 @@
 
 **▶ Play: https://drenog256.github.io/hordefall-play/**
 
-> **Really early prototype (v0.2).** Rough edges everywhere: expect bugs, balance changes and missing pieces.
+> **Really early prototype (v0.3).** Rough edges everywhere: expect bugs, balance changes and missing pieces.
 
 The vats of seedship Ω-7 breed orc pilots. What they get wrong, they flush into the desert: the Spill. Sludge, husks, bloats, bog trolls and vat colossi crawl toward anything that moves. You pick a machine from the scrapyard, bolt parts onto its grid and hold out 15 minutes until dawn. Around six minutes in the sun goes down, and the wasteland wakes up as a glowing marsh where you only see what your headlights hit.
 
 ## What you do
 
-- **Drive and drift.** Your weapons fire on their own. You steer, slide and ram.
+- **Drive and ram.** Your weapons fire on their own. You steer around rocks, wrecks and the horde.
 - **Generated vehicles.** Every machine in the scrapyard is rolled from traits (paint, drive, front, roof, decal, wear) that trade one strength for another. Ranks go from Junk to Legendary. Orcs, goblins, lizardfolk and ogres each bring their own chassis and grid.
-- **Build on a grid.** Crates give parts shaped like puzzle pieces. They only work when linked to the cockpit, fragile tanks need armor, and weight changes how you drive.
+- **Build on a grid.** Crates give parts shaped like puzzle pieces. They only work when linked to the cockpit, and once you drive on they are welded in place, so choose the spot well.
+- **A wasteland with ground to it.** Sand, salt flats, red canyons and scrap fields, with rocks and wrecks in the way, roads that are faster and mud that slows you.
 - **Survive the night.** At night aimed weapons only shoot what you can see. Lights, flares, acid that makes enemies glow and a laser sight help.
 - **Grow between runs.** Scrap buys upgrades, Vat Marks buy perks, achievements unlock parts, radar and the workshop. Survivors can stay in service or retire and pass on an heirloom. Every pilot ends up in the lineage.
 
@@ -22,11 +23,11 @@ The vats of seedship Ω-7 breed orc pilots. What they get wrong, they flush into
 2. iPhone: tap **Share**, then **Add to Home Screen**. Android: menu, then **Add to Home screen** or **Install app**.
 3. Start HORDEFALL once from the new icon while online. After that it also works offline, full screen. Landscape plays best.
 
-Controls: drag anywhere to steer, hold **DRIFT** to slide. Bottom right: the speaker button (sound on/off), **II** (pause) and **GARAGE**.
+Controls: drag anywhere to steer. Bottom right: the speaker button (sound on/off) and **II** (pause).
 
 ## Play on a computer
 
-Open the link in any browser. WASD or arrows to drive, Space to drift, G for the garage, Esc to pause, M to turn the sound on or off.
+Open the link in any browser. WASD or arrows to drive, Esc to pause, M to turn the sound on or off.
 
 ## Your save
 
@@ -34,7 +35,7 @@ The game saves in your browser. Each browser, and the app on your phone, keeps i
 
 ## Status
 
-**Really early prototype (v0.2).** Expect bugs and balance changes, and a future version may need a fresh save. The built-in music is original and made in code; you can also play your own audio file (it stays on your device). No account, no ads, no tracking.
+**Really early prototype (v0.3).** Expect bugs and balance changes, and a future version may need a fresh save. The built-in music is original and made in code; you can also play your own audio file (it stays on your device). No account, no ads, no tracking.
 
 ## Feedback
 
