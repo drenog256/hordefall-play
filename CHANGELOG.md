@@ -2,6 +2,17 @@
 
 All notable changes to HORDEFALL. Play the latest version at https://drenog256.github.io/hordefall-play/
 
+## 0.10.4 (2026-12-07)
+
+Smoother driving on phones: the world now loads ahead of you instead of in jolts.
+
+- **The world loads ahead of the car.** The ground just off screen, more of it in the direction you drive, is prepared a little every frame (at most 2 obstacle images and 4 hillshade maps, about 2 ms), nearest first. By the time it scrolls in there is nothing left to make.
+- **No more "throw everything away" moments.** When the image cache for rocks, wrecks and ship objects was full (260 images), it was emptied at once and the next frame had to redraw everything on screen: a hitch every few seconds to half a minute of driving. Now only the images not seen for longest are dropped, a few at a time. The same for the terrain itself (it used to reset at 700 chunks, which also brought back destroyed obstacles right next to you).
+- **Images are recycled.** Making a new image is the expensive part on phones. Dropped obstacle images go back into a pool and are reused; after the first minute of a run almost none are made any more. The hillshade of all chunks now lives in one shared image instead of two new little ones per chunk.
+- **The HUD only changes the page when a value changed.** The speed, hull and XP bars used to be rewritten every frame.
+- The FPS counter (Options, or F3) now also shows the **slowest frame** of the last 2 seconds, to spot stutters.
+- In a test drive over 40 s (very fast), new images went from 815 to 411 in Mal-Bago and from 1,144 to 470 on the seedship, at most 2 in one frame instead of up to 21. Over two minutes at normal speed it was 344, then 57, then 1 per 40 s. The picture is the same as before.
+
 ## 0.10.3 (2026-12-07)
 
 - **The cheats are tucked away.** The developer menu is now only a faint DEVELOPER link at the very bottom of Options (opened from the menu). Tapping it opens a small popover first: the cheats are only for developing and testing, are you sure you want to cheat your way through the game? With a joke, and the choice between NO, I'LL EARN IT and YES, NO SHAME. A yes counts until the page is reloaded.

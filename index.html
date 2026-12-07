@@ -423,7 +423,7 @@ body.touch .bd-tools{display:flex}
 'use strict';
 {
 /* ===== CORE: constants, palette, helpers, shuffle bags, options, input ===== */
-const VERSION = '0.10.3';
+const VERSION = '0.10.4';
 /* Sunset Wasteland by day, Glowmarsh by night. INK is the outline colour of everything drawn. */
 const C = { INK: '#2a1033', SAND: '#f2b66e', DUNE: '#d97a5c', SUN: '#ffe36a', ROSE: '#ff4f6d', AMBER: '#ffb347', TEAL: '#1fd1c1', ORNG: '#ff8a3d', CREAM: '#fff4e0',
   MINT: '#5effc8', VIOL: '#b48cff', FIRE: '#e6ff7a', ACID: '#86f05a', RD: '#ff3b3b', STEEL: '#9aa0a6', NIGHT: '#04131a', PINK: '#ff9ad8' };
@@ -1913,7 +1913,7 @@ let WORLD = 'wastes';
 const WDEF = { wastes: { name: 'MAL-BAGO', road: 62, hp: 1, scrap: 1 }, city: { name: 'OLD HAVEN', road: 46, hp: 1.12, scrap: 1.2 }, forest: { name: 'THORNWOOD', road: 40, hp: 1.25, scrap: 1.4 }, ship: { name: 'SEEDSHIP Ω-7', road: 50, hp: 1.4, scrap: 1.6 } };
 const GRIDW = () => WORLD === 'city' || WORLD === 'ship';
 const TESTW = /[?&]worlds\b/.test(location.search);
-function setWorld(w){ if (!WDEF[w]) w = 'wastes'; if (w === WORLD) return; WORLD = w; ROAD_W = WDEF[w].road; DECO.clear(); OSPR.clear(); OBSK = ''; if (OVL.pDay) bakeTiles(); }
+function setWorld(w){ if (!WDEF[w]) w = 'wastes'; if (w === WORLD) return; WORLD = w; ROAD_W = WDEF[w].road; cachesReset(); OBSK = ''; if (OVL.pDay) bakeTiles(); }
 /* ground decoration per 512px chunk, seeded by position */
 const CHUNK = 512, DECO = new Map();
 function chunkDeco(cx, cy){ const R = rng((cx * 73856093) ^ (cy * 19349663) ^ 0x5eed), bio = biomeAt(cx, cy), o = { bio, rocks: [], cacti: [], bones: [], pools: [], cracks: [], flies: [], obs: [], circ: [], oil: [], tires: [], debris: [], lamps: [], swarms: [], flowers: [], bush: [] };
@@ -1934,7 +1934,12 @@ function chunkDeco(cx, cy){ const R = rng((cx * 73856093) ^ (cy * 19349663) ^ 0x
     for (let i = 0, n = 4 + Math.floor(R() * 5); i < n; i++) o.debris.push([R() * CHUNK, R() * CHUNK, 6 + R() * 10, 3 + R() * 5, Math.floor(R() * 3)]); }
   for (let i = 0; i < 7; i++) o.flies.push([R() * CHUNK, R() * CHUNK, R() * TAU]);
   return o; }
-function getChunk(cx, cy){ const k = cx + ',' + cy; let d = DECO.get(k); if (!d){ if (DECO.size > 700) DECO.clear(); d = chunkDeco(cx, cy); DECO.set(k, d); } return d; }
+/* chunks, their hillshade and obstacle images are kept and the ones not seen for longest are dropped a few at a time.
+   (It used to throw everything away at once, and the next frame had to remake the whole screen: a hitch while driving.) */
+let FRAMEN = 0; const DECO_MAX = 420;
+function getChunk(cx, cy){ const k = cx + ',' + cy; let d = DECO.get(k); if (!d){ if (DECO.size >= DECO_MAX) decoEvict(60); d = chunkDeco(cx, cy); DECO.set(k, d); } d.used = FRAMEN; return d; }
+function decoEvict(n){ const old = [...DECO].filter(e => e[1].used !== FRAMEN).sort((a, b) => (a[1].used || 0) - (b[1].used || 0)).slice(0, n); for (const [k, d] of old){ shaFree(d); DECO.delete(k); } }
+function cachesReset(){ for (const d of DECO.values()) shaFree(d); DECO.clear(); for (const sp of OSPR.values()) poolPut(sp.c); OSPR.clear(); }
 function eachChunk(x0, y0, x1, y1, fn){ for (let cy = Math.floor(y0 / CHUNK); cy <= Math.floor(y1 / CHUNK); cy++) for (let cx = Math.floor(x0 / CHUNK); cx <= Math.floor(x1 / CHUNK); cx++) fn(getChunk(cx, cy), cx * CHUNK, cy * CHUNK); }
 const shroomGrow = () => sstep(.12, .7, G.D);
 /* ===== TERRAIN: biomes, winding roads, obstacles and landmarks. All seeded by position, so the wasteland is the same every run. ===== */
@@ -2345,11 +2350,19 @@ function drawObs(c, o, night){ const P = (o.pal === 'c' ? OPALC : o.pal === 'f' 
     c.fillStyle = P.bone; c.strokeStyle = P.ink; c.lineWidth = 3; c.beginPath(); c.ellipse(195, 0, 46, 36, 0, 0, TAU); c.fill(); c.stroke();
     c.fillStyle = P.ink; c.beginPath(); c.ellipse(206, -14, 9, 7, 0, 0, TAU); c.ellipse(206, 14, 9, 7, 0, 0, TAU); c.fill(); for (let k = 0; k < 5; k++) c.fillRect(226 + k * 4, -8 + (k % 2) * 3, 2.5, 16 - (k % 2) * 6); } }
 const OSPR = new Map();
-function obsSprite(o, night){ const src = o.base || o, key = src.id + (night ? 'n' : 'd'); let sp = OSPR.get(key); if (sp && sp.rs === RS) return sp; if (OSPR.size > 260) OSPR.clear();
-  const q = o.base ? RS * 1.5 : RS, pad = 14, [b0, b1, b2, b3] = src.bb, w = b2 - b0 + pad * 2, h = b3 - b1 + pad * 2, cv = mkCanvas(w * q, h * q), c = cv.getContext('2d'); c.scale(q, q); c.translate(pad - b0, pad - b1); drawObs(c, src, night);
-  sp = { c: cv, x: b0 - pad, y: b1 - pad, w, h, rs: RS }; OSPR.set(key, sp); return sp; }
+/* obstacle images are recycled: a dropped one goes back to a pool by size (64px steps) and the next obstacle of that size is drawn into it.
+   Making a new image is the expensive part on phones, drawing into an existing one is cheap */
+const OSPR_MAX = 360, CPOOL = new Map(); let CPOOLN = 0, SPRMADE = 0;
+function poolGet(w, h){ const cw = Math.ceil(w / 64) * 64, ch = Math.ceil(h / 64) * 64, k = cw + 'x' + ch, a = CPOOL.get(k);
+  if (a && a.length){ CPOOLN--; const cv = a.pop(), c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cw, ch); return cv; } SPRMADE++; return mkCanvas(cw, ch); }
+function poolPut(cv){ if (CPOOLN >= 140){ cv.width = cv.height = 0; return; } const k = cv.width + 'x' + cv.height; let a = CPOOL.get(k); if (!a) CPOOL.set(k, a = []); a.push(cv); CPOOLN++; }
+function osprEvict(n){ const old = [...OSPR].filter(e => e[1].used !== FRAMEN).sort((a, b) => a[1].used - b[1].used).slice(0, n); for (const [k, sp] of old){ OSPR.delete(k); poolPut(sp.c); } }
+function obsSprite(o, night){ const src = o.base || o, key = src.id + (night ? 'n' : 'd'); let sp = OSPR.get(key); if (sp && sp.rs === RS){ sp.used = FRAMEN; return sp; }
+  if (sp){ OSPR.delete(key); poolPut(sp.c); } else if (OSPR.size >= OSPR_MAX) osprEvict(40);
+  const q = o.base ? RS * 1.5 : RS, pad = 14, [b0, b1, b2, b3] = src.bb, w = b2 - b0 + pad * 2, h = b3 - b1 + pad * 2, cv = poolGet(w * q, h * q), c = cv.getContext('2d'); c.save(); c.scale(q, q); c.translate(pad - b0, pad - b1); drawObs(c, src, night); c.restore();   // save/restore: a recycled image starts clean
+  sp = { c: cv, x: b0 - pad, y: b1 - pad, w, h, pw: Math.min(cv.width, Math.ceil(w * q)), ph: Math.min(cv.height, Math.ceil(h * q)), rs: RS, used: FRAMEN }; OSPR.set(key, sp); return sp; }
 function drawObstacles(x0, y0, x1, y1){ const night = G.D > .5;
-  eachChunk(x0 - 260, y0 - 260, x1 + 260, y1 + 260, d => { for (const o of d.obs){ if (o.dead || o.x + o.bb[2] < x0 || o.x + o.bb[0] > x1 || o.y + o.bb[3] < y0 || o.y + o.bb[1] > y1) continue; if (o.k === 'bldg'){ drawBldg(X, o, night); continue; } const sp = obsSprite(o, night), s = o.sc || 1; X.drawImage(sp.c, o.x + sp.x * s, o.y + sp.y * s, sp.w * s, sp.h * s); } }); }
+  eachChunk(x0 - 260, y0 - 260, x1 + 260, y1 + 260, d => { for (const o of d.obs){ if (o.dead || o.x + o.bb[2] < x0 || o.x + o.bb[0] > x1 || o.y + o.bb[3] < y0 || o.y + o.bb[1] > y1) continue; if (o.k === 'bldg'){ drawBldg(X, o, night); continue; } const sp = obsSprite(o, night), s = o.sc || 1; X.drawImage(sp.c, 0, 0, sp.pw, sp.ph, o.x + sp.x * s, o.y + sp.y * s, sp.w * s, sp.h * s); } }); }
 function drawRoads(x0, y0, x1, y1){ if (GRIDW()){ drawStreets(x0, y0, x1, y1); return; } const n = sstep(.05, .85, G.D), roads = [];
   for (let k = Math.floor((y0 - 1800) / ROAD_H); k <= Math.ceil((y1 - 1200) / ROAD_H); k++){ const pts = []; for (let x = Math.floor((x0 - 80) / 40) * 40; x <= x1 + 80; x += 40) pts.push([x, roadHy(k, x)]); if (pts.some(q => q[1] > y0 - 150 && q[1] < y1 + 150)) roads.push({ h: 1, k, pts }); }
   for (let k = Math.floor((x0 + 1600) / ROAD_V); k <= Math.ceil((x1 + 2200) / ROAD_V); k++){ const pts = []; for (let y = Math.floor((y0 - 80) / 40) * 40; y <= y1 + 80; y += 40) pts.push([roadVx(k, y), y]); if (pts.some(q => q[0] > x0 - 150 && q[0] < x1 + 150)) roads.push({ h: 0, k, pts }); }
@@ -3587,17 +3600,24 @@ function drawForestChunk(d, ox, oy, D, day){
   for (const p of d.pools) drawPool(ox + p[0], oy + p[1], p, D > .5);
   const Bs = OVL.bush[D > .5 ? 1 : 0], Ss = OVL.stump[D > .5 ? 1 : 0]; for (const [x, y, s, k] of d.bush) X.drawImage(k ? Ss : Bs, ox + x - 20 * s, oy + y - 20 * s, 40 * s, 40 * s); }
 /* hillshade: light from the top left plus a slight height tint, baked once per chunk into a 32x32 map and drawn scaled up */
-function shadeMap(d, cx, cy, night){ const key = night ? 'shN' : 'shD'; if (d[key]) return d[key];
-  const D = DRIVE, g = d.hg || chunkH(d, cx, cy), cv = mkCanvas(32, 32), c = cv.getContext('2d'), img = c.createImageData(32, 32), px = img.data, x0 = cx * CHUNK, y0 = cy * CHUNK;
+/* the maps live in one atlas of 34px slots (the map plus a copied 1px edge, so scaling up never blends in the neighbour) */
+const SHA = { cv: null, c: null, img: null, tmp: null, free: [] }, SHA_N = 32, SHA_S = 34;
+function shaFree(d){ for (const k of ['shD', 'shN']) if (d[k] !== undefined){ if (d[k] >= 0) SHA.free.push(d[k]); d[k] = undefined; } }
+function shadeMap(d, cx, cy, night){ const key = night ? 'shN' : 'shD'; if (d[key] !== undefined) return d[key];
+  if (!SHA.cv){ SHA.cv = mkCanvas(SHA_N * SHA_S, SHA_N * SHA_S); SHA.c = SHA.cv.getContext('2d'); SHA.img = SHA.c.createImageData(SHA_S, SHA_S); SHA.tmp = new Uint8ClampedArray(32 * 32 * 4); for (let i = SHA_N * SHA_N - 1; i >= 0; i--) SHA.free.push(i); }
+  if (!SHA.free.length) decoEvict(60); if (!SHA.free.length) return -1;
+  const D = DRIVE, g = d.hg || chunkH(d, cx, cy), px = SHA.tmp, x0 = cx * CHUNK, y0 = cy * CHUNK;
   const H = (i, j) => i >= 0 && i <= 32 && j >= 0 && j <= 32 ? g[j * 33 + i] : hRoad(x0 + i * 16, y0 + j * 16), Ll = Math.hypot(1, 1, 1.1), Lx = -1 / Ll, Ly = -1 / Ll, Lz = 1.1 / Ll;
   const lc = night ? [150, 230, 225] : D.hsLc, dc = night ? [0, 8, 14] : WORLD === 'forest' ? [16, 44, 40] : D.hsDc, k = night ? .5 : 1;
   for (let j = 0; j < 32; j++) for (let i = 0; i < 32; i++){ const nx = -(H(i + 1, j) - H(i - 1, j)) / 32 * D.hsE, ny = -(H(i, j + 1) - H(i, j - 1)) / 32 * D.hsE, nl = Math.hypot(nx, ny, 1);
     const v = ((nx * Lx + ny * Ly + Lz) / nl - Lz) * D.hsS + g[j * 33 + i] / 40 * D.hsT, o = (j * 32 + i) * 4, cl = v >= 0 ? lc : dc;
     px[o] = cl[0]; px[o + 1] = cl[1]; px[o + 2] = cl[2]; px[o + 3] = Math.min(255, Math.abs(v) * 255 * (v >= 0 ? D.hsL : D.hsD) * k); }
-  c.putImageData(img, 0, 0); return d[key] = cv; }
+  const q = SHA.img.data; for (let j = 0; j < SHA_S; j++){ const sj = Math.min(31, Math.max(0, j - 1)); for (let i = 0; i < SHA_S; i++){ const si = (sj * 32 + Math.min(31, Math.max(0, i - 1))) * 4, o = (j * SHA_S + i) * 4; q[o] = px[si]; q[o + 1] = px[si + 1]; q[o + 2] = px[si + 2]; q[o + 3] = px[si + 3]; } }
+  const s = SHA.free.pop(); SHA.c.putImageData(SHA.img, (s % SHA_N) * SHA_S, (s / SHA_N | 0) * SHA_S); return d[key] = s; }
+function drawShade(s, ox, oy){ if (s >= 0) X.drawImage(SHA.cv, (s % SHA_N) * SHA_S + 1, (s / SHA_N | 0) * SHA_S + 1, 32, 32, ox, oy, CHUNK, CHUNK); }
 function drawHillshade(x0, y0, x1, y1, D){ const n = sstep(.05, .85, D); X.imageSmoothingEnabled = true;
   for (let cy = Math.floor(y0 / CHUNK); cy <= Math.floor(y1 / CHUNK); cy++) for (let cx = Math.floor(x0 / CHUNK); cx <= Math.floor(x1 / CHUNK); cx++){ const d = getChunk(cx, cy), ox = cx * CHUNK - 8, oy = cy * CHUNK - 8;
-    if (n < .98){ X.globalAlpha = 1 - n; X.drawImage(shadeMap(d, cx, cy, false), ox, oy, CHUNK, CHUNK); } if (n > .02){ X.globalAlpha = n; X.drawImage(shadeMap(d, cx, cy, true), ox, oy, CHUNK, CHUNK); } }
+    if (n < .98){ X.globalAlpha = 1 - n; drawShade(shadeMap(d, cx, cy, false), ox, oy); } if (n > .02){ X.globalAlpha = n; drawShade(shadeMap(d, cx, cy, true), ox, oy); } }
   X.globalAlpha = 1; }
 function poolPath(x, y, p, k){ X.beginPath(); for (let i = 0; i < 40; i++){ const a = i / 40 * TAU, r = p[2] * k * poolW(p, a); i ? X.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r * p[4]) : X.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r * p[4]); } X.closePath(); }
 function drawPool(x, y, p, night){ const r = p[2];
@@ -3873,6 +3893,7 @@ const KMH = .6;   // px/s shown as km/h
 const WAVES = ['THE SLUDGE', 'FIRST BLOOD', 'HUSK MARCH', 'BLOAT SEASON', 'THE COLOSSUS', 'DRY HEAT', 'THE SUN GOES DOWN', 'DUSK', 'THE MARSH WAKES', 'NIGHT FALLS', 'SPORE BLOOM', 'THE DARK', 'DEEP NIGHT', 'NO SLEEP', 'FALSE DAWN'];
 
 /* ---- HUD ---- */
+const setW = (el, v) => { v = Math.round(v * 2) / 2; if (el._w !== v){ el._w = v; el.style.width = v + '%'; } }, setT = (el, v) => { v = String(v); if (el._t !== v){ el._t = v; el.textContent = v; } };
 const H = {}; let hudT = 0, wpSig = '', pvSig = '', waveIx = -1, waveT = 0;
 function hudInit(){ for (const id of ['hull', 'hullt', 'time', 'lvt', 'dbg', 'wp', 'pv', 'pilot', 'wave', 'wavet', 'garage', 'spd', 'spdt', 'scr']) H[id] = $('#h-' + id); H.scrn = $('#h-scr b'); H.xp = $('#h-xp i'); H.kills = $('#h-kills b'); H.radar = $('#radar');
   $('#h-pause').onclick = () => pauseGame(); { const b = $('#h-drift'), on = v => { IN.hbT = v; b.classList.toggle('on', v); }; b.addEventListener('pointerdown', e => { e.preventDefault(); on(true); }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, () => on(false)); }
@@ -3880,21 +3901,21 @@ function hudInit(){ for (const id of ['hull', 'hullt', 'time', 'lvt', 'dbg', 'wp
 function hudReset(){ wpSig = ''; pvSig = ''; waveIx = -1; H.wavet.classList.remove('on'); H.pilot.src = pilotImg(RUN.pilot, 2); H.radar.hidden = radarLv() < 2; document.body.classList.remove('night'); }
 function hudUpdate(dt){ { const b = $('#h-drift'), want = TOUCH && OPT.hb && G.state === 'play' && DRIVE.model !== 'legacy'; if (b.hidden === want) b.hidden = !want; if (!want) IN.hbT = false; }
   if ($('#hud').hidden) return;
-  H.hull.style.width = (PL.hp / PL.mhp * 100) + '%'; if (OV && E.on[OV.i]) $('#h-boss u').style.width = Math.max(0, E.hp[OV.i] / E.mhp[OV.i] * 100) + '%'; H.xp.style.width = (PL.xp / PL.next * 100) + '%';
-  { const sp = Math.hypot(PL.vx, PL.vy); H.spd.style.width = Math.min(100, sp / (VEH.st.speed * G.mod.speed * 1.15) * 100) + '%'; }
+  setW(H.hull, PL.hp / PL.mhp * 100); if (OV && E.on[OV.i]) setW($('#h-boss u'), Math.max(0, E.hp[OV.i] / E.mhp[OV.i] * 100)); setW(H.xp, PL.xp / PL.next * 100);
+  { const sp = Math.hypot(PL.vx, PL.vy); setW(H.spd, Math.min(100, sp / (VEH.st.speed * G.mod.speed * 1.15) * 100)); }
   if (waveT > 0 && (waveT -= dt) <= 0) H.wavet.classList.remove('on');
   hudT -= dt; if (hudT > 0) return; hudT = .1;
-  H.spdt.textContent = Math.round(Math.hypot(PL.vx, PL.vy) * KMH);
+  setT(H.spdt, Math.round(Math.hypot(PL.vx, PL.vy) * KMH));
   if (+H.scrn.textContent !== G.scrap){ H.scrn.textContent = G.scrap; H.scr.classList.remove('pop'); void H.scr.offsetWidth; H.scr.classList.add('pop'); }
   { const wi = Math.min(WAVES.length - 1, Math.floor(G.t / 60));
     // a short call when a new wave starts (on phones it is the only place the wave shows)
     if (wi !== waveIx && G.state === 'play' && !G.extract){ waveIx = wi; H.wavet.querySelector('span').textContent = G.D > .55 ? 'NIGHT' : 'WAVE ' + (wi + 1); H.wavet.querySelector('small').textContent = WAVES[wi]; H.wavet.classList.add('on'); waveT = 2.2; H.wave.classList.remove('pop'); void H.wave.offsetWidth; H.wave.classList.add('pop'); }
     const wt = `<small>${G.D > .55 ? 'NIGHT' : 'WAVE ' + String(wi + 1).padStart(2, '0')}</small><span>${G.extract ? 'GET TO THE DROPSHIP' : WAVES[wi]}</span>`; if (H.wave.innerHTML !== wt) H.wave.innerHTML = wt; }
-  H.garage.hidden = !VEH.stash.length; if (VEH.stash.length) H.garage.querySelector('small').textContent = VEH.stash.length;
+  if (H.garage.hidden !== !VEH.stash.length) H.garage.hidden = !VEH.stash.length; if (VEH.stash.length) setT(H.garage.querySelector('small'), VEH.stash.length);
   document.body.classList.toggle('night', G.D > .55);
-  H.hullt.textContent = Math.ceil(PL.hp) + '/' + PL.mhp;
-  H.time.textContent = fmtTime(G.t); H.lvt.textContent = PL.lvl; H.kills.textContent = fmtNum(G.kills);
-  H.dbg.hidden = !OPT.fps; if (OPT.fps) H.dbg.innerHTML = `ENEMIES ${fmtNum(E.count)} · ON SCREEN ${fmtNum(G.visible || 0)}<br>FPS ${Math.round(FPS)} · ZOOM ${ZOOM.toFixed(2)}`;
+  setT(H.hullt, Math.ceil(PL.hp) + '/' + PL.mhp);
+  setT(H.time, fmtTime(G.t)); setT(H.lvt, PL.lvl); setT(H.kills, fmtNum(G.kills));
+  if (H.dbg.hidden !== !OPT.fps) H.dbg.hidden = !OPT.fps; if (OPT.fps){ const t = `ENEMIES ${fmtNum(E.count)} · ON SCREEN ${fmtNum(G.visible || 0)}<br>FPS ${Math.round(FPS)} · SLOWEST ${Math.round(WORSTSHOW)} MS`; if (H.dbg._t !== t){ H.dbg._t = t; H.dbg.innerHTML = t; } }
   const sig = Object.keys(VEH.st.wp).map(k => k + (G.wl[k] || 1)).join(',') + (G.D > .55) + Object.keys(G.evo || {}).join();
   if (sig !== wpSig){ wpSig = sig; const ks = Object.keys(VEH.st.wp), col = G.D > .55 ? C.MINT : C.SUN; H.wp.innerHTML = Array.from({ length: 6 }, (_, i) => { const k = ks[i]; if (!k) return '<div class="e"></div>';
       const ev = evoOf(k); return `<div title="${ev ? EVO[ev].name : WPN[k].name}" ${ev ? `class="ev" style="--ec:${EVO[ev].col}"` : ''}>${icon(WPN[k].icon, ev ? EVO[ev].col : col, 18)}<b>${ev ? '★' : G.wl[k] || 1}</b></div>`; }).join(''); }
@@ -4627,12 +4648,28 @@ function wsRefresh(){ const cr = workshopCredits(), used = wsUsed(), el = $('#ws
   bindFit(); $('#bd-msg').textContent = BD.msg; bdDraw(); }
 /* ===== BOOT + MAIN LOOP ===== */
 let FPS = 60, lastT = performance.now();
+/* loading the world ahead of the car: the chunks just off screen, more of them in the direction you drive, get their hillshade
+   and obstacle images made a few per frame (at most ~2 ms), nearest first. By the time they scroll in there is nothing left to make */
+function prewarm(){ if (G.state !== 'play' || !RUN) return; const t0 = performance.now(), hw = VW / 2 / ZOOM + 260, hh = VH / 2 / ZOOM + 260, lx = PL.vx * .9, ly = PL.vy * .9;
+  const X0 = cam.x - hw + Math.min(0, lx), X1 = cam.x + hw + Math.max(0, lx), Y0 = cam.y - hh + Math.min(0, ly), Y1 = cam.y + hh + Math.max(0, ly);
+  const D = G.D, n = sstep(.05, .85, D), night = D > .5, dusk = Math.abs(D - .5) < .1, hs = DRIVE.hillshade && !GRIDW(), sig = RS + '|' + night + dusk + hs + (n < .98) + (n > .02);
+  const px = PL.x + lx, py = PL.y + ly, list = [];
+  for (let cy = Math.floor(Y0 / CHUNK); cy <= Math.floor(Y1 / CHUNK); cy++) for (let cx = Math.floor(X0 / CHUNK); cx <= Math.floor(X1 / CHUNK); cx++){ const d = DECO.get(cx + ',' + cy); if (!d || d.warm !== sig) list.push([(cx + .5) * CHUNK - px, (cy + .5) * CHUNK - py, cx, cy]); }
+  list.sort((a, b) => a[0] * a[0] + a[1] * a[1] - b[0] * b[0] - b[1] * b[1]);
+  let sprites = 0, maps = 0; const key = o => (o.base || o).id;
+  for (const [, , cx, cy] of list){ const d = getChunk(cx, cy);
+    if (hs){ for (const nt of [false, true]){ if (nt ? n <= .02 : n >= .98) continue; if (d[nt ? 'shN' : 'shD'] === undefined){ if (maps >= 4) return; shadeMap(d, cx, cy, nt); maps++; } } }
+    for (const o of d.obs){ if (o.dead || o.k === 'bldg') continue; for (const nt of dusk ? [night, !night] : [night]){ const sp = OSPR.get(key(o) + (nt ? 'n' : 'd')); if (sp && sp.rs === RS){ sp.used = FRAMEN; continue; } if (sprites >= 2) return; obsSprite(o, nt); sprites++; }
+      if (performance.now() - t0 > 2) return; }
+    d.warm = sig; if (performance.now() - t0 > 2) return; } }
+let WORST = 0, WORSTSHOW = 0, WORSTT = 0;
 function frame(now){
+  const raw = now - lastT; if (raw > WORST) WORST = raw; if (now - WORSTT > 2000){ WORSTSHOW = WORST; WORST = 0; WORSTT = now; } FRAMEN++;
   const dt = Math.min(.05, Math.max(0, (now - lastT) / 1000)); lastT = now; FDT = dt || FDT;
   if (dt > 0) FPS = lerp(FPS, 1 / dt, .05);
   if (G.state === 'play') step(dt); else if (G.state === 'extract') cutUpdate(dt); else if (G.state === 'rift') riftCutUpdate(dt); else if (G.state === 'dying') dieUpdate(dt);
   if (VEH.dirty && G.state !== 'build' && VEH.v && ['play', 'pause', 'levelup', 'crate', 'over', 'dying'].includes(G.state)) bakeVehicle(RS);
-  render(now); hudUpdate(dt);
+  render(now); prewarm(); hudUpdate(dt);
   requestAnimationFrame(frame);
 }
 function boot(){
@@ -4651,7 +4688,7 @@ function boot(){
   requestAnimationFrame(frame);
 }
 window.HFT = { getChunk, roadHy, roadDist, terrainAt, OBS: () => OBS, biomeAt, mudAt, heightAt, slopeAt, hRaw, cam };
-window.HF = { silentWav, edgeArrows, fairPick, crateScrap, slotPay, CTIER, get SLOT(){ return SLOT; }, carRec, openEnding, endSkip, riftUpdate, get EN(){ return EN; }, kitFor, VATS: () => VATS, vatHurt, vatsArea, FIT, fitWhy, finderSt, openLinP, payRespect, openWorlds, endRun, showScreen, openGarage, setWorld, getChunk, W: () => WORLD, OBSL: () => OBS, cpt, worldOpen, curWorld, WORLDS, obsHit, DRIVE, dWt, PA, DN: () => DN, makeOffer, cardInfo, pickR, STATC, TIRE, PR, ETYPE, spawnPoint, damagePlayer, shellCells, ARM, plateMax, canPlace, SCRAPV, dropScrap, SCRAP: () => SCRAP, DRUMS: () => DRUMS, migrateMarks, TJ, applyCard, hurtEnemy, inputDir, inputTick, yardOdds, prestUp, openOptions, gameOver, keyCar, RUTS: () => RUTS, TRAIL: () => TRAIL, G, PL, E, VEH, GM, OPT, M, AU, IN, BD, RUN: () => RUN, CRATES: () => CRATES, LG, newRun, step, spawnEnemy, vehCompute, bakeVehicle, openGarage, closeGarage, openCrate, openLevelUp, pickCard, takeMod, bdClick, rotateHeld,
+window.HF = { DECO, OSPR, SHA, CPOOL, get SPRMADE(){ return SPRMADE; }, get FRAMEN(){ return FRAMEN; }, silentWav, edgeArrows, fairPick, crateScrap, slotPay, CTIER, get SLOT(){ return SLOT; }, carRec, openEnding, endSkip, riftUpdate, get EN(){ return EN; }, kitFor, VATS: () => VATS, vatHurt, vatsArea, FIT, fitWhy, finderSt, openLinP, payRespect, openWorlds, endRun, showScreen, openGarage, setWorld, getChunk, W: () => WORLD, OBSL: () => OBS, cpt, worldOpen, curWorld, WORLDS, obsHit, DRIVE, dWt, PA, DN: () => DN, makeOffer, cardInfo, pickR, STATC, TIRE, PR, ETYPE, spawnPoint, damagePlayer, shellCells, ARM, plateMax, canPlace, SCRAPV, dropScrap, SCRAP: () => SCRAP, DRUMS: () => DRUMS, migrateMarks, TJ, applyCard, hurtEnemy, inputDir, inputTick, yardOdds, prestUp, openOptions, gameOver, keyCar, RUTS: () => RUTS, TRAIL: () => TRAIL, G, PL, E, VEH, GM, OPT, M, AU, IN, BD, RUN: () => RUN, CRATES: () => CRATES, LG, newRun, step, spawnEnemy, vehCompute, bakeVehicle, openGarage, closeGarage, openCrate, openLevelUp, pickCard, takeMod, bdClick, rotateHeld,
   render, resize, crateOffer, makeOffer, MOD, placeMod, liftMod, canPlace, newMod, gainXp, damagePlayer, pauseGame, openHub, openYard, openShop, openUnl, openLin, openWs, startFromYard, startVet, genVehicle, genPilot,
   rollYard, setupVehicle, autoPlace, skipCrate, openWorlds, renderLevelUp, endRun, prestigeStay, prestigeRetire, checkAch, saveMeta, resetMeta, metaFx, lightBuild, canSee, litAt, CHASSIS, SPECIES, ETYPE, buySpecies, buyShop, wsClick, gameOver, resumePlay,
   get FPS(){ return FPS; }, get RS(){ return RS; }, get ZOOM(){ return ZOOM; }, spawnOverseer, get OV(){ return OV; }, get EB(){ return EB; }, TH, bdDraw, openDev, openEvo, fuseEvo, evoReady, EVO };
