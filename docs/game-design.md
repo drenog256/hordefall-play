@@ -1,6 +1,6 @@
 # HORDEFALL: game design notes
 
-State of version 0.12.2. These notes describe what the game does and why. The exact numbers live in `index.html`; the names in `code` point to them.
+State of version 0.12.3. These notes describe what the game does and why. The exact numbers live in `index.html`; the names in `code` point to them.
 
 ## The feel we are after
 
@@ -17,7 +17,7 @@ HORDEFALL shares its world with VATBORN. The seedship Ω-7 drifts between the st
 
 - **15 minutes** (`RUN_END = 900`). One wave per minute, each with a name (`WAVES`). On phones a short call announces each wave.
 - **Day and night.** Dusk starts at 06:00 and full night falls at 09:00, both 30 s earlier per heat level. At night aimed weapons only hit what is lit: headlights, flares, glowing spores, acid, burning oil drums.
-- **Vat colossi** arrive at 04:00, 08:00 and 12:00 (`COLOSSI`). Each drops a hoard crate, scrap and, half the time, a Brood Egg (always from 11:30 on). On the seedship the Overseer wakes at 10:00 instead of the third colossus.
+- **Vat colossi** arrive at 04:00, 08:00 and 12:00 (`COLOSSI`). Each drops a hoard crate, scrap and, half the time, a Brood Egg (always from 11:30 on). On the seedship the Overseer wakes at 10:00 instead of the third colossus. Health 3,400 × 0.6 × `G.hpMul` × 1, 0.85 and 0.7 for the first, second and third (about 5.3k, 9.5k and 13.8k in the wastes), so every colossus stays below the Overseer. Damage 24 × `G.dmgMul`; every 3.3 s within 720 px it stomps a shock ring out to 330 px (90% of its damage) and three sludgelings crawl out. Until 0.12.2 each colossus had +90% health on top of the horde's growth, so the third had about 73k, five times the Overseer.
 - **Extraction.** At 15:00 a dropship lands nearby (6 s), then you hold 3 s in its zone; the FASTER EXTRACTION upgrade (`SHOP.fastx`, 3 levels, opens with the first extraction) runs both +25% per level (`G.extSpd`). Drive into its zone and hold on to be lifted out. A survivor can then stay in service (veteran star, higher rank, more heat) or retire (heirloom trait for the next scrapyard roll, prestige for the race).
 - **The end** (`riftUpdate`, `openEnding`, `drawBeach`): no dropship comes to the seedship. When the Overseer dies there, a rift tears open where it fell. It swallows the horde, pulls the machine in (no damage from then on) and drops the pilot on a beach somewhere no one has been: green headland with tree ferns and a pohutukawa, snowy alps, a sea stack, a turquoise bay at golden hour. A few lines fade in, then the credits roll slowly (the crew get random job titles each time), then the results show AT PEACE. Hidden achievement AT PEACE (+2 Brood Eggs).
 - **After a run** the results lead back to the menu (ENTER); the scrapyard is a second button (Y). Every menu screen has a big BACK TO THE MENU button, and the scrap counter opens the upgrades.

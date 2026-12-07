@@ -2,6 +2,12 @@
 
 All notable changes to HORDEFALL. Play the latest version at https://drenog256.github.io/hordefall-play/
 
+## 0.12.3 (2026-12-07)
+
+- **Vat colossi are much weaker.** Their health grew twice: with the horde over the run and again by +90% per colossus, so the second had twice and the third almost five times the Overseer's health. Now they only grow with the horde, and later ones get a smaller share: about 5,300, 9,500 and 13,800 health in the wastes (before 10,100, 31,300 and 72,800). Every colossus is now weaker than the Overseer.
+- **Colossus stomps and hits do 20% less damage** (24 instead of 30, the Overseer has 26).
+- **Credits:** Teebeidl, Der Onkel, Das Ghetto, Bank am Fluss and RPP join the crew.
+
 ## 0.12.2 (2026-12-07)
 
 - **Fixed: no music, only clicking.** Since 0.12.0 the ticking fuse of the powder keg had the same name in the sound code as the music clock. The fuse won, so the game clicked every few hundredths of a second instead of playing its music. The music and the world sounds are back, and the fuse still ticks.

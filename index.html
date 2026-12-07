@@ -445,7 +445,7 @@ body.touch .bd-tools{display:flex}
 'use strict';
 {
 /* ===== CORE: constants, palette, helpers, shuffle bags, options, input ===== */
-const VERSION = '0.12.2';
+const VERSION = '0.12.3';
 /* Sunset Wasteland by day, Glowmarsh by night. INK is the outline colour of everything drawn. */
 const C = { INK: '#2a1033', SAND: '#f2b66e', DUNE: '#d97a5c', SUN: '#ffe36a', ROSE: '#ff4f6d', AMBER: '#ffb347', TEAL: '#1fd1c1', ORNG: '#ff8a3d', CREAM: '#fff4e0',
   MINT: '#5effc8', VIOL: '#b48cff', FIRE: '#e6ff7a', ACID: '#86f05a', RD: '#ff3b3b', STEEL: '#9aa0a6', NIGHT: '#04131a', PINK: '#ff9ad8' };
@@ -965,7 +965,7 @@ const ETYPE = [
   { id: 'husk', name: 'HUSK', k: 'husk', sc: .86, hp: 44, spd: 56, rad: 12, dmg: 9, xp: 5, mass: 2 },
   { id: 'bloat', name: 'BLOAT', k: 'bloat', sc: .85, hp: 66, spd: 42, rad: 14, dmg: 7, xp: 6, mass: 2.5, split: 3 },
   { id: 'troll', name: 'BOG TROLL', k: 'troll', sc: .62, hp: 196, spd: 40, rad: 19, dmg: 15, xp: 14, mass: 5, regen: 4 },
-  { id: 'colossus', name: 'VAT COLOSSUS', k: 'colossus', sc: .7, hp: 3400, spd: 33, rad: 42, dmg: 30, xp: 80, mass: 60, boss: true },
+  { id: 'colossus', name: 'VAT COLOSSUS', k: 'colossus', sc: .7, hp: 3400, spd: 33, rad: 42, dmg: 24, xp: 80, mass: 60, boss: true },
   { id: 'drop', name: 'DROPLET', k: 'sludge', sc: .5, hp: 10, spd: 86, rad: 7, dmg: 4, xp: 1, mass: .6 },
   { id: 'spore', name: 'SPORELING', k: 'spore', sc: .86, hp: 43, spd: 52, rad: 12, dmg: 7, xp: 5, mass: 1.6, glow: true },
   // 7..12: world types. lunge: dashes in when close. ranged: keeps its distance and shoots. fly: over everything. armor: shrugs off a share of every hit unless it burns
@@ -3253,10 +3253,12 @@ function directorUpdate(dt){
     for (let k = 0; k < n; k++){ const a = k / n * TAU, r = G.viewR * .95 + rr(-20, 20), [sx, sy] = freeSpot(PL.x + Math.cos(a) * r, PL.y + Math.sin(a) * r, 14); spawnEnemy(type, sx, sy); }
     banner('SURROUNDED!', C.ROSE); }
   if (t >= G.nextSupply){ G.nextSupply = t + 180; const a = rnd() * TAU, r = rr(420, 620); dropCrate(PL.x + Math.cos(a) * r, PL.y + Math.sin(a) * r, 'supply'); banner('SUPPLY DROP', C.SUN); }
+  /* colossus hull: the horde's HP growth already climbs steeply with time, so later colossi get a smaller share of it (1, .85, .7)
+     and every one stays below the Overseer's (0.12.3; before, +90% per colossus on top made the third ~5x the Overseer) */
   const gt = WORLD === 'ship' && G.giantIx >= 2 ? undefined : COLOSSI[G.giantIx];   // on the seedship the Overseer takes the third colossus' place
   if (WORLD === 'ship' && !G.ovDone && !OV){ if (t >= G.ovAt - 6 && !G.ovWarn){ G.ovWarn = true; warn(true); AU.ovWake(); banner('SOMETHING OPENS ITS EYE', '#e04dff'); } if (t >= G.ovAt) spawnOverseer(); }
   if (gt !== undefined){ if (t >= gt - 5 && G.warned !== G.giantIx){ G.warned = G.giantIx; warn(true); AU.warn(); }
-    if (t >= gt){ G.giantIx++; const [x, y] = spawnPoint(); const i = spawnEnemy(4, x, y); if (i >= 0){ E.hp[i] = E.mhp[i] = ETYPE[4].hp * (1 + G.giantIx * .9) * G.hpMul * .6; } G.bossAlive++; warn(false); } }
+    if (t >= gt){ G.giantIx++; const [x, y] = spawnPoint(); const i = spawnEnemy(4, x, y); if (i >= 0){ E.hp[i] = E.mhp[i] = ETYPE[4].hp * (1.15 - G.giantIx * .15) * G.hpMul * .6; } G.bossAlive++; warn(false); } }
   if (G.phase === 0 && t >= G.dusk0){ G.phase = 1; banner('THE SUN GOES DOWN', C.AMBER); }
   if (G.phase === 1 && t >= G.nightAt - 20){ G.phase = 2; banner('NIGHT FALLS · YOU ONLY SEE WHAT YOUR LIGHTS HIT', C.MINT); AU.night(); }
   if (G.phase === 2 && t >= RUN_END - 40){ G.phase = 3; banner(WORLD === 'ship' ? 'NO DROPSHIP COMES HERE · ONLY THROUGH THE EYE' : 'FALSE DAWN · HOLD ON', C.PINK); }
