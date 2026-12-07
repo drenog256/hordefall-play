@@ -2,6 +2,16 @@
 
 All notable changes to HORDEFALL. Play the latest version at https://drenog256.github.io/hordefall-play/
 
+## 0.10.1 (2026-12-07)
+
+- **Start screen**, as in VATBORN: a short boot log while the game loads, then TAP TO START (or click / any key). Browsers only allow sound after a tap, so that tap now starts the menu music right away, instead of the first button you happen to press.
+- **iPhone silent switch:** while the game's sound is on, the music and effects play even with the switch on silent, on every iOS version (the playback request, plus a silent loop for older iOS and home-screen apps). Mute the game, or turn music off with the effects at zero, and the switch rules again and other apps' music is left alone.
+- **Sound button in the main menu**, at the top next to the scrap counter. M still works on a keyboard.
+- **Damage numbers** are on by default, and switched on once for everyone (Options turns them off again).
+- **Crate arrows** at the screen edge are always there now, not only with Radar I, and half see-through so they don't pull the eye. Radar I adds arrows to bosses and the Scrap Finder's ping, with distances.
+- **New upgrade: FASTER EXTRACTION**, 3 levels, opens with your first extraction. Each level makes the dropship land and lift you off 25% faster (9 s → 7.2 → 6 → 5.1 s).
+- Fix: the scrap counter in the main menu could not be tapped (the title lay over it).
+
 ## 0.10.0 (2026-12-07)
 
 ### Crates are slot machines

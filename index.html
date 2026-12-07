@@ -49,6 +49,14 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .prest .pxp{width:120px;height:8px;background:rgba(255,255,255,.14);transform:skewX(-20deg)}.prest .pxp u{display:block;height:100%;background:var(--sun)}
 .prest .odds{display:flex;width:150px;height:8px;transform:skewX(-20deg);outline:2px solid var(--ink)}.prest .odds i{display:block;height:100%}
 .cur i{font-style:normal;color:var(--sun)}
+.boot{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 62%,rgba(42,16,51,.7),rgba(10,3,18,.97) 75%);transition:opacity .5s;overflow-y:auto;cursor:pointer;user-select:none;-webkit-user-select:none}
+.boot.off{opacity:0;pointer-events:none}.boot-in{width:min(620px,100%);display:flex;flex-direction:column;gap:16px}
+.boot pre{margin:0;color:#c9b48a;font:600 14px/1.5 ui-monospace,Menlo,Consolas,monospace;min-height:9em;white-space:pre-wrap}
+.boot .logo{text-align:center}.boot-bar{height:10px;border:2px solid var(--amber);background:#12061c;transform:skewX(-12deg)}.boot-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sun),var(--rose));transition:width .18s}
+.boot-go{align-self:center;min-width:270px;min-height:54px;font-size:18px;animation:bpulse 1.5s ease-in-out infinite}.boot-go[hidden]{display:none}@keyframes bpulse{50%{transform:skewX(-8deg) scale(1.05)}}
+.boot-note{margin:0;text-align:center;font:600 11px var(--fm);letter-spacing:.12em;opacity:.65}
+@media (max-height:520px){.boot pre{font-size:12px;min-height:0}.boot-in{gap:10px}}
+.hub-snd{cursor:pointer;color:var(--cream);font-size:13px;padding:2px 10px 2px 6px;gap:4px}.hub-snd svg{width:20px;height:20px}.hub-snd b{font-weight:400}.hub-snd.off{border-color:var(--rose);color:#ff8a9a}
 .cur-s{font-size:13px;padding:4px 10px;cursor:pointer;color:var(--cream);border-width:2px}.cur-s:hover{background:rgba(255,179,71,.22)}
 .btn.bk{min-height:46px;padding:0 22px;font-size:15px}.hdr .btn.bk{align-self:center}
 </style></head><body>
@@ -148,7 +156,7 @@ body.night #h-clock b{background:linear-gradient(180deg,#fff,var(--mint));-webki
 <div id="scr-yard" class="scr" hidden></div>
 <div id="scr-worlds" class="scr" hidden></div>
 <div id="scr-dev" class="scr" hidden></div>
-<div id="scr-about" class="scr" hidden></div><div id="scr-end" class="scr" hidden></div><div id="endflash"></div>
+<div id="scr-about" class="scr" hidden></div><div id="scr-end" class="scr" hidden></div><div id="boot" class="boot" hidden></div><div id="endflash"></div>
 <div id="scr-shop" class="scr" hidden></div>
 <div id="scr-unl" class="scr" hidden></div>
 <div id="scr-lin" class="scr" hidden></div>
@@ -273,7 +281,7 @@ body.touch .bd-tools{display:flex}
 .hub-l button:hover,.hub-l button.on{background:linear-gradient(90deg,var(--sun),var(--rose));color:var(--ink);transform:translateX(6px)}
 .hub-l button:hover small,.hub-l button.on small{color:var(--ink)}
 .hub-l button.lock{opacity:.5}
-.hub-curs{position:absolute;right:max(clamp(16px,4vw,48px),var(--sr));top:max(26px,var(--st));display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.hub-curs{position:absolute;z-index:3;right:max(clamp(16px,4vw,48px),var(--sr));top:max(26px,var(--st));display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
 .hub-best{margin-top:18px;font:italic 26px var(--fa);color:var(--sun);filter:drop-shadow(2px 2px 0 var(--ink))}
 .hub-best small{font:700 11px var(--fm);color:var(--cream);margin-left:10px;letter-spacing:.1em;font-style:normal}
 .hub-note{position:absolute;right:max(clamp(16px,4vw,48px),var(--sr));bottom:max(30px,var(--sb));width:min(330px,40vw);padding:12px 14px;font-size:12px;line-height:1.6}
@@ -393,7 +401,7 @@ body.touch .bd-tools{display:flex}
 'use strict';
 {
 /* ===== CORE: constants, palette, helpers, shuffle bags, options, input ===== */
-const VERSION = '0.10.0';
+const VERSION = '0.10.1';
 /* Sunset Wasteland by day, Glowmarsh by night. INK is the outline colour of everything drawn. */
 const C = { INK: '#2a1033', SAND: '#f2b66e', DUNE: '#d97a5c', SUN: '#ffe36a', ROSE: '#ff4f6d', AMBER: '#ffb347', TEAL: '#1fd1c1', ORNG: '#ff8a3d', CREAM: '#fff4e0',
   MINT: '#5effc8', VIOL: '#b48cff', FIRE: '#e6ff7a', ACID: '#86f05a', RD: '#ff3b3b', STEEL: '#9aa0a6', NIGHT: '#04131a', PINK: '#ff9ad8' };
@@ -432,10 +440,14 @@ class Bag {
 
 /* options live in their own storage key so a save reset keeps them */
 const OPT_KEY = 'hordefall.opt';
-const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), SILENT = 'data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const ECAP = TOUCH ? 1500 : 3000;   // the most enemies at once. Not an option: the game decides
-const OPT = { music: .6, sfx: .7, fps: false, shake: true, dmgNums: false, mute: false, musicOn: true, ov: 3, keys: 'car' };
-function loadOpt(){ try { const s = JSON.parse(localStorage.getItem(OPT_KEY) || '{}'); if ((s.ov || 0) < 3){ delete s.dmgNums; s.ov = 3; } delete s.cap; Object.assign(OPT, s); } catch (e) {} }
+const OPT = { music: .6, sfx: .7, fps: false, shake: true, dmgNums: true, mute: false, musicOn: true, ov: 4, keys: 'car' };
+/* one second of silence as a WAV (8 kHz, 8-bit), for the iPhone's silent-switch workaround */
+function silentWav(sec = 1, rate = 8000){ const n = Math.round(sec * rate), b = new ArrayBuffer(44 + n), v = new DataView(b), s = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+  s(0, 'RIFF'); v.setUint32(4, 36 + n, true); s(8, 'WAVE'); s(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true); v.setUint32(28, rate, true);
+  v.setUint16(32, 1, true); v.setUint16(34, 8, true); s(36, 'data'); v.setUint32(40, n, true); new Uint8Array(b, 44).fill(128); return URL.createObjectURL(new Blob([b], { type: 'audio/wav' })); }
+function loadOpt(){ try { const s = JSON.parse(localStorage.getItem(OPT_KEY) || '{}'); if ((s.ov || 0) < 4){ delete s.dmgNums; s.ov = 4; }   /* 0.10.1: damage numbers on for everyone once */ delete s.cap; Object.assign(OPT, s); } catch (e) {} }
 function saveOpt(){ try { localStorage.setItem(OPT_KEY, JSON.stringify(OPT)); } catch (e) {} }
 
 /* ---- input ---- */
@@ -1253,11 +1265,16 @@ const AU = {
     this.noiseHit(t + 1.75, 'lowpass', 1200, .5, .45, .8, this.sfx);
     setTimeout(() => { if (!this.ctx) return; this.tone('sine', 70, 30, .8, .6); [50, 57, 62, 65, 69].forEach((n, i) => { const o = ctx.createOscillator(), g = ctx.createGain(), s = ctx.currentTime + i * .05; o.type = 'triangle'; o.frequency.value = mtof(n); g.gain.setValueAtTime(.0001, s); g.gain.linearRampToValueAtTime(.07, s + .05); g.gain.exponentialRampToValueAtTime(.0008, s + 2.4); o.connect(g); g.connect(this.sfx); g.connect(this.rev); o.start(s); o.stop(s + 2.5); }); }, 1750); },
   heart(){ if (!this.ok('heart', .3)) return; const ctx = this.ctx, t = ctx.currentTime; for (const [dt, v] of [[0, .55], [.17, .35]]){ const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(64, t + dt); o.frequency.exponentialRampToValueAtTime(36, t + dt + .15); g.gain.setValueAtTime(v, t + dt); g.gain.exponentialRampToValueAtTime(.001, t + dt + .22); o.connect(g); g.connect(this.sfx); o.start(t + dt); o.stop(t + dt + .25); } },
-  /* iPhone: web audio follows the silent switch unless the page asks for playback. Newer iOS has an API for it; older ones need a silent looping <audio> */
-  session(){ const want = OPT.mute ? 'ambient' : 'playback';
-    try { if (navigator.audioSession){ if (navigator.audioSession.type !== want) navigator.audioSession.type = want; return; } } catch (e) {}
-    if (!IOS) return; if (!this.silentEl){ const a = this.silentEl = document.createElement('audio'); a.setAttribute('playsinline', ''); a.setAttribute('x-webkit-airplay', 'deny'); a.loop = true; a.preload = 'auto'; a.src = SILENT; }
-    if (OPT.mute || document.hidden) this.silentEl.pause(); else if (this.silentEl.paused) this.silentEl.play().catch(() => {}); },
+  /* iPhone: web audio follows the silent switch unless the page plays as media. While the game's sound is on we ask for "playback"
+     (the iOS 17+ API) and also keep a silent <audio> loop running (older iOS, and home-screen apps where the API alone is not enough).
+     Only the game's own switches turn it off: muted, or music off with the effects at zero. Then it is "ambient" again, the silent switch
+     rules and other apps' music is left alone */
+  soundOn(){ return !OPT.mute && (OPT.musicOn || OPT.sfx > 0); },
+  session(){ const on = this.soundOn(), want = on ? 'playback' : 'ambient';
+    try { if (navigator.audioSession && navigator.audioSession.type !== want) navigator.audioSession.type = want; } catch (e) {}
+    if (!IOS) return; if (!this.silentEl){ const a = this.silentEl = document.createElement('audio'); a.setAttribute('playsinline', ''); a.setAttribute('x-webkit-airplay', 'deny'); a.loop = true; a.preload = 'auto'; a.src = silentWav(); }
+    if (!on || document.hidden) this.silentEl.pause(); else if (this.silentEl.paused) this.silentEl.play().catch(() => {}); },
+  boot(){ if (!this.ctx) return; this.tone('sine', 40, 160, .9, .18); [0, 1, 2, 3, 4].forEach(i => setTimeout(() => this.ctx && this.tone('square', 1200 + i * 200, 1200 + i * 200, .03, .03), 500 + i * 70)); },
   musLevel(){ return OPT.musicOn ? OPT.music * (this.ducked ? .35 : .8) : 0; },
   setVol(){ if (!this.ctx) return; const t = this.ctx.currentTime;
     this.master.gain.cancelScheduledValues(t); this.master.gain.setTargetAtTime(OPT.mute ? 0 : .9, t, .03);
@@ -2579,7 +2596,7 @@ function newRun(cfg){
     rerolls: (M.unl.reroll ? 1 + S.rerolls : 0) + VEH.st.rerolls, banish: M.unl.banish ? 1 : 0, banned: new Set(), banMode: false, pendingLv: 0,
     crates: 0, installs: 0, sinceEpic: 0, rarBag: new Bag([[0, 6], [1, 3], [2, 1]]), ocBag: new Bag([['n', 7], ['r', 3]]), lastOffer: [], held: null, drones: null, plow: null, droneA: 0,
     searchA: -Math.PI / 2, searchTo: 0, searchT: 0, flareT: 3, modBag: buildModBag(), stress: !!cfg.stress, shake: 0, win: false, redT: 0, D: 0, heat, dusk0: 360 - 30 * heat, nightAt: 540 - 30 * heat,
-    maxCombo: 0, revive: S.revive, reviveUsed: false, phase: 0, xpGot: 0, extract: null, cut: null,
+    maxCombo: 0, revive: S.revive, reviveUsed: false, extSpd: S.ext, phase: 0, xpGot: 0, extract: null, cut: null,
     ultra: !cfg.stress && !!(M.mutOn && M.mutOn.ultra && M.unl.m_ultra), hunted: !cfg.stress && !!(M.mutOn && M.mutOn.hunted && M.unl.m_hunted) });
   for (const k in VEH.st.wp) G.wl[k] = 1;
   if (M.dev && M.dev.t0 && !cfg.stress) devSkip(M.dev.t0);
@@ -3309,9 +3326,10 @@ const SHOP = {
   bench:   { name: 'WORKSHOP BENCH', icon: 'wrench', max: 3, base: 100, need: 'workshop', txt: l => `${workshopCredits(l)} workshop credits`, fx: () => {} },
   tow:     { name: 'TOW CRATE', icon: 'box', max: 4, base: 70, txt: l => l >= 4 ? 'A built-in trunk: 4×3, nothing can reach it' : `Stash crate ${TOWD[l][0]}×${TOWD[l][1]}, ${TOWD[l][2]} hp`, fx: () => {} },
   revive:  { name: 'SECOND WIND', icon: 'heart', max: 1, base: 600, need: 'night', txt: () => 'Come back once per run with half hull', fx: (S, l) => S.revive = l > 0 },
+  fastx:   { name: 'FASTER EXTRACTION', icon: 'wing', max: 3, base: 220, need: 'w_city', txt: l => `+${l * 25}% extraction speed`, fx: (S, l) => S.ext = 1 + .25 * l },
 };
 const shopPrice = k => Math.round(SHOP[k].base * (1 + (M.shop[k] || 0)) * (1 + .1 * (M.bought || 0)));
-function metaFx(){ const S = { hull: 0, plating: 0, regen: 0, dmg: 0, cd: 1, spd: 0, acc: 0, magnet: 0, light: 0, luck: 0, greed: 0, rerolls: 0, revive: false };
+function metaFx(){ const S = { hull: 0, plating: 0, regen: 0, dmg: 0, cd: 1, spd: 0, acc: 0, magnet: 0, light: 0, luck: 0, greed: 0, rerolls: 0, revive: false, ext: 1 };
   for (const k in SHOP){ const l = M.shop[k] || 0; if (l) SHOP[k].fx(S, l); } return S; }
 function buyShop(k){ const d = SHOP[k], l = M.shop[k] || 0, p = shopPrice(k); if (l >= d.max || M.scrap < p || (d.need && !M.unl[d.need])) return false; M.scrap -= p; M.shop[k] = l + 1; M.bought = (M.bought || 0) + 1; saveMeta(); return true; }
 
@@ -3330,7 +3348,7 @@ const ACH = [
   { id: 'swarm', name: 'SAW BLADES', desc: 'Kill 5,000 enemies in total', val: () => M.kills, need: 5000, unl: ['drones'], rtxt: 'Drone Bay in crates' },
   { id: 'owl', name: 'NIGHT OWL', desc: 'Kill 1,500 enemies at night in total', val: () => M.nightKills, need: 1500, unl: ['laser'], rtxt: 'Laser Sight in crates' },
   { id: 'beam', name: 'IN THE SPOTLIGHT', desc: 'Kill a colossus at night', val: () => M.nightColossi, need: 1, unl: ['searchl'], rtxt: 'Searchlight in crates' },
-  { id: 'dawn', name: 'EXTRACTED', desc: 'Reach the dropship on Mal-Bago', val: () => (M.wext || {}).wastes || 0, need: 1, unl: ['radar3', 'workshop', 'm_ultra', 'w_city'], rtxt: 'A new world, Radar III, the Workshop and a modifier' },
+  { id: 'dawn', name: 'EXTRACTED', desc: 'Reach the dropship on Mal-Bago', val: () => (M.wext || {}).wastes || 0, need: 1, unl: ['radar3', 'workshop', 'm_ultra', 'w_city'], rtxt: 'A new world, Radar III, the Workshop, a modifier and Faster Extraction' },
   { id: 'haven', name: 'CITY LIGHTS', desc: 'Reach the dropship in Old Haven', val: () => (M.wext || {}).city || 0, need: 1, unl: ['w_forest'], rtxt: 'A new world' },
   { id: 'roots', name: 'DEEP ROOTS', desc: 'Reach the dropship in Thornwood', val: () => (M.wext || {}).forest || 0, need: 1, unl: ['w_ship'], rtxt: 'A new world' },
   { id: 'eye', name: 'OVERSEER DOWN', desc: 'Kill the Overseer', val: () => M.ovKills || 0, need: 1, unl: [], eggs: 3, rtxt: '+3 Brood Eggs' },
@@ -3662,7 +3680,7 @@ function render(now){
   if (D > .05 && D < .95){ X.globalCompositeOperation = 'multiply'; X.fillStyle = `rgba(150,100,190,${Math.sin(D * Math.PI) * .45})`; X.fillRect(0, 0, CV.width, CV.height); X.globalCompositeOperation = 'source-over'; }
   if (G.redT > 0){ X.fillStyle = `rgba(255,40,60,${G.redT * .45})`; X.fillRect(0, 0, CV.width, CV.height); }
   X.drawImage(OVL.vig, 0, 0);
-  if (radarLv() >= 1) edgeArrows();
+  edgeArrows(radarLv());
   if (G.extract && !G.cut) extractArrow();
   if (G.cut){ const a = clamp((G.cut.t - 1.6) / .8, 0, 1); if (a > 0){ X.fillStyle = `rgba(58,21,80,${a})`; X.fillRect(0, 0, CV.width, CV.height); } }
   if (IN.joy !== null){ const bx = IN.jox * DPR, by = IN.joy0 * DPR, r = TJ.r * DPR; X.fillStyle = 'rgba(42,16,51,.22)'; X.beginPath(); X.arc(bx, by, r, 0, TAU); X.fill(); X.strokeStyle = 'rgba(255,244,224,.4)'; X.lineWidth = 2 * DPR; X.stroke();
@@ -3718,13 +3736,17 @@ function drawScrap(x0, y0, x1, y1){ X.lineWidth = 2; X.strokeStyle = C.INK;
 function drawGems(x0, y0, x1, y1, night){ const set = SPR.gem[night];
   for (let i = 0; i < GM.top; i++){ if (!GM.on[i]) continue; const x = GM.x[i], y = GM.y[i]; if (x < x0 - 20 || x > x1 + 20 || y < y0 - 20 || y > y1 + 20) continue;
     const s = set[GM.v[i] >= 20 ? 2 : GM.v[i] >= 5 ? 1 : 0]; X.drawImage(s.c, x - s.ax, y - s.ay, s.w, s.h); } }
-function edgeArrows(){ const pts = CRATES.map(k => [k.x, k.y, k.kind === 'boss' || k.kind === 'egg' ? C.VIOL : k.kind === 'elite' ? C.TEAL : C.AMBER]);
-  if (G.ping && G.ping.t > 0 && !G.ping.o.gone) pts.push([G.ping.o.x, G.ping.o.y, '#e8c35a']); if (G.rift && G.rift.t > 0) pts.push([G.rift.x, G.rift.y, '#e04dff']);
-  for (let i = 0; i < E.top; i++) if (E.on[i] && ETYPE[E.t[i]].boss) pts.push([E.x[i], E.y[i], C.ROSE]);
+/* arrows at the screen edge toward things off screen: crates and the rift always, half see-through so they don't pull the eye.
+   Radar I adds bosses, the Scrap Finder's ping and the distances */
+function edgeArrows(rl){ const pts = CRATES.map(k => [k.x, k.y, k.kind === 'boss' || k.kind === 'egg' ? C.VIOL : k.kind === 'elite' ? C.TEAL : C.AMBER]);
+  if (G.rift && G.rift.t > 0) pts.push([G.rift.x, G.rift.y, '#e04dff']);
+  if (rl >= 1){ if (G.ping && G.ping.t > 0 && !G.ping.o.gone) pts.push([G.ping.o.x, G.ping.o.y, '#e8c35a']); for (let i = 0; i < E.top; i++) if (E.on[i] && ETYPE[E.t[i]].boss) pts.push([E.x[i], E.y[i], C.ROSE]); }
+  X.save(); X.globalAlpha = .5;
   for (const [wx, wy, col] of pts){ const sx = (wx - cam.x) * RS + CV.width / 2, sy = (wy - cam.y) * RS + CV.height / 2; if (sx > 0 && sy > 0 && sx < CV.width && sy < CV.height) continue;
     const a = Math.atan2(sy - CV.height / 2, sx - CV.width / 2), m = 40 * DPR, ex = clamp(sx, m, CV.width - m), ey = clamp(sy, m + 70 * DPR, CV.height - m - 90 * DPR);
     X.save(); X.translate(ex, ey); X.rotate(a); X.fillStyle = col; X.strokeStyle = C.INK; X.lineWidth = 2 * DPR; X.beginPath(); X.moveTo(16 * DPR, 0); X.lineTo(-8 * DPR, -11 * DPR); X.lineTo(-8 * DPR, 11 * DPR); X.closePath(); X.fill(); X.stroke(); X.restore();
-    X.fillStyle = C.CREAM; X.font = `700 ${11 * DPR}px ${FM}`; X.textAlign = 'center'; X.fillText(Math.round(Math.hypot(wx - PL.x, wy - PL.y) / 10) + 'm', ex - Math.cos(a) * 26 * DPR, ey - Math.sin(a) * 26 * DPR + 4 * DPR); } }
+    if (rl >= 1){ X.fillStyle = C.CREAM; X.font = `700 ${11 * DPR}px ${FM}`; X.textAlign = 'center'; X.fillText(Math.round(Math.hypot(wx - PL.x, wy - PL.y) / 10) + 'm', ex - Math.cos(a) * 26 * DPR, ey - Math.sin(a) * 26 * DPR + 4 * DPR); } }
+  X.restore(); }
 function headlightGlow(){ const L = VEH.st.light, a = PL.h, k = clamp(G.D * 1.2, 0, 1); X.save(); X.globalCompositeOperation = 'lighter';
   const g = X.createRadialGradient(PL.x, PL.y, 20, PL.x, PL.y, L.range); g.addColorStop(0, `rgba(255,200,120,${.2 * k})`); g.addColorStop(1, 'rgba(255,200,120,0)');
   X.fillStyle = g; X.beginPath(); X.moveTo(PL.x, PL.y); X.arc(PL.x, PL.y, L.range, a - L.w, a + L.w); X.closePath(); X.fill();
@@ -3813,12 +3835,13 @@ const ICON = {
   skull: '<path d="M12 3 C7 3 4 6.5 4 11 C4 14 6 15.5 7 16 V20 H17 V16 C18 15.5 20 14 20 11 C20 6.5 17 3 12 3 Z"/><circle cx="9" cy="11" r="2" fill="#2a1033" stroke="none"/><circle cx="15" cy="11" r="2" fill="#2a1033" stroke="none"/>',
 };
 const icon = (k, fill, size = 26) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="${fill}" stroke="${fill}" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true">${ICON[k] || ICON.orb}</svg>`;
-function showScreen(id){ document.querySelectorAll('.scr').forEach(s => s.hidden = s.id !== 'scr-' + id); }
+function showScreen(id){ if (BOOTUP && id && id !== 'hub') bootGo(false); document.querySelectorAll('.scr').forEach(s => s.hidden = s.id !== 'scr-' + id); }
 function hudShow(on){ $('#hud').hidden = !on; }
 /* sound on/off: M anywhere, the speaker button in a run, OPTIONS and the pause menu */
 const spk = on => `<span><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 9 H7 L12 5 V19 L7 15 H3 Z" stroke="none"/>${on ? '<path d="M15.5 9 A4 4 0 0 1 15.5 15 M18 6.5 A7.5 7.5 0 0 1 18 17.5" fill="none"/>' : '<path d="M15.5 9.5 L20.5 14.5 M20.5 9.5 L15.5 14.5" fill="none"/>'}</svg></span>`;
-function muteBtn(){ const b = $('#h-mute'); if (!b) return; b.innerHTML = spk(!OPT.mute); b.classList.toggle('off', OPT.mute); b.setAttribute('aria-label', OPT.mute ? 'Sound on' : 'Sound off'); }
-function toggleMute(){ OPT.mute = !OPT.mute; saveOpt(); AU.session(); AU.setVol(); muteBtn(); if (G.state === 'opt') renderOptions(); else if (G.state === 'pause') renderPause(); AU.click(); }
+function muteBtn(){ const b = $('#h-mute'); if (b){ b.innerHTML = spk(!OPT.mute); b.classList.toggle('off', OPT.mute); b.setAttribute('aria-label', OPT.mute ? 'Sound on' : 'Sound off'); }
+  const h = $('#hub-snd'); if (h){ h.innerHTML = `${spk(!OPT.mute)}<b>${OPT.mute ? 'SOUND OFF' : 'SOUND ON'}</b>`; h.classList.toggle('off', OPT.mute); h.setAttribute('aria-label', OPT.mute ? 'Sound on' : 'Sound off'); } }
+function toggleMute(){ OPT.mute = !OPT.mute; saveOpt(); AU.session(); AU.setVol(); muteBtn(); if (!OPT.mute) AU.init(); if (G.state === 'opt') renderOptions(); else if (G.state === 'pause') renderPause(); AU.click(); }
 let bannerT = 0;
 function banner(t, col){ const b = $('#h-banner'); b.textContent = t; b.style.color = col || C.CREAM; b.classList.add('on'); clearTimeout(bannerT); bannerT = setTimeout(() => b.classList.remove('on'), 2600); }
 function warn(on){ $('#h-warn').hidden = !on; }
@@ -4120,10 +4143,10 @@ function roadshopNo(){ if (G.state !== 'roadshop') return; if (RSG){ RSG.decline
 const OVERSEER = ['Specimen returned. Adequate.', 'You lived. The vats are almost disappointed.', 'Cargo intact. Pilot... acceptable.', 'Another one back. Hose it down.', 'Good. The vats were getting hungry anyway.'];
 function startExtract(){ const a = rnd() * TAU; let x = PL.x + Math.cos(a) * 820, y = PL.y + Math.sin(a) * 820;
   if (GRIDW()){ x = Math.round(x / CHUNK) * CHUNK; y = Math.round(y / CHUNK) * CHUNK; } else [x, y] = freeSpot(x, y, WORLD === 'forest' ? 70 : 150); G.extract = { x, y, t: 0, hold: 0, landed: false }; banner('DROPSHIP INCOMING · GET TO IT', C.SUN); AU.warn(); }
-function extractUpdate(dt){ const e = G.extract; if (!e) return; e.t += dt;
+function extractUpdate(dt){ const e = G.extract; if (!e) return; const k = G.extSpd || 1; e.t += dt * k;   // Faster Extraction: landing and holding both run +25% per level
   if (!e.landed && e.t >= 6){ e.landed = true; shake(8); AU.stomp(); RINGS.push({ x: e.x, y: e.y, max: 260, t: 0, col: '255,227,106' }); banner('IT HAS LANDED · DRIVE IN', C.SUN);
     query(e.x, e.y, 260, (i, d2) => { if (!E.on[i] || ETYPE[E.t[i]].boss) return; const d = Math.sqrt(d2) || 1; hurtEnemy(i, 9999, (E.x[i] - e.x) / d * 300, (E.y[i] - e.y) / d * 300); }); }
-  const d = Math.hypot(PL.x - e.x, PL.y - e.y); if (e.landed && d < 120) e.hold += dt; else e.hold = Math.max(0, e.hold - dt * .5);
+  const d = Math.hypot(PL.x - e.x, PL.y - e.y); if (e.landed && d < 120) e.hold += dt * k; else e.hold = Math.max(0, e.hold - dt * .5);
   if (e.hold >= 3) startCut(); }
 function startCut(){ G.state = 'extract'; G.cut = { t: 0, line: pick(OVERSEER) }; hudShow(false); warn(false); IN.keys.clear(); IN.joy = null; AU.thump(); }
 function cutUpdate(dt){ const c = G.cut; if (!c) return; const t0 = c.t; c.t += dt; if (t0 < 5 && c.t >= 5) AU.levelup(); if (c.t >= 10.5) endCut(); }
@@ -4256,9 +4279,9 @@ function renderOptions(){
       ${OPT_BACK === 'hub' ? '<label style="opacity:.6">DEVELOPER</label><div><button class="btn sm" id="o-dev" style="opacity:.75"><span>CHEATS…</span></button></div>' : ''}</div>
     <div class="row"><button class="btn on" id="o-back"><span>BACK <span class="key">ESC</span></span></button></div></div>`;
   $('#o-mute').onclick = () => toggleMute();
-  $('#o-muson').onclick = () => { OPT.musicOn = !OPT.musicOn; saveOpt(); AU.setVol(); renderOptions(); };
+  $('#o-muson').onclick = () => { OPT.musicOn = !OPT.musicOn; saveOpt(); AU.setVol(); AU.session(); renderOptions(); };
   $('#o-mus').oninput = e => { OPT.music = +e.target.value; AU.setVol(); saveOpt(); };
-  $('#o-sfx').oninput = e => { OPT.sfx = +e.target.value; AU.setVol(); AU.pickup(); saveOpt(); };
+  $('#o-sfx').oninput = e => { OPT.sfx = +e.target.value; AU.setVol(); AU.session(); AU.pickup(); saveOpt(); };
   $('#o-proc').onclick = () => { AU.stopFile(); renderOptions(); };
   $('#o-file').onclick = () => { AU.init(); $('#musicfile').click(); };
 
@@ -4293,6 +4316,7 @@ function closeSub(){ if (OPT_BACK === 'pause'){ G.state = 'pause'; renderPause()
 /* ---- keys and pointer ---- */
 function onKey(e){
   const k = e.key.toLowerCase(); AU.init();
+  if (BOOTUP){ if (!['shift', 'control', 'alt', 'meta', 'tab', 'capslock'].includes(k)){ e.preventDefault(); bootGo(); } return; }
   if (k === 'f3'){ e.preventDefault(); OPT.fps = !OPT.fps; saveOpt(); return; }
   if (k === 'm' && !e.repeat && !(e.target && e.target.tagName === 'TEXTAREA')){ toggleMute(); return; }
   switch (G.state){
@@ -4328,13 +4352,28 @@ let hubSel = 0;
 const HUBL = () => [['PLAY', WDEF[curWorld()].name, () => openWorlds()], ['UPGRADES', `${fmtNum(M.scrap)} ⚙`, () => openShop()], ['UNLOCKS', `${ACH.filter(a => M.ach[a.id]).length}/${ACH.length}`, () => openUnl()],
   ['LINEAGE', `${M.life} PILOT${M.life === 1 ? '' : 'S'}`, () => openLin()], ['WORKSHOP', M.unl.workshop ? `${workshopCredits()} CREDITS` : '🔒 GET EXTRACTED', () => openWs()], ['OPTIONS', 'SOUND · SAVE', () => openOptions('hub')], ['HOW TO PLAY', '', () => openHelp('hub')], ['ABOUT', 'WHO MADE THIS', () => openAbout()]];
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.cur-s'); if (b && HUBST.has(G.state) && G.state !== 'shop'){ AU.init(); AU.click(); openShop(); } });
+/* the start screen, as in VATBORN: a short boot log while the fonts load, then one tap. That tap is what lets the browser play sound,
+   so the menu music starts right away instead of on the first button pressed. Automated test browsers skip it (unless ?boot) */
+let BOOTUP = false;
+function bootScreen(){ const el = $('#boot'); if (!el || (navigator.webdriver && !/[?&]boot\b/.test(location.search))) return; BOOTUP = true; el.hidden = false;
+  const lines = [`Ω-7 DROP CONTROL · BIOS ${VERSION}`, '> scrapyard link ......... ONLINE', `> pilots in the lineage .. ${M.life ? fmtNum(M.life) : 'none yet'}`, `> worlds charted ......... ${WORLDS.filter(worldOpen).length} / ${WORLDS.length}`,
+    '> the spill .............. SPREADING', `> overseer ............... ${M.ending ? 'SILENT' : '███ WATCHING'}`];
+  el.innerHTML = `<div class="boot-in"><pre id="bootlog"></pre><h1 class="logo grad">HORDEFALL</h1><div class="boot-bar"><i id="bootbar"></i></div>
+    <button class="btn on boot-go" id="bootgo" hidden><span>${TOUCH ? 'TAP TO START' : 'CLICK OR PRESS ANY KEY'}</span></button><p class="boot-note">SOUND ON · HEADPHONES RECOMMENDED · PROTOTYPE ${VERSION}</p></div>`;
+  const log = $('#bootlog'), bar = $('#bootbar'), ready = () => { if (!BOOTUP) return; log.textContent = lines.join('\n'); bar.style.width = '100%'; $('#bootgo').hidden = false; };
+  el.onclick = () => bootGo();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches){ ready(); return; }
+  let i = 0; const iv = setInterval(() => { if (!BOOTUP){ clearInterval(iv); return; } if (i >= lines.length){ clearInterval(iv); (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(ready, 160)); return; }
+    log.textContent += (i ? '\n' : '') + lines[i++]; bar.style.width = (i / lines.length * 90) + '%'; }, 150); }
+function bootGo(sound = true){ if (!BOOTUP) return; BOOTUP = false; const el = $('#boot'); if (sound){ AU.init(); AU.boot(); } el.classList.add('off'); setTimeout(() => { if (!BOOTUP) el.hidden = true; }, 520); }
 function openHub(){ G.pwB = 0; G.tow = null; AU.muffle(20000, .5); G.state = 'hub'; hudShow(false); AU.setIntensity(0); warn(false); document.body.classList.remove('night'); renderHub(); showScreen('hub'); }
 function renderHub(){
   const L = HUBL(), next = ACH.find(a => !M.ach[a.id]);
-  $('#scr-hub').innerHTML = `<div class="hub"><div class="hub-curs">${curs()}</div><h1 class="logo grad">HORDEFALL</h1><br><div class="tag">MACHINES VS. THE SPILL · PROTOTYPE v${VERSION}</div>
+  $('#scr-hub').innerHTML = `<div class="hub"><div class="hub-curs"><button class="cur hub-snd" id="hub-snd"></button>${curs()}</div><h1 class="logo grad">HORDEFALL</h1><br><div class="tag">MACHINES VS. THE SPILL · PROTOTYPE v${VERSION}</div>
     <div class="hub-l">${L.map((m, i) => `<button data-i="${i}" class="${i === hubSel ? 'on' : ''} ${m[0] === 'WORKSHOP' && !M.unl.workshop ? 'lock' : ''}">${m[0]}<small>${m[1]}</small></button>`).join('')}</div>
     <div class="hub-best">${M.best.time ? 'BEST ' + fmtTime(M.best.time) : 'NO RUN YET'}<small>${M.best.time ? `${fmtNum(M.best.kills)} BEST KILLS · ${M.runs} RUNS` : 'HOLD OUT 15:00, THEN GET OUT'}</small></div>
     <div class="hub-note pn">${next ? `<b>NEXT · ${next.name}</b><br>${next.desc} · ${achNum(next, Math.min(next.val(), next.need))} / ${achNum(next, next.need)}` : '<b>EVERYTHING UNLOCKED</b>'}<br><small style="opacity:.75">${TOUCH ? 'Drag to steer.' : 'WASD to drive · ESC pause · M sound'}</small></div></div>`;
+  muteBtn(); $('#hub-snd').onclick = () => { AU.init(); toggleMute(); };
   $('#scr-hub').querySelectorAll('.hub-l button').forEach(b => { b.onclick = () => { AU.init(); AU.click(); hubSel = +b.dataset.i; HUBL()[hubSel][2](); };
     b.onmouseenter = () => { if (hubSel !== +b.dataset.i){ hubSel = +b.dataset.i; $('#scr-hub').querySelectorAll('.hub-l button').forEach(x => x.classList.toggle('on', +x.dataset.i === hubSel)); } }; });
 }
@@ -4548,7 +4587,7 @@ function frame(now){
 }
 function boot(){
   loadOpt(); loadMeta(); if (TOUCH) document.body.classList.add('touch');
-  hudInit(); resize(); openHub();
+  hudInit(); resize(); openHub(); bootScreen();
   if (document.fonts) document.fonts.ready.then(() => { resize(); if (G.state === 'hub') renderHub(); });
   for (const ev of ['pointerdown', 'touchend', 'click']) addEventListener(ev, () => AU.init(), { passive: true });
   // the page itself never zooms: no pinch (iOS ignores user-scalable), no double-tap zoom. A quick second tap still presses the button
@@ -4562,7 +4601,7 @@ function boot(){
   requestAnimationFrame(frame);
 }
 window.HFT = { getChunk, roadHy, roadDist, terrainAt, OBS: () => OBS, biomeAt, mudAt, heightAt, slopeAt, hRaw, cam };
-window.HF = { fairPick, crateScrap, slotPay, CTIER, get SLOT(){ return SLOT; }, carRec, openEnding, endSkip, riftUpdate, get EN(){ return EN; }, kitFor, VATS: () => VATS, vatHurt, vatsArea, FIT, fitWhy, finderSt, openLinP, payRespect, openWorlds, endRun, showScreen, openGarage, setWorld, getChunk, W: () => WORLD, OBSL: () => OBS, cpt, worldOpen, curWorld, WORLDS, obsHit, DRIVE, dWt, PA, DN: () => DN, makeOffer, cardInfo, pickR, STATC, TIRE, PR, ETYPE, spawnPoint, damagePlayer, shellCells, ARM, plateMax, canPlace, SCRAPV, dropScrap, SCRAP: () => SCRAP, DRUMS: () => DRUMS, migrateMarks, TJ, applyCard, hurtEnemy, inputDir, inputTick, yardOdds, prestUp, openOptions, gameOver, keyCar, RUTS: () => RUTS, TRAIL: () => TRAIL, G, PL, E, VEH, GM, OPT, M, AU, IN, BD, RUN: () => RUN, CRATES: () => CRATES, LG, newRun, step, spawnEnemy, vehCompute, bakeVehicle, openGarage, closeGarage, openCrate, openLevelUp, pickCard, takeMod, bdClick, rotateHeld,
+window.HF = { silentWav, edgeArrows, fairPick, crateScrap, slotPay, CTIER, get SLOT(){ return SLOT; }, carRec, openEnding, endSkip, riftUpdate, get EN(){ return EN; }, kitFor, VATS: () => VATS, vatHurt, vatsArea, FIT, fitWhy, finderSt, openLinP, payRespect, openWorlds, endRun, showScreen, openGarage, setWorld, getChunk, W: () => WORLD, OBSL: () => OBS, cpt, worldOpen, curWorld, WORLDS, obsHit, DRIVE, dWt, PA, DN: () => DN, makeOffer, cardInfo, pickR, STATC, TIRE, PR, ETYPE, spawnPoint, damagePlayer, shellCells, ARM, plateMax, canPlace, SCRAPV, dropScrap, SCRAP: () => SCRAP, DRUMS: () => DRUMS, migrateMarks, TJ, applyCard, hurtEnemy, inputDir, inputTick, yardOdds, prestUp, openOptions, gameOver, keyCar, RUTS: () => RUTS, TRAIL: () => TRAIL, G, PL, E, VEH, GM, OPT, M, AU, IN, BD, RUN: () => RUN, CRATES: () => CRATES, LG, newRun, step, spawnEnemy, vehCompute, bakeVehicle, openGarage, closeGarage, openCrate, openLevelUp, pickCard, takeMod, bdClick, rotateHeld,
   render, resize, crateOffer, makeOffer, MOD, placeMod, liftMod, canPlace, newMod, gainXp, damagePlayer, pauseGame, openHub, openYard, openShop, openUnl, openLin, openWs, startFromYard, startVet, genVehicle, genPilot,
   rollYard, setupVehicle, autoPlace, skipCrate, openWorlds, renderLevelUp, endRun, prestigeStay, prestigeRetire, checkAch, saveMeta, resetMeta, metaFx, lightBuild, canSee, litAt, CHASSIS, SPECIES, ETYPE, buySpecies, buyShop, wsClick, gameOver, resumePlay,
   get FPS(){ return FPS; }, get RS(){ return RS; }, get ZOOM(){ return ZOOM; }, spawnOverseer, get OV(){ return OV; }, get EB(){ return EB; }, TH, bdDraw, openDev, openEvo, fuseEvo, evoReady, EVO };

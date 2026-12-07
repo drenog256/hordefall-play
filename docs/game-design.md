@@ -1,6 +1,6 @@
 # HORDEFALL: game design notes
 
-State of version 0.10.0. These notes describe what the game does and why. The exact numbers live in `index.html`; the names in `code` point to them.
+State of version 0.10.1. These notes describe what the game does and why. The exact numbers live in `index.html`; the names in `code` point to them.
 
 ## The feel we are after
 
@@ -11,7 +11,7 @@ Early Vampire Survivors, on wheels. You start squishy and do not know what to do
 - **15 minutes** (`RUN_END = 900`). One wave per minute, each with a name (`WAVES`). On phones a short call announces each wave.
 - **Day and night.** Dusk starts at 06:00 and full night falls at 09:00, both 30 s earlier per heat level. At night aimed weapons only hit what is lit: headlights, flares, glowing spores, acid, burning oil drums.
 - **Vat colossi** arrive at 04:00, 08:00 and 12:00 (`COLOSSI`). Each drops a hoard crate, scrap and, half the time, a Brood Egg (always from 11:30 on). On the seedship the Overseer wakes at 10:00 instead of the third colossus.
-- **Extraction.** At 15:00 a dropship lands nearby. Drive into its zone and hold on to be lifted out. A survivor can then stay in service (veteran star, higher rank, more heat) or retire (heirloom trait for the next scrapyard roll, prestige for the race).
+- **Extraction.** At 15:00 a dropship lands nearby (6 s), then you hold 3 s in its zone; the FASTER EXTRACTION upgrade (`SHOP.fastx`, 3 levels, opens with the first extraction) runs both +25% per level (`G.extSpd`). Drive into its zone and hold on to be lifted out. A survivor can then stay in service (veteran star, higher rank, more heat) or retire (heirloom trait for the next scrapyard roll, prestige for the race).
 - **The end** (`riftUpdate`, `openEnding`, `drawBeach`): no dropship comes to the seedship. When the Overseer dies there, a rift tears open where it fell. It swallows the horde, pulls the machine in (no damage from then on) and drops the pilot on a beach somewhere no one has been: green headland with tree ferns and a pohutukawa, snowy alps, a sea stack, a turquoise bay at golden hour. A few lines fade in, then the credits roll slowly (the crew get random job titles each time), then the results show AT PEACE. Hidden achievement AT PEACE (+2 Brood Eggs).
 - **After a run** the results lead back to the menu (ENTER); the scrapyard is a second button (Y). Every menu screen has a big BACK TO THE MENU button, and the scrap counter opens the upgrades.
 - **Death** ends the pilot. The pilot joins the lineage either way. The machine explodes and burns out in slow motion (`startDeath`, `dieUpdate`), the music sinks under a low-pass filter, and the results fade in after about 3 s. Under a quarter hull the music muffles and a heartbeat plays (`lowHpUpdate`).
@@ -175,6 +175,8 @@ Scrap works like gold in Vampire Survivors: you see it drop, you pick it up, and
 
 ## Sound
 
+- **Start screen** (`bootScreen`, `bootGo`): a boot log and a loading bar, then TAP TO START. The tap is the gesture browsers need before any sound, so the menu music starts at once. Automated browsers skip it (`?boot` shows it).
+- **iPhone silent switch** (`AU.session`, `silentWav`): while the game's sound is on (`AU.soundOn`) the page asks for "playback" and keeps a silent loop running, so it plays over the switch; muted, it goes back to "ambient".
 - **Music** (`TH`): original and made in code, in minor keys. A theme for the menus, one per world, a night version of each, one for the Overseer and a slow, bittersweet one for the beach at the end (with the surf rising and falling). Each has its tempo, four chords, a drum pattern and a lead line generated from its chords (`mkLead`). Since 0.10 the world themes are slower (wastes 94, city 98, forest 82, ship 112 bpm), Aeolian without the bright dominant chords, with half-time drums (patterns 8 and 9) and a choir by day; the boss theme is unchanged. Themes change on a bar line.
 - **Under the music:** wind, city rumble, leaves or the ship's hum, and at night a siren, crickets or alarms.
 - **Sounds** for every new enemy and every Overseer move. When the hull breaks the music sinks under a low-pass filter.

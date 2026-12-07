@@ -31,7 +31,7 @@ The vats of seedship Ω-7 breed orc pilots. What they get wrong, they flush into
 
 Updates arrive on their own when you start the app online. If the version under the title (PROTOTYPE vX) is old, close the app fully (swipe it away) and start it again.
 
-Controls: put your thumb down anywhere and drag to steer. The stick stays where your thumb landed. Bottom right: **STASH** (when unplaced parts wait there), the speaker button (sound on/off) and **II** (pause). In the garage, drag the part you hold onto the grid and let go to bolt it on.
+Tap the start screen once: that starts the sound (the music plays even with the silent switch on, unless you mute it in the game). Controls: put your thumb down anywhere and drag to steer. The stick stays where your thumb landed. Bottom right: **STASH** (when unplaced parts wait there), the speaker button (sound on/off) and **II** (pause). In the garage, drag the part you hold onto the grid and let go to bolt it on.
 
 ## Play on a computer
 
