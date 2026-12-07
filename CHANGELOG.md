@@ -2,7 +2,7 @@
 
 All notable changes to HORDEFALL. Play the latest version at https://drenog256.github.io/hordefall-play/
 
-## Unreleased
+## 0.12.0 (2026-12-07)
 
 Traps: things the world leaves lying about. Drive through one and it goes off. They only hurt the horde.
 
