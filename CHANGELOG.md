@@ -2,6 +2,10 @@
 
 All notable changes to HORDEFALL. Play the latest version at https://drenog256.github.io/hordefall-play/
 
+## 0.12.2 (2026-12-07)
+
+- **Fixed: no music, only clicking.** Since 0.12.0 the ticking fuse of the powder keg had the same name in the sound code as the music clock. The fuse won, so the game clicked every few hundredths of a second instead of playing its music. The music and the world sounds are back, and the fuse still ticks.
+
 ## 0.12.1 (2026-12-07)
 
 - **Fixed: the crashed pods in the wastes were invisible walls.** Since 0.10.0 the seedship's small stasis pods and the big crashed pod landmark in the wastes shared a name, so the landmark was drawn as a small capsule while its full size still blocked you. It looks like a crashed pod again (a steel disc with portholes, debris and a green spill) and you bump into what you see.

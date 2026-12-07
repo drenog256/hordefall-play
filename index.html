@@ -445,7 +445,7 @@ body.touch .bd-tools{display:flex}
 'use strict';
 {
 /* ===== CORE: constants, palette, helpers, shuffle bags, options, input ===== */
-const VERSION = '0.12.1';
+const VERSION = '0.12.2';
 /* Sunset Wasteland by day, Glowmarsh by night. INK is the outline colour of everything drawn. */
 const C = { INK: '#2a1033', SAND: '#f2b66e', DUNE: '#d97a5c', SUN: '#ffe36a', ROSE: '#ff4f6d', AMBER: '#ffb347', TEAL: '#1fd1c1', ORNG: '#ff8a3d', CREAM: '#fff4e0',
   MINT: '#5effc8', VIOL: '#b48cff', FIRE: '#e6ff7a', ACID: '#86f05a', RD: '#ff3b3b', STEEL: '#9aa0a6', NIGHT: '#04131a', PINK: '#ff9ad8' };
@@ -1454,7 +1454,7 @@ const AU = {
   hurt(){ if (this.ok('hurt', .12)) this.tone('sawtooth', 180, 60, .2, .18); },
   coin(v = 1){ if (!this.ok('coin', .05)) return; const b = v >= 20 ? 1175 : v >= 5 ? 1568 : 1976; this.tone('triangle', b, b, .06, .07); setTimeout(() => this.ctx && this.tone('triangle', b * 1.5, b * 1.5, v >= 5 ? .22 : .1, .06), 45); },
   fuse(){ if (!this.ok('fuse', .2)) return; this.noiseHit(this.ctx.currentTime, 'highpass', 4200, 1, .9, .07, this.sfx); this.tone('square', 1800, 1700, .03, .04); },
-  tick(){ if (this.ok('tick', .06)) this.tone('square', 2300, 2200, .025, .03); },
+  fuseTick(){ if (this.ok('fuseTick', .06)) this.tone('square', 2300, 2200, .025, .03); },
   arm(){ if (this.ok('arm', .15)) this.tone('square', 1900, 1300, .045, .05); },
   saw(){ if (!this.ok('saw', .3)) return; this.tone('sawtooth', 160, 1100, .6, .07); this.tone('square', 80, 520, .6, .03); },
   shred(){ if (!this.ok('shred', .07)) return; this.noiseHit(this.ctx.currentTime, 'bandpass', 2600, 3, .1, .12, this.sfx); this.tone('sawtooth', 1400, 900, .06, .03); },
@@ -2002,7 +2002,7 @@ const TRAPUP = {
       for (const o of OBS){ if (o[3].dead) continue; const ex = q.x - o[0], ey = q.y - o[1], mm = o[2] + D.r + 20; if (ex > mm || ex < -mm || ey > mm || ey < -mm) continue;
         const p = cpt(o, q.x, q.y, D.r); if (p > 0){ q.x += CNX * p; q.y += CNY * p; const vn = q.vx * CNX + q.vy * CNY; if (vn < 0){ q.vx -= 1.7 * vn * CNX; q.vy -= 1.7 * vn * CNY; } } }
       if (Math.abs(q.vx) + Math.abs(q.vy) < 6) q.vx = q.vy = 0; }
-    if (q.st === 1){ if ((q.tk -= dt) <= 0){ q.tk = .07 + .3 * Math.max(0, 1 - q.t / q.fuse); if (q.d2 < near2) AU.tick(); } if (rnd() < .35) burst(q.x + 3, q.y - 36, 1, 7, 60); if (q.t >= q.fuse) kegBlow(q, D); } },
+    if (q.st === 1){ if ((q.tk -= dt) <= 0){ q.tk = .07 + .3 * Math.max(0, 1 - q.t / q.fuse); if (q.d2 < near2) AU.fuseTick(); } if (rnd() < .35) burst(q.x + 3, q.y - 36, 1, 7, 60); if (q.t >= q.fuse) kegBlow(q, D); } },
   /* a blade wheel: drive over the hub and two saw arms sweep around it for a while, then it rests */
   saw(q, dt, over, D){
     if (!q.st && over){ q.st = 1; q.t = 0; AU.arm(); AU.saw(); }

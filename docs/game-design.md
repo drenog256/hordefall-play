@@ -1,6 +1,6 @@
 # HORDEFALL: game design notes
 
-State of version 0.12.1. These notes describe what the game does and why. The exact numbers live in `index.html`; the names in `code` point to them.
+State of version 0.12.2. These notes describe what the game does and why. The exact numbers live in `index.html`; the names in `code` point to them.
 
 ## The feel we are after
 
