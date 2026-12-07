@@ -2,7 +2,7 @@
 
 All notable changes to HORDEFALL. Play the latest version at https://drenog256.github.io/hordefall-play/
 
-## Unreleased
+## 0.11.1 (2026-12-07)
 
 A short prologue for new pilots, and a page that explains scrap.
 
