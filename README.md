@@ -39,7 +39,7 @@ Open the link in any browser. W or ↑ for gas, S or ↓ to brake and reverse, A
 
 ## Developer menu
 
-At the bottom of **Options** (opened from the menu) is **DEVELOPER**, with cheats: scrap, Brood Eggs, unlocks, god mode, a later start time and more XP. It is there for testing and for fun. The cheats change your save, so copy your save first (Options → Copy save) if you want to keep it as it is.
+At the very bottom of **Options** (opened from the menu) is a faint **DEVELOPER** link. It asks first whether you really want to cheat your way through the game; say yes and you get the cheats: scrap, Brood Eggs, unlocks, god mode, a later start time and more XP. It is there for testing and for fun. The cheats change your save, so copy your save first (Options → Copy save) if you want to keep it as it is.
 
 ## Your save
 

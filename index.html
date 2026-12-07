@@ -276,6 +276,11 @@ body.touch .bd-tools{display:flex}
 .opt input[type=range]{width:100%;accent-color:#ffb347;height:28px}
 .opt textarea{width:100%;height:70px;background:rgba(29,11,42,.9);color:var(--cream);border:2px solid var(--amber);font:11px/1.4 monospace;padding:6px;user-select:text;-webkit-user-select:text}
 @media (max-width:640px){.opt{grid-template-columns:minmax(0,1fr)}}
+.dev-w{position:relative}.dev-link{background:none;border:0;padding:8px 0;color:var(--cream);opacity:.38;font:700 11px var(--fm);letter-spacing:.14em;cursor:pointer}.dev-link:hover,.dev-link:focus-visible{opacity:.8}
+.devpop{position:absolute;left:0;bottom:calc(100% + 10px);z-index:6;width:min(420px,100%);padding:14px 16px 16px;scroll-margin:14px;background:#1d0b2a;border:2px solid var(--amber);box-shadow:5px 5px 0 var(--ink),0 0 30px rgba(0,0,0,.6);animation:dpop .18s ease-out}
+.devpop::after{content:'';position:absolute;left:22px;top:100%;border:9px solid transparent;border-top-color:var(--amber)}
+.devpop b{display:block;font:italic 20px/1.1 var(--fa);color:var(--sun);margin-bottom:8px}.devpop p{margin:0 0 8px;font-size:14px;line-height:1.4}.devpop .dp-j{font-size:12px;opacity:.7;font-style:italic}
+.devpop .row{justify-content:flex-start;gap:8px;margin-top:12px;flex-wrap:wrap}@keyframes dpop{from{opacity:0;transform:translateY(8px) scale(.94)}to{opacity:1;transform:none}}
 .help{columns:2 300px;column-gap:28px;font-size:13px;line-height:1.6;margin-top:16px}
 .help h4{margin:0 0 4px;font:italic 17px var(--fa);color:var(--sun);break-after:avoid}
 .help p{margin:0 0 14px;break-inside:avoid}
@@ -418,7 +423,7 @@ body.touch .bd-tools{display:flex}
 'use strict';
 {
 /* ===== CORE: constants, palette, helpers, shuffle bags, options, input ===== */
-const VERSION = '0.10.2';
+const VERSION = '0.10.3';
 /* Sunset Wasteland by day, Glowmarsh by night. INK is the outline colour of everything drawn. */
 const C = { INK: '#2a1033', SAND: '#f2b66e', DUNE: '#d97a5c', SUN: '#ffe36a', ROSE: '#ff4f6d', AMBER: '#ffb347', TEAL: '#1fd1c1', ORNG: '#ff8a3d', CREAM: '#fff4e0',
   MINT: '#5effc8', VIOL: '#b48cff', FIRE: '#e6ff7a', ACID: '#86f05a', RD: '#ff3b3b', STEEL: '#9aa0a6', NIGHT: '#04131a', PINK: '#ff9ad8' };
@@ -4295,7 +4300,7 @@ function renderOptions(){
       ${OPT_BACK === 'hub' ? '<label>STRESS TEST</label><div><button class="btn sm" id="o-stress"><span>2,500 ENEMIES</span></button></div>' : ''}
       <label>YOUR SAVE</label><div class="row" style="justify-content:flex-start"><button class="btn sm" id="o-copy"><span>COPY SAVE</span></button><button class="btn sm" id="o-load"><span>LOAD SAVE…</span></button><button class="btn sm" id="o-reset" style="border-color:#ff3b3b"><span>RESET</span></button></div>
       <span></span><div id="o-savebox"></div>
-      ${OPT_BACK === 'hub' ? '<label style="opacity:.6">DEVELOPER</label><div><button class="btn sm" id="o-dev" style="opacity:.75"><span>CHEATS…</span></button></div>' : ''}</div>
+      ${OPT_BACK === 'hub' ? '<span></span><div class="dev-w"><button class="dev-link" id="o-dev" aria-haspopup="dialog">DEVELOPER ›</button></div>' : ''}</div>
     <div class="row"><button class="btn on" id="o-back"><span>BACK <span class="key">ESC</span></span></button></div></div>`;
   $('#o-mute').onclick = () => toggleMute();
   $('#o-muson').onclick = () => { OPT.musicOn = !OPT.musicOn; saveOpt(); AU.setVol(); AU.session(); renderOptions(); };
@@ -4312,7 +4317,7 @@ function renderOptions(){
   $('#o-copy').onclick = () => { const t = exportSave(); $('#o-savebox').innerHTML = `<textarea readonly>${t}</textarea><p style="font-size:12px;margin:4px 0 0">Copied if your browser allows it. Otherwise select the text and copy it.</p>`; try { navigator.clipboard.writeText(t); } catch (e) {} };
   $('#o-load').onclick = () => { $('#o-savebox').innerHTML = `<textarea id="o-in" placeholder="Paste a save (HF2:...)"></textarea><div class="row" style="justify-content:flex-start;margin-top:6px"><button class="btn sm on" id="o-do"><span>LOAD IT</span></button></div>`;
     $('#o-do').onclick = () => { const ok = importSave($('#o-in').value); $('#o-savebox').innerHTML = `<p style="font-size:12px">${ok ? 'Save loaded.' : 'That does not look like a HORDEFALL save.'}</p>`; }; };
-  if ($('#o-dev')) $('#o-dev').onclick = () => { AU.click(); openDev(); };   // tucked away at the bottom of the options: the cheats change your save
+  if ($('#o-dev')) $('#o-dev').onclick = e => { e.stopPropagation(); AU.click(); if (DEV_OK) openDev(); else if ($('#devpop')) devPop(false); else devPop(true); };   // tucked away at the bottom of the options: the cheats change your save
   $('#o-reset').onclick = () => { $('#o-savebox').innerHTML = `<p style="font-size:12px;margin:0 0 6px">This wipes Scrap, upgrades, unlocks, veterans and the lineage. Options stay.</p><button class="btn sm" id="o-rs2" style="border-color:#ff3b3b"><span>YES, START OVER</span></button>`;
     $('#o-rs2').onclick = () => { resetMeta(); $('#o-savebox').innerHTML = '<p style="font-size:12px">Fresh start.</p>'; }; };
   if ($('#o-stress')) $('#o-stress').onclick = () => startStress();
@@ -4355,7 +4360,7 @@ function onKey(e){
     case 'build': if (k === 'r') rotateHeld(); else if (k === 'x' || k === 'delete' || k === 'backspace') scrapHeld(); else if (k === 'enter' || k === 'escape') closeGarage(); break;
     case 'pause': if (k === 'escape' || k === 'p') resumeFromPause(); break;
     case 'over': if ((k === 'enter' || k === 'escape') && $('#ov-m')) openHub(); else if (k === 'y' && $('#ov-a')) openYard(); break;
-    case 'opt': case 'help': if (k === 'escape') closeSub(); break;
+    case 'opt': case 'help': if (k === 'escape'){ if ($('#devpop')) devPop(false); else closeSub(); } break;
   }
 }
 CV.addEventListener('pointerdown', e => { AU.init(); if (G.state === 'extract'){ skipCut(); return; } if (G.state !== 'play') return; IN.joy = e.pointerId; IN.jox = e.clientX; IN.joy0 = e.clientY; IN.jx = IN.jy = 0; IN.sa = null; try { CV.setPointerCapture(e.pointerId); } catch (er) {} });
@@ -4515,7 +4520,18 @@ function openAbout(){ G.state = 'about'; const el = $('#scr-about');
       <p class="note">HORDEFALL · PROTOTYPE v${VERSION} · BUILT BY VIBE CODING WITH CLAUDE</p>
       <div class="row" style="justify-content:flex-start;margin-top:14px"><a class="btn sm" href="${VATBORN_URL}" target="_blank" rel="noopener"><span>PLAY VATBORN ↗</span></a><a class="btn sm" href="https://github.com/drenog256/hordefall-play" target="_blank" rel="noopener"><span>CHANGELOG & CODE ↗</span></a></div></div></div>`;
   $('#ab-back').onclick = openHub; showScreen('about'); }
-function openDev(){ G.state = 'dev'; renderDev(); showScreen('dev'); }
+function openDev(){ devPop(false); G.state = 'dev'; renderDev(); showScreen('dev'); }
+/* before the cheats: a small popover that asks, with a joke. A yes counts until the page is reloaded */
+let DEV_OK = false;
+const DEV_JOKES = ['The Overseer keeps a list of cheaters. It is a very short list. You would be famous.', 'The vats will still breed you. They will just whisper about it.', 'Your lineage will remember this. Orcs are very good at remembering this.'];
+function devPop(on){ const old = $('#devpop'); if (old) old.remove(); document.removeEventListener('pointerdown', devPopOut, true); if (!on) return;
+  const w = $('#o-dev') && $('#o-dev').parentElement; if (!w) return;
+  w.insertAdjacentHTML('beforeend', `<div class="devpop" id="devpop" role="dialog" aria-label="Developer tools"><b>HOLD IT, PILOT.</b>
+    <p>These switches are only for developing and testing. Are you sure you want to cheat your way through the game?</p><p class="dp-j">${DEV_JOKES[Math.floor(Math.random() * DEV_JOKES.length)]}</p>
+    <div class="row"><button class="btn sm on" id="dp-no"><span>NO, I'LL EARN IT</span></button><button class="btn sm" id="dp-yes" style="border-color:#ff3b3b"><span>YES, NO SHAME</span></button></div></div>`);
+  $('#dp-no').onclick = () => { AU.click(); devPop(false); }; $('#dp-yes').onclick = () => { AU.click(); DEV_OK = true; openDev(); };
+  document.addEventListener('pointerdown', devPopOut, true); $('#dp-no').focus({ preventScroll: true }); setTimeout(() => { const pp = $('#devpop'); if (pp) pp.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 200); }
+function devPopOut(e){ const pp = $('#devpop'); if (pp && !pp.contains(e.target) && e.target.id !== 'o-dev') devPop(false); }
 function renderDev(){ const d = DEV(), el = $('#scr-dev'), tg = (on, t, a) => `<button class="btn sm ${on ? 'on' : ''}" data-t="${a}"><span>${t}</span></button>`;
   el.innerHTML = `<div class="hub"><div class="hdr"><h2 class="grad">DEVELOPER</h2><p>CHEATS. THEY CHANGE YOUR SAVE.</p><span class="sp"></span>${curs()}${backBtn('d-back', 'OPTIONS')}</div>
     ${DEVA.map(([h, L], gi) => `<div class="sec">${h}</div><div class="row" style="justify-content:flex-start;flex-wrap:wrap">${L.map(([t], i) => `<button class="btn sm" data-a="${gi}.${i}"><span>${t}</span></button>`).join('')}</div>`).join('')}

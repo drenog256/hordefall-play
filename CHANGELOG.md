@@ -2,6 +2,10 @@
 
 All notable changes to HORDEFALL. Play the latest version at https://drenog256.github.io/hordefall-play/
 
+## 0.10.3 (2026-12-07)
+
+- **The cheats are tucked away.** The developer menu is now only a faint DEVELOPER link at the very bottom of Options (opened from the menu). Tapping it opens a small popover first: the cheats are only for developing and testing, are you sure you want to cheat your way through the game? With a joke, and the choice between NO, I'LL EARN IT and YES, NO SHAME. A yes counts until the page is reloaded.
+
 ## 0.10.2 (2026-12-07)
 
 - **The start screen is a screen of its own** now, not a see-through layer over the menu: a night sky with stars, a moving grid floor and scanlines.

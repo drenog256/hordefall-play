@@ -1,6 +1,6 @@
 # HORDEFALL: game design notes
 
-State of version 0.10.2. These notes describe what the game does and why. The exact numbers live in `index.html`; the names in `code` point to them.
+State of version 0.10.3. These notes describe what the game does and why. The exact numbers live in `index.html`; the names in `code` point to them.
 
 ## The feel we are after
 
@@ -159,7 +159,7 @@ Scrap works like gold in Vampire Survivors: you see it drop, you pick it up, and
   - **Odds:** the scrapyard ranks shift from 60 / 30 / 10 / 0 / 0 % (Junk to Legendary) at level 0 to 20 / 45 / 27 / 6.5 / 1.5 % at level 5.
   - **Fair dice** (`fairPick`, `M.ydice`): each rank gains credit at its odds every roll, the roll is weighted by the credit owed and the winner pays 1 back. Same long-run odds as plain dice, much shorter droughts (base odds: longest wait for Rare about 19 yards instead of about 90; longest Junk streak 5 instead of 19).
 - **Achievements** unlock parts, weapons, ammo belts, radar, rerolls, banish, the workshop and the next world. Seven are hidden (`hid`) and show as ??? until earned.
-- **Developer menu** (`DEV`, `DEVA`), at the bottom of the Options opened from the menu: scrap, eggs, unlocks, maxed upgrades, god mode, a start time and an XP multiplier, plus run cheats in the pause menu. It changes the save.
+- **Developer menu** (`DEV`, `DEVA`), behind a faint DEVELOPER link at the bottom of the Options opened from the menu. The link opens a popover first (`devPop`, `DEV_JOKES`) that asks, with a joke, whether you want to cheat; a yes (`DEV_OK`) counts until the page reloads. The menu has: scrap, eggs, unlocks, maxed upgrades, god mode, a start time and an XP multiplier, plus run cheats in the pause menu. It changes the save.
 - **Workshop:** pre-load non-weapon parts per chassis with credits.
 - **Veterans and lineage:** every pilot is recorded. Survivors can be taken out again as veterans. A tap on a pilot in the lineage opens their profile (portrait, the machine drawn with its parts as it was at the end (`carRec`), world, time, kills, cause, a short epitaph). Fallen pilots have a quiet "press to pay respect" (or F): a candle stays by their name, and the first time unlocks the hidden LEST WE FORGET (+500 scrap).
 - **Gone in 0.5:** Vat Marks. Old saves get 30 scrap per mark, and the two mark perks became scrap upgrades.
