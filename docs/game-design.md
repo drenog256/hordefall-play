@@ -133,6 +133,25 @@ Every world has the same run: 15 minutes, dusk at 06:00, night at 09:00, colossi
 - **How they come at you:** each enemy has a role. Some chase you, some aim where you will be, and some come round the side. Each one sways a little, so the horde spreads out instead of trailing you as one blob. Enemies left behind off-screen while you drive away come back from around you, often from ahead. Elites are bigger and drop crates, every other one or every one when HUNTED.
 - **XP shards** are blue, and the pickup range starts small.
 
+## Traps (`TRAPS`, `TRAPK`, `TRAPUP`)
+
+Things the world leaves lying about. You set one off by driving through it, and it only ever hurts the horde, never you. It is a positional tool: it pays to lead the horde over a trap. Damage scales with the horde's health growth (`G.hpMul`), so traps stay useful all run.
+
+- **Spawning:** one about every 21 s (every 15 s at night), 520 to 860 px away and more often ahead of you, at most 4 at once, at least 320 px apart and never on the landing zone. Which one is drawn by weight per world (fewer of a kind that is already there). A trap goes when you are 2,600 px away, or after 140 s unused while you are not near it, so others can turn up.
+
+| Trap | Worlds | When | Drive through it and | Then |
+|---|---|---|---|---|
+| Powder keg | all | always | it is kicked away the way you pushed it, fuse burning (1.35 s), and blows up: 150 px, 85 × health growth at the centre, half at the edge, big knockback. Kegs in the blast go off too, drums in it spill their scrap, vats crack | gone |
+| Blade wheel | all | always | two saw arms (100 px) sweep round the hub for 7 s; each blade cuts every enemy once per pass (24 ×) | rests 15 s |
+| Fire vent | wastes, seedship | always | flames burst out to 112 px for 3 s (4.5 s at night): 7 × four times a second and sets them burning | rests 11 s |
+| Thorn snare | forest | always | thorns burst out to 126 px: 22 ×, then for 3.5 s they hold the horde almost still (`E.rt`) and cut 2 × four times a second (not colossi) | rests 16 s |
+| Shock pylon | city, seedship | night only | for 6 s, three times a second, lightning hits the 3 nearest enemies within 280 px (22 ×) and jumps on to one more each (half) | rests 16 s |
+| Lure beacon | all | night only | it wails and flashes for 8 s, and the horde within 640 px goes for it instead of you (not colossi), until they tear it down | gone |
+| Safe spot | all | from 1:15 | a ring wall (126 px) goes up for 12 s. Enemies inside are thrown out; nothing gets in (`trapWalls`), touches you through it or shoots through it, colossus stomps hit the wall instead. The horde chews it (380 × damage growth), and behind it the hull mends 2.5 per second | gone |
+
+- **Look:** each trap shows a pulsing ring while it is ready and its reach is marked on the ground (scratches, scorch, brambles, sockets). Recharging ones show a red lamp or a shrunken pod. At night they glow, so you find them in the dark.
+- **Count:** trap kills count per run (`G.trapKills`) and in total (`M.trapKills`); 300 unlock the hidden LET THE WORLD DO IT (+1 Brood Egg). The developer pause menu has TRAP, which puts the next trap of this world in front of you.
+
 ## Damage and armor (`damagePlayer`, `ARM`)
 
 Every hit comes from a direction: contact from the enemy that hits hardest, crashes from the front, a colossus stomp from its centre. The hit lands on the outer cell of the hull on that side (`shellCells`: 32 directions, worked out per chassis).

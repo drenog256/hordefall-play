@@ -2,6 +2,19 @@
 
 All notable changes to HORDEFALL. Play the latest version at https://drenog256.github.io/hordefall-play/
 
+## Unreleased
+
+Traps: things the world leaves lying about. Drive through one and it goes off. They only hurt the horde.
+
+- **Everywhere:**
+  - **Powder keg:** drive into it and it flies off the way you pushed it, fuse burning, then blows up. Kick it into the horde. Kegs in the blast go off too, and drums in it spill their scrap.
+  - **Blade wheel:** drive over the hub and two saw arms sweep around it for 7 s, then it rests and can be used again.
+  - **Safe spot:** drive onto the plate and a ring wall goes up around it for 12 s. The horde cannot get in, cannot touch you through it and its shots break on it. It falls early if the horde chews through it. Behind it the hull mends a little.
+- **By world:** **fire vents** in the wastes and on the seedship (the ground bursts into flame and sets the horde burning, longer at night), **thorn snares** in the forest (thorns burst out, cut and hold the horde almost still).
+- **Only at night:** **shock pylons** in the city and on the seedship (lightning into the horde around them for 6 s) and **lure beacons** everywhere (they wail and flash, and the horde near them goes for the beacon instead of you until it is torn down).
+- Ready traps show a pulsing ring and their reach on the ground; at night they glow. One turns up about every 21 s (more often at night), at most 4 at once.
+- A hidden achievement for trap kills. HOW TO PLAY has one line on traps. Developer pause menu: TRAP puts the next trap of the world in front of you.
+
 ## 0.11.1 (2026-12-07)
 
 A short prologue for new pilots, and a page that explains scrap.

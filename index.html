@@ -1453,6 +1453,16 @@ const AU = {
   boom(k = 1){ if (!this.ok('boom', .07)) return; const t = this.ctx.currentTime; this.noiseHit(t, 'lowpass', 700, .5, .35 * k, .45, this.sfx); this.tone('sine', 90, 38, .35, .4 * k); },
   hurt(){ if (this.ok('hurt', .12)) this.tone('sawtooth', 180, 60, .2, .18); },
   coin(v = 1){ if (!this.ok('coin', .05)) return; const b = v >= 20 ? 1175 : v >= 5 ? 1568 : 1976; this.tone('triangle', b, b, .06, .07); setTimeout(() => this.ctx && this.tone('triangle', b * 1.5, b * 1.5, v >= 5 ? .22 : .1, .06), 45); },
+  fuse(){ if (!this.ok('fuse', .2)) return; this.noiseHit(this.ctx.currentTime, 'highpass', 4200, 1, .9, .07, this.sfx); this.tone('square', 1800, 1700, .03, .04); },
+  tick(){ if (this.ok('tick', .06)) this.tone('square', 2300, 2200, .025, .03); },
+  arm(){ if (this.ok('arm', .15)) this.tone('square', 1900, 1300, .045, .05); },
+  saw(){ if (!this.ok('saw', .3)) return; this.tone('sawtooth', 160, 1100, .6, .07); this.tone('square', 80, 520, .6, .03); },
+  shred(){ if (!this.ok('shred', .07)) return; this.noiseHit(this.ctx.currentTime, 'bandpass', 2600, 3, .1, .12, this.sfx); this.tone('sawtooth', 1400, 900, .06, .03); },
+  vent(){ if (!this.ok('vent', .3)) return; this.noiseHit(this.ctx.currentTime, 'lowpass', 900, .7, 1.4, .35, this.sfx); this.tone('sine', 70, 40, .8, .25); },
+  thorns(){ if (!this.ok('thorns', .3)) return; this.noiseHit(this.ctx.currentTime, 'highpass', 1800, 1.5, .35, .25, this.sfx); this.tone('triangle', 160, 60, .25, .2); },
+  charge(){ if (this.ok('charge', .3)) this.tone('sawtooth', 120, 1600, .5, .05); },
+  siren(){ if (!this.ok('siren', .4)) return; this.tone('sine', 620, 940, .25, .07); setTimeout(() => this.ctx && this.tone('sine', 940, 620, .25, .07), 250); },
+  wall(){ if (!this.ok('wall', .3)) return; this.tone('sine', 55, 35, .7, .5); this.noiseHit(this.ctx.currentTime, 'lowpass', 400, .8, .6, .35, this.sfx); this.tone('square', 220, 110, .3, .05); },
   bubble(){ if (!this.ok('bubble', .3)) return; this.tone('sine', 380, 1100, .32, .13); this.tone('triangle', 760, 1700, .22, .05); },
   tink(){ if (!this.ok('tink', .07)) return; this.tone('triangle', 2600, 1900, .09, .07); this.noiseHit(this.ctx.currentTime, 'highpass', 3000, 1, .18, .05, this.sfx); },
   clank(){ if (!this.ok('clank', .1)) return; this.noiseHit(this.ctx.currentTime, 'bandpass', 1500, 2.5, .4, .2, this.sfx); this.tone('square', 240, 80, .16, .07); },
@@ -1829,14 +1839,14 @@ function bakeVehicle(R){
 const EMAX = 7000;
 const E = { x: new Float32Array(EMAX), y: new Float32Array(EMAX), kx: new Float32Array(EMAX), ky: new Float32Array(EMAX), hp: new Float32Array(EMAX), mhp: new Float32Array(EMAX),
   spd: new Float32Array(EMAX), rad: new Float32Array(EMAX), dmg: new Float32Array(EMAX), fl: new Float32Array(EMAX), sl: new Float32Array(EMAX), ph: new Float32Array(EMAX),
-  ht: new Float32Array(EMAX), bt: new Float32Array(EMAX), at: new Float32Array(EMAX), mk: new Float32Array(EMAX), bu: new Float32Array(EMAX), bd: new Float32Array(EMAX), bk: new Float32Array(EMAX), t: new Uint8Array(EMAX), el: new Uint8Array(EMAX), v: new Uint8Array(EMAX), on: new Uint8Array(EMAX), free: [], top: 0, count: 0 };
+  ht: new Float32Array(EMAX), bt: new Float32Array(EMAX), at: new Float32Array(EMAX), mk: new Float32Array(EMAX), bu: new Float32Array(EMAX), bd: new Float32Array(EMAX), bk: new Float32Array(EMAX), rt: new Float32Array(EMAX), t: new Uint8Array(EMAX), el: new Uint8Array(EMAX), v: new Uint8Array(EMAX), on: new Uint8Array(EMAX), free: [], top: 0, count: 0 };
 function enemiesReset(){ E.on.fill(0); E.free = []; E.top = 0; E.count = 0; }
 function spawnEnemy(type, x, y, elite = 0){
   if (E.count >= Math.min(EMAX, ECAP + (ETYPE[type].boss ? 50 : 0))) return -1;
   const i = E.free.length ? E.free.pop() : E.top++; if (i >= EMAX) return -1;
   const T = ETYPE[type], hm = G.hpMul * (elite ? 6 : 1);
   E.x[i] = x; E.y[i] = y; E.kx[i] = E.ky[i] = 0; E.bt[i] = 0; E.hp[i] = E.mhp[i] = T.hp * hm; E.spd[i] = T.spd * rr(.9, 1.12) * (elite ? .9 : 1) * G.spdMul; E.rad[i] = T.rad * (elite ? ELITE_SC : 1);
-  E.dmg[i] = T.dmg * G.dmgMul * (elite ? 1.6 : 1); E.fl[i] = E.sl[i] = E.ht[i] = E.mk[i] = E.bu[i] = E.bd[i] = E.bk[i] = 0; E.at[i] = rr(1, 3); E.ph[i] = rnd() * TAU; E.t[i] = type; E.el[i] = elite; E.on[i] = 1; E.count++;
+  E.dmg[i] = T.dmg * G.dmgMul * (elite ? 1.6 : 1); E.fl[i] = E.sl[i] = E.ht[i] = E.mk[i] = E.bu[i] = E.bd[i] = E.bk[i] = E.rt[i] = 0; E.at[i] = rr(1, 3); E.ph[i] = rnd() * TAU; E.t[i] = type; E.el[i] = elite; E.on[i] = 1; E.count++;
   const j = elite || T.boss ? 0 : strainRoll(type); E.v[i] = j; if (j){ const sv = STRAIN[j]; E.hp[i] = E.mhp[i] = E.mhp[i] * sv.hp; E.dmg[i] *= sv.dmg; E.spd[i] *= sv.spd; }
   return i;
 }
@@ -1880,7 +1890,7 @@ function hurtEnemy(i, dmg, kx = 0, ky = 0){
 }
 function killEnemy(i){
   const T = ETYPE[E.t[i]], x = E.x[i], y = E.y[i], el = E.el[i], sv = STRAIN[E.v[i]];
-  removeEnemy(i); G.kills++; if (G.D > .55) G.nightKills++; if (el) G.elites++;
+  removeEnemy(i); G.kills++; if (G.trapHit) G.trapKills++; if (G.D > .55) G.nightKills++; if (el) G.elites++;
   dropGem(x, y, T.xp * (el ? 6 : 1) * (sv ? sv.xp : 1));
   burst(x, y - T.rad, T.boss ? 60 : el ? 24 : (PA.count > 2500 ? 2 : 5), BURSTC[T.id] || 0, T.boss ? 320 : 160);
   if (T.split){ for (let k = 0; k < T.split; k++){ const j = spawnEnemy(5, x + rr(-12, 12), y + rr(-12, 12)); if (j >= 0){ E.kx[j] = rr(-140, 140); E.ky[j] = rr(-140, 140); } } }
@@ -1948,6 +1958,226 @@ function vatBreak(v){ if (v.gone) return; v.gone = true; dropScrap(v.x, v.y, pic
   PUD.push({ x: v.x, y: v.y, r: 48, dps: 10 * G.mod.might, life: 4, max: 4, tick: 0 }); AU.glass(); shake(3); if (G.D > .3) LIGHTS.push({ x: v.x, y: v.y, r: 160, t: .6, life: .6, col: 'spore' });
   if (rnd() < VATV.hatch){ const fam = WFAM[WORLD]; spawnEnemy(fam ? fam[0][0] : 0, v.x, v.y); } }
 function vatsArea(x, y, r, dmg){ for (const v of VATS){ const dx = v.x - x, dy = v.y - 12 - y; if (dx * dx + dy * dy < (r + 16) * (r + 16)) vatHurt(v, dmg); } }
+
+/* ===== TRAPS: things the world leaves lying about. Drive through one and it goes off. They only ever hurt the horde.
+   Everywhere: powder kegs (kick one into the horde), blade wheels, and safe spots (a ring wall the horde cannot cross until it breaks).
+   By world: fire vents (wastes, seedship) and thorn snares (forest). Only at night: shock pylons (city, seedship) and lure beacons ===== */
+let TRAPS = [];
+const TRAPV = { every: 21, max: 4, first: 12, far: 2600, life: 140 };   /* life: an unused trap you are not near goes after this long, so others can turn up */
+const TRAPK = {   /* w: spawn weight per world. r: how close you drive to set it off. area: its reach. dmg: per hit, times the horde's health growth */
+  keg:     { w: { wastes: 4, city: 4, forest: 3, ship: 3 }, r: 15, fuse: 1.35, area: 150, dmg: 85 },
+  saw:     { w: { wastes: 2, city: 3, forest: 3, ship: 3 }, r: 24, run: 7, cd: 15, arm: 100, blade: 22, dmg: 24 },
+  vent:    { w: { wastes: 3, ship: 3 }, r: 22, run: 3, cd: 11, area: 112, dmg: 7, burn: 16 },
+  snare:   { w: { forest: 4 }, r: 20, run: 3.5, cd: 16, area: 126, dmg: 22, tick: 2 },
+  pylon:   { w: { city: 3, ship: 3 }, night: 1, r: 26, run: 6, cd: 16, area: 280, dmg: 22 },
+  lure:    { w: { wastes: 2, city: 2, forest: 2, ship: 1 }, night: 1, one: 1, r: 24, run: 8, area: 640 },
+  shelter: { w: { wastes: 1, city: 1, forest: 1, ship: 1 }, one: 1, r: 30, run: 12, area: 126, from: 75, hp: 380 },
+};
+const trapHurt = (i, dmg, kx = 0, ky = 0) => { G.trapHit = 1; hurtEnemy(i, dmg, kx, ky); G.trapHit = 0; };
+const trapMake = (k, x, y) => ({ k, x, y, st: 0, t: 0, ph: rnd() * TAU, a: rnd() * TAU, vx: 0, vy: 0, rot: 0, spin: 0, fuse: TRAPK.keg.fuse, tk: 0, zt: 0, fl: 0, hp: 0, mhp: 0, spd: 0, bs: 0, d2: 0, hit: [new Set(), new Set()] });
+function trapPick(){ const night = G.D > .45, have = {}; for (const q of TRAPS) have[q.k] = (have[q.k] || 0) + 1; const W = [];
+  for (const k in TRAPK){ const D = TRAPK[k], w = D.w[WORLD]; if (!w || (D.night && !night) || (D.from && G.t < D.from) || (D.one && have[k])) continue; W.push([k, w / (1 + 2 * (have[k] || 0))]); }
+  return W.length ? pickW(rnd, W) : null; }
+function trapsSpawn(k = trapPick(), near = 0){ if (!k) return null; const sp = Math.hypot(PL.vx, PL.vy), ah = sp > 60 && rnd() < .6 ? Math.atan2(PL.vy, PL.vx) + rr(-.9, .9) : rnd() * TAU;   // more often somewhere ahead of you
+  for (let n = 0; n < 6; n++){ const a = n ? rnd() * TAU : near ? Math.atan2(PL.vy, PL.vx) || 0 : ah, r = near || rr(520, 860), [x, y] = freeSpot(PL.x + Math.cos(a) * r, PL.y + Math.sin(a) * r, k === 'shelter' ? 60 : 30);
+    if (!near && (TRAPS.some(q => Math.hypot(q.x - x, q.y - y) < 320) || (G.extract && Math.hypot(G.extract.x - x, G.extract.y - y) < 280))) continue;
+    const q = trapMake(k, x, y); TRAPS.push(q); return q; } return null; }
+function trapsUpdate(dt){
+  if ((G.trapT -= dt) <= 0){ G.trapT = TRAPV.every * rr(.7, 1.3) * (G.D > .55 ? .7 : 1); if (TRAPS.length < TRAPV.max) trapsSpawn(); }
+  const pr = VEH.st.rad; let gone = false;
+  for (const q of TRAPS){ const D = TRAPK[q.k], dx = q.x - PL.x, dy = q.y - PL.y; q.d2 = dx * dx + dy * dy; q.t += dt; if (q.fl > 0) q.fl -= dt;
+    TRAPUP[q.k](q, dt, q.d2 < (pr + D.r) ** 2, D);
+    q.age = (q.age || 0) + dt; if (q.st !== 1 && (q.d2 > TRAPV.far * TRAPV.far || (q.age > TRAPV.life && q.d2 > 1000 * 1000))) q.gone = true;
+    if (q.gone){ gone = true; if (G.lure === q) G.lure = null; if (G.wall === q) G.wall = null; } }
+  if (gone) TRAPS = TRAPS.filter(q => !q.gone); }
+const jag = (a, b) => { const p = [a], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1; for (let k = 1; k < 4; k++){ const f = k / 4, o = rr(-1, 1) * Math.min(24, L * .12); p.push([a[0] + dx * f - dy / L * o, a[1] + dy * f + dx / L * o]); } p.push(b); return p; };
+const near2 = 1100 * 1100;   /* sounds only for traps you can see or nearly */
+const TRAPUP = {
+  /* a powder keg: drive into it and it flies off the way you pushed it, fuse burning. Kegs in the blast go off too */
+  keg(q, dt, over, D){
+    if (over){ const dx = q.x - PL.x, dy = q.y - PL.y, d = Math.hypot(dx, dy) || 1, nx = dx / d, ny = dy / d, sp = Math.hypot(PL.vx, PL.vy), m = VEH.st.rad + D.r - d;
+      q.x += nx * m; q.y += ny * m; const k = Math.max(150, sp * 1.3); q.vx = nx * k * .55 + PL.vx * .75; q.vy = ny * k * .55 + PL.vy * .75; q.spin = (rnd() < .5 ? -1 : 1) * (4 + sp / 40);
+      if (!q.st){ q.st = 1; q.t = 0; q.tk = 0; AU.fuse(); } AU.clank(); }
+    if (q.vx || q.vy){ const f = Math.exp(-2.6 * dt); q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= f; q.vy *= f; q.rot += q.spin * dt * Math.min(1, Math.hypot(q.vx, q.vy) / 200);
+      for (const o of OBS){ if (o[3].dead) continue; const ex = q.x - o[0], ey = q.y - o[1], mm = o[2] + D.r + 20; if (ex > mm || ex < -mm || ey > mm || ey < -mm) continue;
+        const p = cpt(o, q.x, q.y, D.r); if (p > 0){ q.x += CNX * p; q.y += CNY * p; const vn = q.vx * CNX + q.vy * CNY; if (vn < 0){ q.vx -= 1.7 * vn * CNX; q.vy -= 1.7 * vn * CNY; } } }
+      if (Math.abs(q.vx) + Math.abs(q.vy) < 6) q.vx = q.vy = 0; }
+    if (q.st === 1){ if ((q.tk -= dt) <= 0){ q.tk = .07 + .3 * Math.max(0, 1 - q.t / q.fuse); if (q.d2 < near2) AU.tick(); } if (rnd() < .35) burst(q.x + 3, q.y - 36, 1, 7, 60); if (q.t >= q.fuse) kegBlow(q, D); } },
+  /* a blade wheel: drive over the hub and two saw arms sweep around it for a while, then it rests */
+  saw(q, dt, over, D){
+    if (!q.st && over){ q.st = 1; q.t = 0; AU.arm(); AU.saw(); }
+    const run = q.st === 1, s = run ? Math.min(1, q.t / .45) * clamp((D.run - q.t) / .7, 0, 1) : 0, prev = q.a;
+    q.spd = s; q.a += s * 7.2 * dt; q.bs += s * 30 * dt;
+    if (Math.floor(q.a / Math.PI) !== Math.floor(prev / Math.PI)){ q.hit[0].clear(); q.hit[1].clear(); }   // every enemy gets cut once per pass of each blade
+    if (s > .35) for (let b = 0; b < 2; b++){ const an = q.a + b * Math.PI, ca = Math.cos(an), sa = Math.sin(an), bx = q.x + ca * D.arm, by = q.y + sa * D.arm;
+      query(bx, by, D.blade + 44, (i, d2) => { const m = D.blade + E.rad[i]; if (d2 > m * m || q.hit[b].has(i)) return; q.hit[b].add(i); const ex = E.x[i], ey = E.y[i] - E.rad[i];
+        trapHurt(i, D.dmg * G.hpMul * s, -sa * 320 + ca * 140, ca * 320 + sa * 140); burst(ex, ey, 3, 7, 200); if (q.d2 < near2) AU.shred(); }); }
+    if (run && q.t >= D.run){ q.st = 2; q.t = 0; } else if (q.st === 2 && q.t >= D.cd){ q.st = 0; q.t = 0; if (q.d2 < near2) AU.arm(); } },
+  /* a fire vent: drive over the grate and the ground around it bursts into flame. It burns longer at night */
+  vent(q, dt, over, D){
+    if (!q.st && over){ q.st = 1; q.t = 0; q.zt = .35; q.run = D.run * (G.D > .55 ? 1.5 : 1); AU.arm(); AU.vent(); shake(2); }
+    if (q.st === 1){ if ((q.zt -= dt) <= 0){ q.zt = .25; const dm = D.dmg * G.hpMul, bd = D.burn * G.hpMul;
+        query(q.x, q.y, D.area + 44, (i, d2) => { const m = D.area + E.rad[i]; if (d2 > m * m) return; trapHurt(i, dm); if (!E.on[i]) return; E.bu[i] = Math.max(E.bu[i], 2.5); E.bd[i] = Math.max(E.bd[i], bd); E.mk[i] = Math.max(E.mk[i], 3); }); }
+      if (q.t > .35 && rnd() < .5) burst(q.x + rr(-D.area, D.area) * .6, q.y + rr(-D.area, D.area) * .6 - 20, 1, 8, 50);
+      if (q.t >= q.run + .35){ q.st = 2; q.t = 0; } }
+    else if (q.st === 2 && q.t >= D.cd){ q.st = 0; q.t = 0; } },
+  /* a thorn snare: drive over the pod and thorns burst out of the ground. They cut, and they hold the horde fast */
+  snare(q, dt, over, D){
+    if (!q.st && over){ q.st = 1; q.t = 0; q.zt = 0; AU.thorns(); shake(2);
+      query(q.x, q.y, D.area + 44, (i, d2) => { const m = D.area + E.rad[i]; if (d2 > m * m) return; const d = Math.sqrt(d2) || 1; trapHurt(i, D.dmg * G.hpMul, (E.x[i] - q.x) / d * 60, (E.y[i] - q.y) / d * 60); }); }
+    if (q.st === 1){ if ((q.zt -= dt) <= 0){ q.zt = .25; const dm = D.tick * G.hpMul;
+        query(q.x, q.y, D.area + 44, (i, d2) => { const m = D.area + E.rad[i]; if (d2 > m * m) return; if (!ETYPE[E.t[i]].boss) E.rt[i] = .3; E.kx[i] *= .3; E.ky[i] *= .3; trapHurt(i, dm); }); }
+      if (q.t >= D.run){ q.st = 2; q.t = 0; } }
+    else if (q.st === 2 && q.t >= D.cd){ q.st = 0; q.t = 0; } },
+  /* a shock pylon: dead by day. At night, drive past it and it throws lightning into the horde around it */
+  pylon(q, dt, over, D){
+    if (!q.st && over && G.D > .45){ q.st = 1; q.t = 0; q.zt = .5; AU.arm(); AU.charge(); }
+    if (q.st === 1){ if ((q.zt -= dt) <= 0){ q.zt = .32; const used = new Set(), top = [q.x, q.y - 52]; let n = 0;
+        for (let z = 0; z < 3; z++){ const j = nearest(q.x, q.y, D.area, used); if (j < 0) break; used.add(j); n++; const ex = E.x[j], ey = E.y[j] - E.rad[j], pts = jag(top, [ex, ey]);
+          trapHurt(j, D.dmg * G.hpMul); if (E.on[j]) E.sl[j] = Math.max(E.sl[j], .6);
+          const c = nearest(ex, ey, 120, used); if (c >= 0){ used.add(c); pts.push(...jag([ex, ey], [E.x[c], E.y[c] - E.rad[c]]).slice(1)); trapHurt(c, D.dmg * .5 * G.hpMul); }
+          BOLTS.push({ pts, t: .14 }); }
+        if (n){ if (q.d2 < near2) AU.zap(); LIGHTS.push({ x: q.x, y: q.y - 40, r: 130, t: .25, life: .25, col: 'boom' }); } }
+      if (q.t >= D.run + .5){ q.st = 2; q.t = 0; } }
+    else if (q.st === 2 && q.t >= D.cd){ q.st = 0; q.t = 0; } },
+  /* a lure beacon: only at night. Drive past it and it wails and flashes, and the horde near it goes for it instead of you, until it is torn down */
+  lure(q, dt, over, D){
+    if (!q.st && over && G.D > .45){ q.st = 1; q.t = 0; q.zt = 0; q.hp = q.mhp = 150 * G.dmgMul; G.lure = q; AU.arm(); }
+    if (q.st === 1){ G.lure = q; if ((q.zt -= dt) <= 0){ q.zt = .6; if (q.d2 < near2) AU.siren(); }
+      let chew = 0; query(q.x, q.y, 70, (i, d2) => { const m = 16 + E.rad[i]; if (d2 < m * m) chew += E.dmg[i]; });
+      if (chew){ q.hp -= chew * .5 * dt; q.fl = .1; }
+      if (q.t >= D.run || q.hp <= 0){ q.gone = true; burst(q.x, q.y - 34, 18, 7, 240); burst(q.x, q.y - 20, 10, 8, 200); if (q.d2 < near2) AU.glass(); } } },
+  /* a safe spot: drive onto the plate and a ring wall goes up. The horde cannot cross it and its shots break on it.
+     It falls when its time is up or when the horde has chewed through it. Behind it the hull mends a little */
+  shelter(q, dt, over, D){
+    if (!q.st && over){ q.st = 1; q.t = 0; q.hp = q.mhp = D.hp * G.dmgMul; G.wall = q; AU.wall(); shake(6);
+      for (let k = 0; k < 14; k++){ const a = k / 14 * TAU; burst(q.x + Math.cos(a) * D.area, q.y + Math.sin(a) * D.area, 3, 8, 140); }
+      query(q.x, q.y, D.area + 44, (i, d2) => { const d = Math.sqrt(d2) || 1; if (d > D.area + E.rad[i] || ETYPE[E.t[i]].boss) return; trapHurt(i, 12 * G.hpMul, (E.x[i] - q.x) / d * 520, (E.y[i] - q.y) / d * 520); }); }
+    if (q.st === 1){ if (q.d2 < (D.area - VEH.st.rad * .4) ** 2) PL.hp = Math.min(PL.mhp, PL.hp + 2.5 * dt);
+      if (q.t >= D.run || q.hp <= 0){ q.gone = true; for (let k = 0; k < 14; k++){ const a = k / 14 * TAU; burst(q.x + Math.cos(a) * D.area, q.y + Math.sin(a) * D.area - 8, 5, 8, 180); } if (q.d2 < near2){ AU.crash(); shake(4); } } } },
+};
+function kegBlow(q, D){ if (q.gone) return; q.gone = true; const R = D.area, dm = D.dmg * G.hpMul;
+  query(q.x, q.y, R + 45, (i, d2) => { const d = Math.sqrt(d2) || 1; if (d > R + E.rad[i]) return; trapHurt(i, dm * (1 - .5 * Math.min(1, d / R)), (E.x[i] - q.x) / d * 420, (E.y[i] - q.y) / d * 420); });
+  vatsArea(q.x, q.y, R, dm * .5);
+  for (const o of TRAPS) if (o.k === 'keg' && !o.gone && Math.hypot(o.x - q.x, o.y - q.y) < R + 20){ if (!o.st){ o.st = 1; o.t = 0; o.tk = 0; } o.fuse = Math.min(o.fuse, o.t + .22); }
+  let dr = false; for (const d of DRUMS) if (Math.hypot(d.x - q.x, d.y - q.y) < R){ d.gone = dr = true; dropScrap(d.x, d.y, pickW(rnd, SCRAPV.drum)); } if (dr) DRUMS = DRUMS.filter(d => !d.gone);
+  const pd = Math.hypot(PL.x - q.x, PL.y - q.y); if (pd < R * 1.2){ const k = 180 * (1 - pd / (R * 1.2)); PL.vx += (PL.x - q.x) / (pd || 1) * k; PL.vy += (PL.y - q.y) / (pd || 1) * k; }
+  boomFx(q.x, q.y, R * .85); RINGS.push({ x: q.x, y: q.y, max: R, t: 0, col: '255,170,90' }); burst(q.x, q.y - 8, 34, 5, 340); burst(q.x, q.y - 8, 16, 8, 240); burst(q.x, q.y, 10, 7, 300);
+  if (q.d2 < near2 * 2){ AU.boom(1.6); shake(8); } }
+/* the safe spot's wall: runs right after the horde moved, so nothing gets through it, not even for a frame */
+const wallIn = () => { const q = G.wall; if (!q || q.gone || q.st !== 1 || q.t < .2) return null; const R = TRAPK.shelter.area; return (PL.x - q.x) ** 2 + (PL.y - q.y) ** 2 < R * R ? q : null; };
+function trapWalls(dt){ const q = G.wall; if (!q || q.gone || q.st !== 1 || q.t < .2) return; const R = TRAPK.shelter.area; let chew = 0;
+  query(q.x, q.y, R + 50, (i, d2) => { const T = ETYPE[E.t[i]]; if (T.os) return; const m = R + E.rad[i]; if (d2 >= m * m) return; const d = Math.sqrt(d2) || 1, nx = (E.x[i] - q.x) / d, ny = (E.y[i] - q.y) / d;
+    E.x[i] = q.x + nx * m; E.y[i] = q.y + ny * m; const vn = E.kx[i] * nx + E.ky[i] * ny; if (vn < 0){ E.kx[i] -= vn * nx; E.ky[i] -= vn * ny; } chew += E.dmg[i] * (T.boss ? 3 : 1); });
+  if (chew){ q.hp -= chew * .4 * dt; if ((q.ct = (q.ct || 0) - dt) <= 0){ q.ct = .4; q.fl = .1; if (q.d2 < near2) AU.clank(); } } }
+/* traps glow at night, so you find them in the dark */
+function trapLight(q){ const D = TRAPK[q.k], on = q.st === 1;
+  switch (q.k){
+    case 'keg': if (on) lgCircle(q.x, q.y - 14, 70 + Math.sin(G.t * 30) * 8, .75); break;
+    case 'saw': lgCircle(q.x, q.y, on ? 80 : 40, on ? .6 : .45); break;
+    case 'vent': lgCircle(q.x, q.y, on ? D.area * 1.6 : 55, on ? .95 : .5); break;
+    case 'snare': lgCircle(q.x, q.y, on ? D.area * 1.1 : 45, on ? .5 : .45); break;
+    case 'pylon': lgCircle(q.x, q.y - 40, on ? 210 : q.st ? 50 : 90, on ? .9 : .6); break;
+    case 'lure': lgCircle(q.x, q.y - 30, on ? 300 : 60, on ? 1 : .55); if (on){ lgCone(q.x, q.y - 39, G.t * 3, 420, .22, .9); lgCone(q.x, q.y - 39, G.t * 3 + Math.PI, 420, .22, .9); } break;
+    case 'shelter': lgCircle(q.x, q.y, on ? D.area + 50 : 60, on ? .75 : .5); break; } }
+function trapPulse(c, x, y, r, col, t){ const k = (t * .7) % 1, R = r + k * 26; c.strokeStyle = `rgba(${col},${.6 * (1 - k)})`; c.lineWidth = 2.5; c.beginPath(); c.arc(x, y, R, 0, TAU); c.stroke(); }
+function drawTraps(x0, y0, x1, y1, top){ const t = G.t;
+  for (const q of TRAPS){ const m = q.k === 'shelter' ? 170 : q.k === 'lure' && q.st === 1 ? 300 : 150; if (q.x < x0 - m || q.x > x1 + m || q.y < y0 - m || q.y > y1 + m) continue;
+    const f = (top ? TRAPTOP : TRAPDRAW)[q.k]; if (f){ X.save(); f(X, q, TRAPK[q.k], t); X.restore(); } } }
+function sawBlade(c, x, y, r, a, s){ c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = '#d8dce6'; c.strokeStyle = C.INK; c.lineWidth = 2;
+  c.beginPath(); for (let k = 0; k < 14; k++){ const a0 = k / 14 * TAU, a1 = (k + .5) / 14 * TAU; c.lineTo(Math.cos(a0) * r, Math.sin(a0) * r); c.lineTo(Math.cos(a1) * (r - 5), Math.sin(a1) * (r - 5)); } c.closePath(); c.fill(); c.stroke();
+  c.fillStyle = '#9aa0b0'; c.beginPath(); c.arc(0, 0, r * .55, 0, TAU); c.fill(); c.fillStyle = '#3a3646'; c.beginPath(); c.arc(0, 0, 4, 0, TAU); c.fill();
+  if (s > .3){ c.strokeStyle = `rgba(255,255,255,${.6 * s})`; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, r * .78, 0, 1.3); c.stroke(); } c.restore(); }
+function kegPath(c){ c.beginPath(); c.moveTo(-10, -13); c.quadraticCurveTo(-15.5, 0, -10, 13); c.lineTo(10, 13); c.quadraticCurveTo(15.5, 0, 10, -13); c.closePath(); }
+const TRAPDRAW = {
+  keg(c, q, K, t){ const lit = q.st === 1, f = lit ? Math.min(1, q.t / q.fuse) : 0;
+    c.fillStyle = 'rgba(42,16,51,.3)'; c.beginPath(); c.ellipse(q.x + 3, q.y + 3, 15, 7, 0, 0, TAU); c.fill();
+    if (!lit) trapPulse(c, q.x, q.y, 20, '255,120,80', t);
+    c.translate(q.x, q.y - 13); c.rotate(q.rot); const s = lit ? 1 + Math.max(0, Math.sin(t * (12 + f * 30))) * .1 * f : 1; c.scale(s, s);
+    c.fillStyle = '#8a4a2c'; kegPath(c); c.fill(); c.save(); c.clip(); c.fillStyle = '#b06a3a'; c.fillRect(-5, -14, 4, 28); c.fillStyle = '#2a1a22'; c.fillRect(-16, -9, 32, 3.5); c.fillRect(-16, 5.5, 32, 3.5); c.restore();
+    c.strokeStyle = C.INK; c.lineWidth = 2.5; kegPath(c); c.stroke();
+    c.fillStyle = C.RD; c.beginPath(); c.moveTo(0, -5.5); c.lineTo(5.5, 0); c.lineTo(0, 5.5); c.lineTo(-5.5, 0); c.closePath(); c.fill(); c.lineWidth = 1.5; c.stroke(); c.fillStyle = '#fff4e0'; c.fillRect(-.9, -3.2, 1.8, 3.6); c.fillRect(-.9, 1.4, 1.8, 1.6);
+    c.fillStyle = '#6a3a22'; c.lineWidth = 2; c.beginPath(); c.ellipse(0, -13, 10, 3.2, 0, 0, TAU); c.fill(); c.stroke();
+    c.strokeStyle = '#3a2a1a'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, -14); c.quadraticCurveTo(7, -19, 3, -24 + f * 8); c.stroke();
+    if (lit){ const fy = -24 + f * 8; c.globalCompositeOperation = 'lighter'; c.fillStyle = `rgba(255,210,110,${.6 + .4 * Math.sin(t * 40)})`; c.beginPath(); c.arc(3, fy, 4.5 + Math.sin(t * 50) * 1.5, 0, TAU); c.fill();
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(3, fy, 1.8, 0, TAU); c.fill(); if ((t * (3 + f * 14)) % 1 < .5){ c.fillStyle = 'rgba(255,60,60,.4)'; c.beginPath(); c.arc(0, 0, 17, 0, TAU); c.fill(); } } },
+  saw(c, q, K, t){ const x = q.x, y = q.y;
+    c.strokeStyle = 'rgba(42,16,51,.13)'; c.lineWidth = K.blade * 2; c.beginPath(); c.arc(x, y, K.arm, 0, TAU); c.stroke();   // its reach, scratched into the ground
+    if (!q.st) trapPulse(c, x, y, K.r + 6, '255,227,106', t);
+    c.fillStyle = 'rgba(42,16,51,.3)'; c.beginPath(); c.arc(x + 3, y + 4, 30, 0, TAU); c.fill();
+    for (let k = 0; k < 12; k++){ c.fillStyle = k % 2 ? '#1d1424' : C.SUN; c.beginPath(); c.moveTo(x, y); c.arc(x, y, 30, k / 12 * TAU, (k + 1) / 12 * TAU); c.closePath(); c.fill(); }
+    c.strokeStyle = C.INK; c.lineWidth = 2.5; c.beginPath(); c.arc(x, y, 30, 0, TAU); c.stroke(); c.fillStyle = '#5a5866'; c.beginPath(); c.arc(x, y, 21, 0, TAU); c.fill(); c.stroke();
+    c.fillStyle = !q.st ? (Math.sin(t * 4 + q.ph) > 0 ? C.ACID : '#3a6a2a') : q.st === 1 ? C.SUN : C.RD; c.beginPath(); c.arc(x + 13, y + 9, 3, 0, TAU); c.fill(); },
+  vent(c, q, K, t){ const x = q.x, y = q.y, on = q.st === 1, gl = on ? 1 : !q.st ? .55 + .25 * Math.sin(t * 3 + q.ph) : .1 + .4 * Math.min(1, q.t / K.cd);
+    const g = c.createRadialGradient(x, y, 10, x, y, K.area); g.addColorStop(0, 'rgba(30,10,10,.32)'); g.addColorStop(.8, 'rgba(30,10,10,.12)'); g.addColorStop(1, 'rgba(30,10,10,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, K.area, 0, TAU); c.fill();
+    if (!q.st) trapPulse(c, x, y, K.r + 6, '255,140,60', t);
+    if (WORLD === 'ship'){ c.fillStyle = `rgba(255,110,40,${gl})`; c.fillRect(x - 18, y - 14, 36, 28); c.fillStyle = '#3a3646'; c.strokeStyle = C.INK; c.lineWidth = 2.5; c.beginPath(); c.roundRect(x - 22, y - 18, 44, 36, 4); c.stroke();
+      for (let k = 0; k < 5; k++) c.fillRect(x - 18, y - 14 + k * 6.6, 36, 3.2); c.lineWidth = 1.5; c.strokeRect(x - 18, y - 14, 36, 28); }
+    else { c.fillStyle = '#6a5a58'; c.strokeStyle = C.INK; c.lineWidth = 2.5; c.beginPath(); for (let k = 0; k < 10; k++){ const a = k / 10 * TAU, r = 25 + Math.sin(k * 2.7 + q.ph) * 4; c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r * .8); } c.closePath(); c.fill(); c.stroke();
+      const hg = c.createRadialGradient(x, y, 2, x, y, 13); hg.addColorStop(0, `rgba(255,200,110,${gl})`); hg.addColorStop(.6, `rgba(255,90,40,${gl * .8})`); hg.addColorStop(1, '#1d0a14'); c.fillStyle = hg; c.beginPath(); c.ellipse(x, y, 13, 10, 0, 0, TAU); c.fill(); c.lineWidth = 2; c.stroke(); } },
+  snare(c, q, K, t){ const x = q.x, y = q.y;
+    c.strokeStyle = 'rgba(70,44,28,.6)'; c.lineWidth = 2; c.beginPath(); for (let k = 0; k < 18; k++){ const a = k / 18 * TAU + q.ph, r = K.area - 6 + Math.sin(k * 3.1) * 5, ax = x + Math.cos(a) * r, ay = y + Math.sin(a) * r; c.moveTo(ax - 7, ay); c.quadraticCurveTo(ax, ay - 8, ax + 7, ay + 1); } c.stroke();
+    if (!q.st) trapPulse(c, x, y, K.r + 6, '134,240,90', t);
+    const p = !q.st ? 1 + .06 * Math.sin(t * 3 + q.ph) : q.st === 1 ? .55 : .55 + .45 * Math.min(1, q.t / K.cd);
+    c.fillStyle = 'rgba(42,16,51,.3)'; c.beginPath(); c.ellipse(x + 2, y + 3, 16, 6, 0, 0, TAU); c.fill();
+    c.lineCap = 'round'; for (let k = 0; k < 5; k++){ const a = k / 5 * TAU + q.ph, ex = x + Math.cos(a) * 21 * p, ey = y + Math.sin(a) * 12 * p;   // thorny roots
+      c.strokeStyle = C.INK; c.lineWidth = 5; c.beginPath(); c.moveTo(x, y - 3); c.quadraticCurveTo(x + Math.cos(a) * 12, y - 9 + Math.sin(a) * 6, ex, ey); c.stroke(); c.strokeStyle = '#5a3a22'; c.lineWidth = 2.5; c.stroke();
+      c.strokeStyle = '#d8b488'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(ex - 2, ey - 1); c.lineTo(ex - 5, ey - 5); c.stroke(); }
+    c.fillStyle = '#4a6a2a'; c.strokeStyle = C.INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x, y - 24 * p); c.quadraticCurveTo(x + 14 * p, y - 12 * p, x + 10 * p, y - 2); c.quadraticCurveTo(x, y + 4, x - 10 * p, y - 2); c.quadraticCurveTo(x - 14 * p, y - 12 * p, x, y - 24 * p); c.fill(); c.stroke();
+    c.strokeStyle = 'rgba(200,255,120,.3)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x - 5 * p, y - 4); c.quadraticCurveTo(x - 7 * p, y - 13 * p, x - 1, y - 21 * p); c.moveTo(x + 5 * p, y - 4); c.quadraticCurveTo(x + 7 * p, y - 13 * p, x + 1, y - 21 * p); c.stroke();
+    if (!q.st){ c.fillStyle = `rgba(200,255,90,${.6 + .4 * Math.sin(t * 3 + q.ph)})`; c.beginPath(); c.ellipse(x, y - 11 * p, 2.6, 6 * p, 0, 0, TAU); c.fill(); } },
+  pylon(c, q, K, t){ const x = q.x, y = q.y, pow = G.D > .45, on = q.st === 1, rdy = !q.st && pow, gl = on ? 1 : rdy ? .55 + .3 * Math.sin(t * 5 + q.ph) : q.st === 2 && pow ? .2 : 0;
+    c.fillStyle = 'rgba(42,16,51,.3)'; c.beginPath(); c.ellipse(x + 4, y + 3, 20, 8, 0, 0, TAU); c.fill();
+    if (rdy) trapPulse(c, x, y, K.r + 6, '127,216,255', t);
+    c.fillStyle = '#3a3646'; c.strokeStyle = C.INK; c.lineWidth = 2.5; c.beginPath(); c.roundRect(x - 16, y - 8, 32, 12, 3); c.fill(); c.stroke();
+    c.fillStyle = '#2a2632'; c.fillRect(x - 4, y - 48, 8, 42); c.strokeRect(x - 4, y - 48, 8, 42);
+    for (let k = 0; k < 3; k++){ c.fillStyle = k % 2 ? '#a8622c' : '#c87a3a'; c.beginPath(); c.ellipse(x, y - 16 - k * 10, 12 - k * 2, 4, 0, 0, TAU); c.fill(); c.stroke(); }
+    c.fillStyle = gl ? `rgba(160,230,255,${.4 + .6 * gl})` : '#5a5866'; c.beginPath(); c.arc(x, y - 54, 8, 0, TAU); c.fill(); c.stroke();
+    if (gl){ c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(x, y - 54, 2, x, y - 54, 32); g.addColorStop(0, `rgba(127,216,255,${.65 * gl})`); g.addColorStop(1, 'rgba(127,216,255,0)'); c.fillStyle = g; c.fillRect(x - 32, y - 86, 64, 64);
+      if ((t * 6 + q.ph) % 1 < .35){ c.strokeStyle = 'rgba(200,245,255,.9)'; c.lineWidth = 1.5; c.beginPath(); const a = rnd() * TAU; let px = x, py = y - 54; c.moveTo(px, py); for (let k = 0; k < 3; k++){ px += Math.cos(a) * 6 + rr(-4, 4); py += Math.sin(a) * 6 + rr(-4, 4); c.lineTo(px, py); } c.stroke(); } } },
+  lure(c, q, K, t){ const x = q.x, y = q.y, on = q.st === 1;
+    if (on){ c.save(); c.globalCompositeOperation = 'lighter'; for (const s of [0, Math.PI]){ const a = t * 3 + s; c.fillStyle = 'rgba(255,190,90,.16)'; c.beginPath(); c.moveTo(x, y - 39); c.arc(x, y - 39, 270, a - .22, a + .22); c.closePath(); c.fill(); } c.restore(); }
+    c.fillStyle = 'rgba(42,16,51,.3)'; c.beginPath(); c.ellipse(x + 3, y + 3, 15, 6, 0, 0, TAU); c.fill();
+    if (!q.st && G.D > .45) trapPulse(c, x, y, K.r + 6, '255,179,71', t);
+    c.strokeStyle = C.INK; c.lineWidth = 3; c.beginPath(); c.moveTo(x - 12, y + 2); c.lineTo(x, y - 30); c.lineTo(x + 12, y + 2); c.moveTo(x, y - 30); c.lineTo(x, y + 4); c.stroke();
+    c.strokeStyle = '#5a5466'; c.lineWidth = 1.5; c.stroke();
+    c.fillStyle = q.fl > 0 ? '#fff4e0' : '#2a2632'; c.strokeStyle = C.INK; c.lineWidth = 2.5; c.beginPath(); c.roundRect(x - 10, y - 48, 20, 16, 4); c.fill(); c.stroke();
+    const bl = on ? 1 : (t * 1.2 + q.ph) % 1 < .25 ? 1 : .3; c.fillStyle = on ? ((t * 4) % 1 < .5 ? C.AMBER : C.RD) : `rgba(255,179,71,${G.D > .45 ? bl : .25})`; c.beginPath(); c.arc(x, y - 40, 6, 0, TAU); c.fill(); c.lineWidth = 2; c.stroke();
+    if (on && q.hp < q.mhp){ const f = Math.max(0, q.hp / q.mhp); c.fillStyle = C.INK; c.fillRect(x - 17, y + 9, 34, 5); c.fillStyle = f < .35 ? C.RD : C.AMBER; c.fillRect(x - 16, y + 10, 32 * f, 3); } },
+  shelter(c, q, K, t){ const x = q.x, y = q.y, R = K.area;
+    if (q.st !== 1){ c.strokeStyle = 'rgba(42,16,51,.28)'; c.lineWidth = 3; c.setLineDash([10, 12]); c.beginPath(); c.arc(x, y, R, 0, TAU); c.stroke(); c.setLineDash([]);
+      for (let k = 0; k < 14; k++){ const a = k / 14 * TAU; c.save(); c.translate(x + Math.cos(a) * R, y + Math.sin(a) * R); c.rotate(a); c.fillStyle = '#4a4458'; c.strokeStyle = C.INK; c.lineWidth = 1.5; c.fillRect(-3, -6, 6, 12); c.strokeRect(-3, -6, 6, 12); c.restore(); }
+      trapPulse(c, x, y, K.r, '94,255,200', t);
+      c.fillStyle = '#3a3646'; c.strokeStyle = C.INK; c.lineWidth = 2.5; c.beginPath(); c.arc(x, y, 24, 0, TAU); c.fill(); c.stroke();
+      c.fillStyle = `rgba(94,255,200,${.65 + .35 * Math.sin(t * 3 + q.ph)})`; c.beginPath(); c.moveTo(x, y - 13); c.lineTo(x + 10, y - 8); c.lineTo(x + 9, y + 3); c.quadraticCurveTo(x + 5, y + 10, x, y + 13); c.quadraticCurveTo(x - 5, y + 10, x - 9, y + 3); c.lineTo(x - 10, y - 8); c.closePath(); c.fill(); c.lineWidth = 2; c.stroke(); return; }
+    const rise = Math.min(1, q.t / .25), hf = Math.max(0, q.hp / q.mhp), H = 13 * rise, low = hf < .3 && (t * 8) % 1 < .5, dash = [TAU * R / 14 - 5, 5];
+    c.fillStyle = 'rgba(94,255,200,.06)'; c.beginPath(); c.arc(x, y, R, 0, TAU); c.fill();
+    c.fillStyle = '#3a3646'; c.strokeStyle = C.INK; c.lineWidth = 2.5; c.beginPath(); c.arc(x, y, 24, 0, TAU); c.fill(); c.stroke();
+    c.lineCap = 'butt'; c.lineWidth = 4; c.strokeStyle = C.MINT; c.beginPath(); c.arc(x, y, 18, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0, 1 - q.t / K.run)); c.stroke();
+    c.strokeStyle = hf < .3 ? C.RD : C.AMBER; c.lineWidth = 3; c.beginPath(); c.arc(x, y, 11, -Math.PI / 2, -Math.PI / 2 + TAU * hf); c.stroke();
+    c.setLineDash(dash); c.strokeStyle = C.INK; c.lineWidth = 17; c.beginPath(); c.arc(x, y, R, 0, TAU); c.stroke();
+    c.strokeStyle = '#2a2434'; c.lineWidth = 12; c.beginPath(); c.arc(x, y - H * .5, R, 0, TAU); c.stroke();
+    c.strokeStyle = q.fl > 0 ? '#fff4e0' : low ? '#a04a5a' : hf > .6 ? '#6a6478' : hf > .3 ? '#7a6060' : '#8a4a50'; c.lineWidth = 12; c.beginPath(); c.arc(x, y - H, R, 0, TAU); c.stroke();
+    c.strokeStyle = 'rgba(255,244,224,.35)'; c.lineWidth = 2; c.beginPath(); c.arc(x, y - H - 3, R + 2, Math.PI * 1.05, Math.PI * 1.95); c.stroke(); c.setLineDash([]);
+    if (hf < .7){ c.strokeStyle = C.INK; c.lineWidth = 1.5; c.beginPath(); for (let k = 0; k < 14; k++){ if ((k * 5) % 3 && hf > .35) continue; const a = (k + .5) / 14 * TAU, cx = x + Math.cos(a) * R, cy = y - H + Math.sin(a) * R; c.moveTo(cx - 4, cy - 4); c.lineTo(cx + 1, cy); c.lineTo(cx - 2, cy + 4); } c.stroke(); }
+    if (G.D > .3) for (let k = 0; k < 14; k += 2){ const a = (k + .5) / 14 * TAU; c.fillStyle = (t * 2 + k * .3) % 1 < .5 ? C.MINT : 'rgba(94,255,200,.4)'; c.fillRect(x + Math.cos(a) * R - 1.5, y - H + Math.sin(a) * R - 1.5, 3, 3); } },
+};
+/* the parts that stand over the horde: blade arms, flames, thorns */
+const TRAPTOP = {
+  saw(c, q, K, t){ const s = q.spd;
+    if (s > .1){ c.strokeStyle = `rgba(230,235,245,${.2 * s})`; c.lineWidth = K.blade * 2; c.beginPath(); c.arc(q.x, q.y, K.arm, 0, TAU); c.stroke(); }
+    c.lineCap = 'round'; for (let b = 0; b < 2; b++){ const an = q.a + b * Math.PI, bx = q.x + Math.cos(an) * K.arm, by = q.y + Math.sin(an) * K.arm;
+      c.strokeStyle = C.INK; c.lineWidth = 11; c.beginPath(); c.moveTo(q.x, q.y); c.lineTo(bx, by); c.stroke(); c.strokeStyle = '#6a6478'; c.lineWidth = 6; c.stroke(); sawBlade(c, bx, by, K.blade, q.bs + b, s); }
+    c.fillStyle = '#3a3646'; c.strokeStyle = C.INK; c.lineWidth = 2.5; c.beginPath(); c.arc(q.x, q.y, 10, 0, TAU); c.fill(); c.stroke(); },
+  vent(c, q, K, t){ if (q.st !== 1) return; const k = q.t < .35 ? q.t / .35 * .25 : Math.min(1, (q.t - .35) / .2) * clamp((q.run + .35 - q.t) / .4, 0, 1), R = K.area; if (k <= 0) return;
+    c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(q.x, q.y, 4, q.x, q.y, R); g.addColorStop(0, `rgba(255,200,110,${.45 * k})`); g.addColorStop(.7, `rgba(255,90,40,${.25 * k})`); g.addColorStop(1, 'rgba(255,60,40,0)'); c.fillStyle = g; c.beginPath(); c.arc(q.x, q.y, R, 0, TAU); c.fill();
+    for (let n = 0; n < 26; n++){ const a = n * 2.399 + q.ph, r0 = Math.sqrt((n + .5) / 26) * R * .92, fx = q.x + Math.cos(a) * r0, fy = q.y + Math.sin(a) * r0, h = (16 + 20 * (1 - r0 / R)) * k * (.7 + .3 * Math.sin(t * 17 + n * 1.7)), w = 5 + 3 * (1 - r0 / R);
+      c.fillStyle = n % 3 ? 'rgba(255,120,40,.55)' : 'rgba(255,215,120,.65)'; c.beginPath(); c.moveTo(fx - w, fy); c.quadraticCurveTo(fx - w * .6, fy - h * .6, fx + Math.sin(t * 9 + n) * 3, fy - h); c.quadraticCurveTo(fx + w * .6, fy - h * .6, fx + w, fy); c.closePath(); c.fill(); } },
+  snare(c, q, K, t){ if (q.st !== 1) return; const up = Math.min(1, q.t / .12) * clamp((K.run - q.t) / .35, 0, 1); if (up <= 0) return; c.strokeStyle = C.INK; c.lineWidth = 1.5;
+    for (let n = 0; n < 44; n++){ const a = n * 2.399 + q.ph, r = Math.sqrt((n + .5) / 44) * K.area, sx = q.x + Math.cos(a) * r, sy = q.y + Math.sin(a) * r, h = (14 + (n * 7) % 12) * up, lean = (n % 3 - 1) * 3;
+      c.fillStyle = '#3a2a1a'; c.beginPath(); c.moveTo(sx - 4.5, sy); c.lineTo(sx + lean, sy - h); c.lineTo(sx + 4.5, sy); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#d8b488'; c.beginPath(); c.moveTo(sx + lean * .7 - 1.6, sy - h * .7); c.lineTo(sx + lean, sy - h); c.lineTo(sx + lean * .7 + 1.6, sy - h * .7); c.closePath(); c.fill(); } },
+};
 
 /* ---- projectiles: kind 0 bullet, 1 rocket ---- */
 const PMAX = 2500;
@@ -2486,6 +2716,7 @@ function lightBuild(){
   for (const r of RAILS) for (let q = 60; q < r.L; q += 110) lgCircle(r.x + Math.cos(r.a) * q, r.y + Math.sin(r.a) * q, 70, .8 * r.t / .3);
   for (const q of RINGS) lgCircle(q.x, q.y, q.max * (.2 + .8 * q.t / .35), .45 * (1 - q.t / .35));
   for (const k of CRATES) lgCircle(k.x, k.y, 90, .9);
+  for (const q of TRAPS) trapLight(q);
   const gr = shroomGrow(); if (gr > .05) eachChunk(x0, y0, x1, y1, (d, ox, oy) => { for (const [px, py, r] of d.pools) lgCircle(ox + px, oy + py, (r * 1.5 + 40) * gr, .55 * gr); for (const ob of d.obs) if (ob.glow) lgCircle(ob.x, ob.y, 200 * gr, .6 * gr); });
   if (G.extract) lgCircle(G.extract.x, G.extract.y, 300, 1);
   let nl = 0; for (let i = 0; i < E.top && nl < 160; i++){ if (!E.on[i]) continue; const T = ETYPE[E.t[i]]; if (!T.glow && !E.el[i] && !T.boss) continue; const x = E.x[i], y = E.y[i]; if (x < x0 || x > x1 || y < y0 || y > y1) continue;
@@ -2703,11 +2934,11 @@ function buildModBag(){ const e = Object.entries(BASE_POOL); for (const [k, n] o
 
 /* cfg: { veh, pilot, kit, preset, heat, stress, vet } */
 function newRun(cfg){
-  setWorld(cfg.world || curWorld()); enemiesReset(); gemsReset(); projReset(); partsReset(); DN = []; PUD = []; BOLTS = []; FX = []; CRATES = []; SCRAP = []; DRUMS = []; VATS = []; SHOCK = []; TRAIL = []; RUTS = []; EB = []; OV = null; LIGHTS = []; FLARES = []; LASERS = []; MINES = []; RAILS = []; RINGS = [];
+  setWorld(cfg.world || curWorld()); enemiesReset(); gemsReset(); projReset(); partsReset(); DN = []; PUD = []; BOLTS = []; FX = []; CRATES = []; SCRAP = []; DRUMS = []; VATS = []; TRAPS = []; SHOCK = []; TRAIL = []; RUTS = []; EB = []; OV = null; LIGHTS = []; FLARES = []; LASERS = []; MINES = []; RAILS = []; RINGS = [];
   G.pwB = 0; G.tow = null; G.die = null; G.lowHp = false; G.evo = {}; $('#fade').classList.remove('on'); AU.muffle(20000, .2);
   RUN = cfg; setupVehicle(cfg.veh, cfg.kit, cfg.preset); for (const m of VEH.mods) m.weld = true; bakeStrains(RS);
   const S = metaFx(), heat = cfg.heat || 0;
-  Object.assign(G, { t: 0, kills: 0, nightKills: 0, elites: 0, colossi: 0, nightColossi: 0, dealt: 0, hpMul: 1, dmgMul: 1, spdMul: 1, spawnAcc: 0, nextElite: 100, nextHorde: 210, nextSupply: 90, eliteDrops: 0, eggs: 0, jam: {}, tire: { k: cfg.veh.t.drive, lv: TIRE.sets.includes(cfg.veh.t.drive) ? cfg.veh.tireLv || 1 : 0 }, scrap: 0, scrapF: 0, drumT: 6, vatT: 22, ping: null, rift: null, ending: false, vs: 1, flame: null, giantIx: 0, warned: -1, bossAlive: 0,
+  Object.assign(G, { t: 0, kills: 0, nightKills: 0, elites: 0, colossi: 0, nightColossi: 0, dealt: 0, hpMul: 1, dmgMul: 1, spdMul: 1, spawnAcc: 0, nextElite: 100, nextHorde: 210, nextSupply: 90, eliteDrops: 0, eggs: 0, jam: {}, tire: { k: cfg.veh.t.drive, lv: TIRE.sets.includes(cfg.veh.t.drive) ? cfg.veh.tireLv || 1 : 0 }, scrap: 0, scrapF: 0, drumT: 6, vatT: 22, trapT: TRAPV.first, lure: null, wall: null, trapKills: 0, trapHit: 0, ping: null, rift: null, ending: false, vs: 1, flame: null, giantIx: 0, warned: -1, bossAlive: 0,
     wl: {}, wcd: {}, mod: { might: 1, rate: 1, area: 1, dur: 1, magnet: 1, speed: 1, regen: S.regen, armor: 0, luck: S.luck, drift: 0 }, cardLv: {},
     rerolls: (M.unl.reroll ? 1 + S.rerolls : 0) + VEH.st.rerolls, banish: M.unl.banish ? 1 : 0, banned: new Set(), banMode: false, pendingLv: 0,
     crates: 0, installs: 0, sinceEpic: 0, rarBag: new Bag([[0, 6], [1, 3], [2, 1]]), ocBag: new Bag([['n', 7], ['r', 3]]), lastOffer: [], held: null, drones: null, plow: null, droneA: 0,
@@ -2956,8 +3187,8 @@ function driveFx(dt, loco){
   if (D.hv > 140){ shake(Math.min(8, D.hv / 40)); AU.crash(); burst(PL.x, PL.y, 4, 4, 160); if (D.hv > 190 && PL.inv <= 0){ G.lastHit = 'a crash'; damagePlayer(2 + (D.hv - 190) * .03, Math.cos(PL.h), Math.sin(PL.h)); } } D.hv = 0;
 }
 function contactUpdate(){
-  const Iz = dIz(), st = VEH.st, fx = Math.cos(PL.h), fy = Math.sin(PL.h), sp = Math.hypot(PL.vx, PL.vy), sf = sp / (st.speed * G.mod.speed); let worst = 0, wx = 0, wy = 0;
-  query(PL.x, PL.y, st.rad + 60, (i, d2) => { const r = E.rad[i] + st.rad; if (d2 > r * r) return; const d = Math.sqrt(d2) || 1, nx = (E.x[i] - PL.x) / d, ny = (E.y[i] - PL.y) / d, front = nx * fx + ny * fy;
+  const Iz = dIz(), st = VEH.st, fx = Math.cos(PL.h), fy = Math.sin(PL.h), sp = Math.hypot(PL.vx, PL.vy), sf = sp / (st.speed * G.mod.speed), W = wallIn(), WR2 = (TRAPK.shelter.area - 2) ** 2; let worst = 0, wx = 0, wy = 0;
+  query(PL.x, PL.y, st.rad + 60, (i, d2) => { const r = E.rad[i] + st.rad; if (d2 > r * r) return; if (W && (E.x[i] - W.x) ** 2 + (E.y[i] - W.y) ** 2 > WR2) return; const d = Math.sqrt(d2) || 1, nx = (E.x[i] - PL.x) / d, ny = (E.y[i] - PL.y) / d, front = nx * fx + ny * fy;
     // horde mass: each body costs a little momentum once per bump (bosses are walls)
     if (DRIVE.model !== 'legacy' && G.t > E.bt[i]){ E.bt[i] = G.t + DRIVE.bumpT; impulseAt(PL.x + nx * st.rad, PL.y + ny * st.rad, -nx, -ny, 0, .05, ETYPE[E.t[i]].boss ? 4 : DRIVE.eMass / dWt() * (E.rad[i] / 11) ** 2 * (E.el[i] ? 1.8 : 1), Iz); }
     E.x[i] += nx * (r - d) * .7; E.y[i] += ny * (r - d) * .7;
@@ -3033,13 +3264,13 @@ function directorUpdate(dt){
   if (t >= RUN_END && !G.extract && WORLD !== 'ship') startExtract();
 }
 function enemiesUpdate(dt){
-  const px = PL.x, py = PL.y, far = G.viewR + 520, farB = G.viewR + 240, kd = Math.exp(-7 * dt), night = G.D > .55, pvx = PL.vx, pvy = PL.vy, psp = Math.hypot(pvx, pvy), wob = G.t * 1.7;
+  const px = PL.x, py = PL.y, far = G.viewR + 520, farB = G.viewR + 240, kd = Math.exp(-7 * dt), night = G.D > .55, pvx = PL.vx, pvy = PL.vy, psp = Math.hypot(pvx, pvy), wob = G.t * 1.7, LU = G.lure && !G.lure.gone && G.lure.st === 1 ? G.lure : null, LR2 = TRAPK.lure.area ** 2;
   for (let i = 0; i < E.top; i++){ if (!E.on[i]) continue;
     const dx = px - E.x[i], dy = py - E.y[i], d = Math.sqrt(dx * dx + dy * dy) || 1, T = ETYPE[E.t[i]];
     // too far, or left behind off screen while you drive away: it comes back from around you, often from ahead
     if (T.os) continue;   // the Overseer moves in ovUpdate
     if (!T.boss && (d > far || (psp > 70 && d > farB && dx * pvx + dy * pvy > .5 * d * psp))){ if (T.glow && !night && T.id === 'spore'){ removeEnemy(i); continue; } const p = spawnPoint(.65); E.x[i] = p[0]; E.y[i] = p[1]; E.kx[i] = E.ky[i] = 0; continue; }
-    const sp = E.spd[i] * (E.sl[i] > 0 ? .55 : 1);
+    const sp = E.spd[i] * (E.sl[i] > 0 ? .55 : 1) * (E.rt[i] > 0 ? .12 : 1);
     // three ways in (by a per-enemy roll): straight at you, cutting off where you are going, or round the side. A little sway so the horde does not move as one block
     let tx = dx, ty = dy; const role = E.ph[i] < 2.4 ? 0 : E.ph[i] < 4.3 ? 1 : 2;
     if (!T.boss && d > 60){ if (role === 1){ const ld = Math.min(d / Math.max(30, E.spd[i]), 1.6) * .75; tx += pvx * ld; ty += pvy * ld; }
@@ -3047,10 +3278,11 @@ function enemiesUpdate(dt){
     if (T.ranged){ const R = T.ranged.r; if (d < R * .62){ tx = -dx; ty = -dy; } else if (d < R){ const s = i & 1 ? 1 : -1; tx = -dy * s + dx * .15; ty = dx * s + dy * .15; }
       E.at[i] -= dt; if (E.at[i] <= 0 && d < R * 1.1){ E.at[i] = T.ranged.cd * rr(.85, 1.25); const a = Math.atan2(dy, dx) + rr(-.08, .08), sy = E.y[i] - T.rad * 1.6; ebShoot(E.x[i], sy, a, T.ranged.sp, T.ranged.dmg * G.dmgMul * (E.el[i] ? 1.6 : 1) * (E.v[i] ? STRAIN[E.v[i]].dmg : 1), T.ranged.k); if (d < 700) (T.ranged.k ? AU.ezap() : AU.spit()); } }
     if (T.lunge){ E.at[i] -= dt; if (E.at[i] <= 0 && d < 200 && d > 40){ E.at[i] = rr(2.2, 3.4); E.kx[i] += dx / d * T.lunge; E.ky[i] += dy / d * T.lunge; burst(E.x[i], E.y[i], 3, 8, 90); if (d < 600) AU.growl(); } }
+    if (LU && !T.boss){ const lx = LU.x - E.x[i], ly = LU.y - E.y[i]; if (lx * lx + ly * ly < LR2){ tx = lx; ty = ly; } }
     const tl = Math.hypot(tx, ty) || 1, sw = T.boss ? 0 : Math.sin(wob + E.ph[i] * 3) * (T.fly ? .65 : .22); let ux = tx / tl, uy = ty / tl; if (sw){ const ax = ux - uy * sw, ay = uy + ux * sw, al = Math.hypot(ax, ay); ux = ax / al; uy = ay / al; }
     E.x[i] += (ux * sp + E.kx[i]) * dt; E.y[i] += (uy * sp + E.ky[i]) * dt; E.kx[i] *= kd; E.ky[i] *= kd;
     if (E.bu[i] > 0){ E.bu[i] -= dt; if ((E.bk[i] -= dt) <= 0){ E.bk[i] = .33; hurtEnemy(i, E.bd[i] * .33); if (!E.on[i]) continue; if (rnd() < .6) burst(E.x[i], E.y[i] - E.rad[i], 1, 5, 40); } if (E.bu[i] <= 0) E.bd[i] = 0; }
-    if (E.fl[i] > 0) E.fl[i] -= dt; if (E.sl[i] > 0) E.sl[i] -= dt; if (E.ht[i] > 0) E.ht[i] -= dt; if (E.mk[i] > 0) E.mk[i] -= dt;
+    if (E.fl[i] > 0) E.fl[i] -= dt; if (E.sl[i] > 0) E.sl[i] -= dt; if (E.rt[i] > 0) E.rt[i] -= dt; if (E.ht[i] > 0) E.ht[i] -= dt; if (E.mk[i] > 0) E.mk[i] -= dt;
     if (T.regen && E.hp[i] < E.mhp[i]) E.hp[i] = Math.min(E.mhp[i], E.hp[i] + T.regen * G.hpMul * dt);
     if (T.boss){ E.at[i] -= dt; if (E.at[i] <= 0 && d < 720){ E.at[i] = 3.3; SHOCK.push({ x: E.x[i], y: E.y[i], r: 10, max: 330, hit: false, dmg: E.dmg[i] }); AU.stomp(); shake(9);
       if (E.count < G.want * 1.3) for (let k = 0; k < 3; k++) spawnEnemy(0, E.x[i] + rr(-70, 70), E.y[i] + rr(-40, 40)); } }
@@ -3092,9 +3324,10 @@ function drawTow(){ const T = G.tow, [w, h] = towSz(), [W, H] = towDim();
 /* enemy shots: spitter acid (k 0), drone bolts (k 1), the Overseer's eye bolts (k 2). Rocks stop the first two */
 let EB = [];
 function ebShoot(x, y, a, sp, dmg, k, r){ if (EB.length > 320) return; EB.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, dmg, k, r: r || (k === 2 ? 9 : 6), t: 0, life: k === 2 ? 4.5 : 2.6 }); }
-function ebUpdate(dt){ const pr = VEH.st.rad * .8, T = G.tow; let dead = false;
+function ebUpdate(dt){ const pr = VEH.st.rad * .8, T = G.tow, WB = G.wall && !G.wall.gone && G.wall.st === 1 ? G.wall : null, WR = TRAPK.shelter.area; let dead = false;
   for (const b of EB){ b.t += dt; b.x += b.vx * dt; b.y += b.vy * dt;
     if (b.t > b.life || (b.k !== 2 && obsHit(b.x, b.y) >= 0)){ b.dead = dead = true; burst(b.x, b.y, 3, b.k === 0 ? 0 : 3, 80); continue; }
+    if (WB){ const ex = b.x - WB.x, ey = b.y - WB.y, q2 = ex * ex + ey * ey; if (q2 < (WR + 8) ** 2 && q2 > (WR - 18) ** 2 && ex * b.vx + ey * b.vy < 0){ b.dead = dead = true; WB.hp -= b.dmg; WB.fl = .1; burst(b.x, b.y, 3, 8, 100); continue; } }
     const dx = PL.x - b.x, dy = PL.y - b.y; if (dx * dx + dy * dy < (pr + b.r) ** 2){ b.dead = dead = true; burst(b.x, b.y, 6, b.k === 0 ? 0 : 3, 140);
       if (PL.inv <= 0){ G.lastHit = b.k === 0 ? 'spitter acid' : b.k === 1 ? 'a vat drone' : 'the Overseer'; damagePlayer(b.dmg, -b.vx, -b.vy); if (G.state !== 'play') return; } AU.splat(); continue; }
     if (T && T.on){ const ex = T.x - b.x, ey = T.y - b.y; if (ex * ex + ey * ey < 380){ b.dead = dead = true; T.hp -= b.dmg; T.fl = .12; if (T.hp <= 0) towBreak(); } } }
@@ -3319,7 +3552,7 @@ function stompUpdate(dt){ const st = VEH.st; if (!st.legs4) return; const sp = M
   const R = 100 * G.mod.area ** .5, dmg = (14 + 2.5 * PL.lvl) * G.mod.might * st.allDmg;
   query(PL.x, PL.y, R + 20, (i, d2) => { if (!E.on[i] || d2 > (R + E.rad[i]) ** 2) return; const d = Math.sqrt(d2) || 1; hurtEnemy(i, dmg, (E.x[i] - PL.x) / d * 320, (E.y[i] - PL.y) / d * 320); });
   RINGS.push({ x: PL.x, y: PL.y, max: R, t: 0, col: '255,179,71' }); AU.thump(); shake(2.5); }
-function shockUpdate(dt){ for (const s of SHOCK){ s.r += 440 * dt; const d = Math.hypot(PL.x - s.x, PL.y - s.y) || 1; if (!s.hit && Math.abs(d - s.r) < 22){ s.hit = true; G.lastHit = 'a colossus stomp'; if (PL.inv <= 0) damagePlayer(s.dmg * .9, (s.x - PL.x) / d, (s.y - PL.y) / d);
+function shockUpdate(dt){ for (const s of SHOCK){ s.r += 440 * dt; const d = Math.hypot(PL.x - s.x, PL.y - s.y) || 1; if (!s.hit && Math.abs(d - s.r) < 22){ s.hit = true; const W = wallIn(); if (W && Math.hypot(s.x - W.x, s.y - W.y) > TRAPK.shelter.area){ W.hp -= s.dmg * 2; W.fl = .15; AU.clank(); continue; } G.lastHit = 'a colossus stomp'; if (PL.inv <= 0) damagePlayer(s.dmg * .9, (s.x - PL.x) / d, (s.y - PL.y) / d);
     const k = DRIVE.model === 'legacy' ? 260 : DRIVE.shove * clamp(8 / dWt(), .55, 1.25); PL.vx += (PL.x - s.x) / d * k; PL.vy += (PL.y - s.y) / d * k; } } SHOCK = SHOCK.filter(s => s.r < s.max); }
 /* pickup range: small on its own; the Scrap Magnet part, Tractor Field cards and Magnet Coils only count with a magnet on board */
 const pickR = () => (VEH.st.rad + 22) * VEH.st.magnet * (VEH.st.hasMag ? G.mod.magnet : 1);
@@ -3349,9 +3582,9 @@ function shake(n){ if (!OPT.shake) return; G.shake = Math.max(G.shake, n); if (T
 function step(dt){
   G.t += dt; obsGather();
   playerUpdate(dt); directorUpdate(dt); if (G.state !== 'play') return;
-  enemiesUpdate(dt); hashBuild(); separate(); enemyObstacles(dt); lightBuild(); contactUpdate(); if (G.state !== 'play') return; towUpdate(dt); lowHpUpdate(dt);
+  enemiesUpdate(dt); hashBuild(); separate(); enemyObstacles(dt); trapWalls(dt); lightBuild(); contactUpdate(); if (G.state !== 'play') return; towUpdate(dt); lowHpUpdate(dt);
   ovUpdate(dt); if (G.state !== 'play') return; ebUpdate(dt); if (G.state !== 'play') return;
-  weaponsUpdate(dt); stompUpdate(dt); projUpdate(dt); puddlesUpdate(dt); minesUpdate(dt); shockUpdate(dt); gemsUpdate(dt); scrapUpdate(dt); drumsUpdate(dt); vatsUpdate(dt); riftUpdate(dt); armorUpdate(dt); exhaustUpdate(dt); effectsUpdate(dt); cratesUpdate(dt); if (G.state === 'play') roadshopCheck(); if (G.state === 'play') extractUpdate(dt);
+  weaponsUpdate(dt); stompUpdate(dt); projUpdate(dt); puddlesUpdate(dt); minesUpdate(dt); shockUpdate(dt); gemsUpdate(dt); scrapUpdate(dt); drumsUpdate(dt); vatsUpdate(dt); trapsUpdate(dt); riftUpdate(dt); armorUpdate(dt); exhaustUpdate(dt); effectsUpdate(dt); cratesUpdate(dt); if (G.state === 'play') roadshopCheck(); if (G.state === 'play') extractUpdate(dt);
   if (G.state === 'play' && G.pendingLv > 0) openLevelUp();
 }
 
@@ -3419,7 +3652,7 @@ const SAVE_KEY = 'hordefall.save.v2';
 const BASE_BP = ['turret', 'sprayer', 'plow', 'flamer', 'mines', 'armor', 'tank', 'engine', 'magnet', 'incbelt', 'battery', 'cpu', 'finder', 'bulk', 'bubble'];
 function freshMeta(){ return { v: 2, scrap: 0, runs: 0, kills: 0, nightKills: 0, elites: 0, colossi: 0, nightColossi: 0, crates: 0, installs: 0, time: 0, maxCombo: 0,
   best: { time: 0, kills: 0 }, shop: {}, unl: {}, ach: {}, species: { orc: true }, bp: Object.fromEntries(BASE_BP.map(k => [k, 1])), presets: {}, useLoadout: true,
-  yard: null, vets: [], lineage: [], life: 0, heir: null, sel: 'orc', bought: 0, mutOn: {}, extracts: 0, prest: {}, eggs: 0, wext: {}, wbest: {}, world: 'wastes', pro: 0, tipScrap: 0 }; }
+  yard: null, vets: [], lineage: [], life: 0, heir: null, sel: 'orc', bought: 0, mutOn: {}, extracts: 0, prest: {}, eggs: 0, wext: {}, wbest: {}, world: 'wastes', pro: 0, tipScrap: 0, trapKills: 0 }; }
 const M = freshMeta();
 function loadMeta(){ try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s && s.v === 2){ Object.assign(M, freshMeta(), s); } } catch (e) {}
   if (M.perks || M.marks !== undefined) migrateMarks();
@@ -3480,6 +3713,7 @@ const ACH = [
   { id: 'fuse', name: 'MAD SCIENCE', hid: 1, desc: 'Fuse two weapons into a super weapon', val: () => Object.keys(M.evos || {}).length, need: 1, unl: [], eggs: 1, rtxt: '+1 Brood Egg' },
   { id: 'fuse4', name: 'ARSENAL OF THE VATS', hid: 1, desc: 'Find all four super weapons', val: () => Object.keys(M.evos || {}).length, need: 4, unl: [], eggs: 2, rtxt: '+2 Brood Eggs' },
   { id: 'cells', name: 'POWER HUNGRY', hid: 1, desc: 'Run three power cells at once', val: () => M.maxCells || 0, need: 3, unl: [], eggs: 1, rtxt: '+1 Brood Egg' },
+  { id: 'trap', name: 'LET THE WORLD DO IT', hid: 1, desc: 'Kill 300 enemies with traps', val: () => M.trapKills || 0, need: 300, unl: [], eggs: 1, rtxt: '+1 Brood Egg' },
   { id: 'hoard', name: 'HOARDER', hid: 1, desc: 'Reach a dropship with a full tow crate', val: () => M.hoard || 0, need: 1, unl: [], eggs: 1, rtxt: '+1 Brood Egg' },
   { id: 'peace', name: 'AT PEACE', hid: 1, desc: 'Find what lies beyond the rift', val: () => M.ending || 0, need: 1, unl: [], eggs: 2, rtxt: '+2 Brood Eggs' },
   { id: 'respect', name: 'LEST WE FORGET', hid: 1, desc: 'Pay your respect to a fallen pilot', val: () => M.respect || 0, need: 1, unl: [], scrap: 500, rtxt: '+500 scrap' },
@@ -3531,7 +3765,7 @@ function endRun(win){
   if (RUN.stress) return { stress: true };
   const t = G.t, st = VEH.st;
   const scrap = G.scrap + (win ? Math.round(SCRAPV.win * scrapMul()) : 0);   /* what you picked up, plus the dropship's pay */
-  M.scrap += scrap; M.runs++; if (win) M.extracts = (M.extracts || 0) + 1; M.wext = M.wext || {}; M.wbest = M.wbest || {}; if (win) M.wext[WORLD] = (M.wext[WORLD] || 0) + 1; M.wbest[WORLD] = Math.max(M.wbest[WORLD] || 0, Math.round(t)); M.kills += G.kills; M.nightKills += G.nightKills; M.elites += G.elites; M.colossi += G.colossi; M.nightColossi += G.nightColossi; M.crates += G.crates; M.installs += G.installs;
+  M.scrap += scrap; M.runs++; if (win) M.extracts = (M.extracts || 0) + 1; M.wext = M.wext || {}; M.wbest = M.wbest || {}; if (win) M.wext[WORLD] = (M.wext[WORLD] || 0) + 1; M.wbest[WORLD] = Math.max(M.wbest[WORLD] || 0, Math.round(t)); M.kills += G.kills; M.trapKills = (M.trapKills || 0) + (G.trapKills || 0); M.nightKills += G.nightKills; M.elites += G.elites; M.colossi += G.colossi; M.nightColossi += G.nightColossi; M.crates += G.crates; M.installs += G.installs;
   M.time += t; M.maxCombo = Math.max(M.maxCombo, Math.floor(G.maxCombo)); const rec = t > M.best.time; M.best.time = Math.max(M.best.time, t); M.best.kills = Math.max(M.best.kills, G.kills);
   const eggs = G.eggs || 0, pxp = runPrestXp(win), psp = RUN.veh.sp; M.eggs += eggs; if (prest(psp).lv < PREST.max) prest(psp).xp += pxp;
   if (!win){ M.life++; M.lineage.unshift(lineageRec('fallen')); if (RUN.vet !== undefined) M.vets.splice(RUN.vet, 1); }
@@ -3740,7 +3974,7 @@ function render(now){
       for (const m of TRAIL){ if ((Math.min(3.99, m.t / 3 * 4) | 0) !== k) continue; if (m.a === undefined){ X.fillRect(m.x - 3, m.y - 2, 6, 4); continue; } const c = Math.cos(m.a) * 5, s = Math.sin(m.a) * 5; X.moveTo(m.x - c, m.y - s); X.lineTo(m.x + c, m.y + s); any = true; }
       if (any) X.stroke(); }
     X.globalAlpha = 1; }
-  drawObstacles(x0, y0, x1, y1); if (G.extract) drawLZ(); if (G.rift) drawRift(); drawDrums(x0, y0, x1, y1); drawVats(x0, y0, x1, y1);
+  drawObstacles(x0, y0, x1, y1); if (G.extract) drawLZ(); if (G.rift) drawRift(); drawDrums(x0, y0, x1, y1); drawVats(x0, y0, x1, y1); drawTraps(x0, y0, x1, y1);
   if (D < .5){ drawGems(x0, y0, x1, y1, 0); drawScrap(x0, y0, x1, y1); }
   for (const k of CRATES){ const b = Math.sin(k.t * 4) * 3;
     if (k.kind === 'egg'){ X.fillStyle = 'rgba(180,140,255,.22)'; X.beginPath(); X.moveTo(k.x - 10, k.y); X.lineTo(k.x - 26, k.y - 240); X.lineTo(k.x + 26, k.y - 240); X.lineTo(k.x + 10, k.y); X.fill();
@@ -3767,6 +4001,7 @@ function render(now){
     if (!el && E.hp[i] < E.mhp[i] && !ETYPE[E.t[i]].boss){ const w = E.rad[i] * 2.2, f = E.hp[i] / E.mhp[i]; X.fillStyle = 'rgba(42,16,51,.85)'; X.fillRect(E.x[i] - w / 2 - 1, E.y[i] - s.ay - 7 - bob, w + 2, 5); X.fillStyle = f > .5 ? '#ff9a5a' : C.RD; X.fillRect(E.x[i] - w / 2, E.y[i] - s.ay - 6 - bob, w * f, 3); }
     if (ETYPE[E.t[i]].boss || el){ const w = el ? 40 : 120, f = E.hp[i] / E.mhp[i]; X.fillStyle = C.INK; X.fillRect(E.x[i] - w / 2 - 1, E.y[i] - s.ay - 13, w + 2, 7); X.fillStyle = el ? C.AMBER : C.ROSE; X.fillRect(E.x[i] - w / 2, E.y[i] - s.ay - 12, w * f, 5); }
   }
+  drawTraps(x0, y0, x1, y1, true);
   for (const s of SHOCK){ const k = s.r / s.max; X.strokeStyle = `rgba(255,244,224,${1 - k})`; X.lineWidth = 6; X.beginPath(); X.ellipse(s.x, s.y, s.r, s.r * .6, 0, 0, TAU); X.stroke(); X.strokeStyle = `rgba(255,79,109,${.7 - k * .7})`; X.lineWidth = 14; X.stroke(); }
   if (G.tow && G.tow.on && !G.cut) drawTow(); if (!G.cut) drawVehicle(); if (G.bubble && !G.cut) drawBubble(); if (G.extract) drawDropship();
   if (G.flame && G.flame.t > 0){ const f = flameAt(G.flame); X.save(); X.globalCompositeOperation = 'lighter'; const g = X.createRadialGradient(f.x, f.y, 4, f.x, f.y, f.r); g.addColorStop(0, 'rgba(255,230,140,.5)'); g.addColorStop(.5, 'rgba(255,120,50,.32)'); g.addColorStop(1, 'rgba(255,60,40,0)');
@@ -4349,7 +4584,7 @@ function renderPause(){
   $('#scr-pause').innerHTML = `<div class="pan" style="width:min(620px,100%);text-align:center"><h2 class="ttl grad">PAUSED</h2><p class="sub">${esc(RUN.pilot.name)} · ${esc(RUN.veh.name)} · ${fmtTime(G.t)} · LEVEL ${PL.lvl} · ${fmtNum(G.kills)} KILLS</p>
     <div class="row" style="flex-direction:column;margin-top:18px">${[['RESUME', 'ESC'], [OPT.mute ? 'SOUND: OFF' : 'SOUND: ON', 'M'], ['OPTIONS', ''], ['HOW TO PLAY', ''], ['ABANDON RUN', '']]
       .map(([t, k], i) => `<button class="btn ${i ? '' : 'on'}" data-i="${i}" style="width:260px"><span>${t} ${k ? `<span class="key">${k}</span>` : ''}</span></button>`).join('')}</div>
-    ${M.dev ? `<div class="row" style="margin-top:12px;flex-wrap:wrap">${[['min', '+1 MIN'], ['lvl', 'LEVEL UP'], ['crate', 'CRATE'], ['boss', 'BOSS'], ['heal', 'REPAIR']].map(([a, t]) => `<button class="btn sm" data-dev="${a}"><span>${t}</span></button>`).join('')}</div>` : ''}
+    ${M.dev ? `<div class="row" style="margin-top:12px;flex-wrap:wrap">${[['min', '+1 MIN'], ['lvl', 'LEVEL UP'], ['crate', 'CRATE'], ['boss', 'BOSS'], ['trap', 'TRAP'], ['heal', 'REPAIR']].map(([a, t]) => `<button class="btn sm" data-dev="${a}"><span>${t}</span></button>`).join('')}</div>` : ''}
     <p class="hint">Abandoning counts as a lost run: the pilot is gone.</p></div>`;
   const fns = [resumeFromPause, () => toggleMute(), () => openOptions('pause'), () => openHelp('pause'), () => { G.cause = 'abandoned the run'; gameOver(false); }];
   $('#scr-pause').querySelectorAll('button[data-i]').forEach(b => b.onclick = () => { AU.click(); fns[+b.dataset.i](); });
@@ -4451,6 +4686,7 @@ function openHelp(back){ OPT_BACK = back; G.state = 'help';
     <h4>DRIVE</h4><p>${TOUCH ? 'Drag anywhere to steer.' : OPT.keys === 'map' ? '<span class="key">WASD</span> or arrows drive that way.' : '<span class="key">W</span> gas, <span class="key">S</span> brake and reverse, <span class="key">A</span> <span class="key">D</span> steer.'} Rocks and wrecks block you and your bullets. Roads are faster, mud is slow.</p>
     <h4>GROW</h4><p>Blue shards give levels: pick 1 of 3 cards, some bring a new weapon. Crates hold parts. Weapons, lights and gadgets need powergrid (MW) and CPU (TF), and every machine only has so much: the garage shows both, and you can take parts offline there. Once you drive on, a part is welded in place. Unplaced parts wait in the stash (${TOUCH ? 'STASH' : '<span class="key">G</span>'}).</p>
     <h4>NIGHT</h4><p>At night you only see, and aim at, what your lights hit.</p>
+    <h4>TRAPS</h4><p>The world leaves things lying about. Drive through them. They only hurt the horde.</p>
     <h4>GET OUT</h4><p>At 15:00 a dropship lands nearby. Drive into its zone and hold on.</p>
     <h4>BETWEEN RUNS</h4><p>Scrap is rare. Spend it well. The rest you find out yourself.</p>
     </div>
@@ -4802,6 +5038,7 @@ function devRun(a){ const t = G.t;
   else if (a === 'lvl'){ gainXp(PL.next - PL.xp + .01); }
   else if (a === 'crate'){ G.state = 'play'; openCrate('supply'); return; }
   else if (a === 'boss'){ const [x, y] = spawnPoint(); if (WORLD === 'ship' && typeof spawnOverseer === 'function') spawnOverseer(); else { const i = spawnEnemy(4, x, y); if (i >= 0) G.bossAlive++; } }
+  else if (a === 'trap'){ const ks = Object.keys(TRAPK).filter(k => TRAPK[k].w[WORLD]), k = ks[(G.devTrap = ((G.devTrap ?? -1) + 1)) % ks.length]; trapsSpawn(k, 230); banner(k.toUpperCase(), C.SUN); }
   else if (a === 'heal'){ PL.hp = PL.mhp; if (G.tow){ G.tow.hp = G.tow.mhp; G.tow.broken = false; } }
   resumePlay(); }
 /* jump the clock: timers that already passed are moved along so nothing fires twenty times at once */
@@ -4920,7 +5157,7 @@ function boot(){
   requestAnimationFrame(frame);
 }
 window.HFT = { getChunk, roadHy, roadDist, terrainAt, OBS: () => OBS, biomeAt, mudAt, heightAt, slopeAt, hRaw, cam };
-window.HF = { WPN, STRAIN, WSTRAIN, SPR, killEnemy, bakeStrains, renderLevelUp, DECO, OSPR, SHA, CPOOL, get SPRMADE(){ return SPRMADE; }, get FRAMEN(){ return FRAMEN; }, silentWav, edgeArrows, fairPick, crateScrap, slotPay, CTIER, get SLOT(){ return SLOT; }, carRec, openEnding, endSkip, riftUpdate, get EN(){ return EN; }, kitFor, VATS: () => VATS, vatHurt, vatsArea, FIT, fitWhy, finderSt, openLinP, payRespect, openWorlds, endRun, showScreen, openGarage, setWorld, getChunk, W: () => WORLD, OBSL: () => OBS, cpt, worldOpen, curWorld, WORLDS, obsHit, DRIVE, dWt, PA, DN: () => DN, makeOffer, cardInfo, pickR, STATC, TIRE, PR, ETYPE, spawnPoint, damagePlayer, shellCells, ARM, plateMax, canPlace, SCRAPV, dropScrap, SCRAP: () => SCRAP, DRUMS: () => DRUMS, migrateMarks, TJ, applyCard, hurtEnemy, inputDir, inputTick, yardOdds, prestUp, openOptions, gameOver, keyCar, RUTS: () => RUTS, TRAIL: () => TRAIL, G, PL, E, VEH, GM, OPT, M, AU, IN, BD, RUN: () => RUN, CRATES: () => CRATES, LG, newRun, step, spawnEnemy, vehCompute, bakeVehicle, openGarage, closeGarage, openCrate, openLevelUp, pickCard, takeMod, bdClick, rotateHeld,
+window.HF = { TRAPS: () => TRAPS, TRAPK, trapsSpawn, trapMake, wallIn, devRun, get LU(){ return G.lure; }, WPN, STRAIN, WSTRAIN, SPR, killEnemy, bakeStrains, renderLevelUp, DECO, OSPR, SHA, CPOOL, get SPRMADE(){ return SPRMADE; }, get FRAMEN(){ return FRAMEN; }, silentWav, edgeArrows, fairPick, crateScrap, slotPay, CTIER, get SLOT(){ return SLOT; }, carRec, openEnding, endSkip, riftUpdate, get EN(){ return EN; }, kitFor, VATS: () => VATS, vatHurt, vatsArea, FIT, fitWhy, finderSt, openLinP, payRespect, openWorlds, endRun, showScreen, openGarage, setWorld, getChunk, W: () => WORLD, OBSL: () => OBS, cpt, worldOpen, curWorld, WORLDS, obsHit, DRIVE, dWt, PA, DN: () => DN, makeOffer, cardInfo, pickR, STATC, TIRE, PR, ETYPE, spawnPoint, damagePlayer, shellCells, ARM, plateMax, canPlace, SCRAPV, dropScrap, SCRAP: () => SCRAP, DRUMS: () => DRUMS, migrateMarks, TJ, applyCard, hurtEnemy, inputDir, inputTick, yardOdds, prestUp, openOptions, gameOver, keyCar, RUTS: () => RUTS, TRAIL: () => TRAIL, G, PL, E, VEH, GM, OPT, M, AU, IN, BD, RUN: () => RUN, CRATES: () => CRATES, LG, newRun, step, spawnEnemy, vehCompute, bakeVehicle, openGarage, closeGarage, openCrate, openLevelUp, pickCard, takeMod, bdClick, rotateHeld,
   render, resize, crateOffer, makeOffer, MOD, placeMod, liftMod, canPlace, newMod, gainXp, damagePlayer, pauseGame, openHub, openYard, openShop, openUnl, openLin, openWs, startFromYard, startVet, genVehicle, genPilot,
   rollYard, setupVehicle, autoPlace, skipCrate, openWorlds, renderLevelUp, endRun, prestigeStay, prestigeRetire, checkAch, saveMeta, resetMeta, metaFx, lightBuild, canSee, litAt, CHASSIS, SPECIES, ETYPE, buySpecies, buyShop, wsClick, gameOver, resumePlay,
   get FPS(){ return FPS; }, get RS(){ return RS; }, get ZOOM(){ return ZOOM; }, spawnOverseer, get OV(){ return OV; }, get EB(){ return EB; }, TH, bdDraw, openDev, openEvo, fuseEvo, evoReady, EVO };
