@@ -2,6 +2,11 @@
 
 All notable changes to HORDEFALL. Play the latest version at https://drenog256.github.io/hordefall-play/
 
+## Unreleased
+
+- **Fixed: the crashed pods in the wastes were invisible walls.** Since 0.10.0 the seedship's small stasis pods and the big crashed pod landmark in the wastes shared a name, so the landmark was drawn as a small capsule while its full size still blocked you. It looks like a crashed pod again (a steel disc with portholes, debris and a green spill) and you bump into what you see.
+- **Fixed:** the stone pillars on the salt flats were drawn as seedship steel columns, cut off at the top. They are stone blocks again.
+
 ## 0.12.0 (2026-12-07)
 
 Traps: things the world leaves lying about. Drive through one and it goes off. They only hurt the horde.
