@@ -2,6 +2,14 @@
 
 All notable changes to HORDEFALL. Play the latest version at https://drenog256.github.io/hordefall-play/
 
+## 0.10.2 (2026-12-07)
+
+- **The start screen is a screen of its own** now, not a see-through layer over the menu: a night sky with stars, a moving grid floor and scanlines.
+- **The name falls in letter by letter** while the boot log types, lands with a shake, and jumps once with a flash when you tap.
+- Fix: on wide windows the name was cut off ("HORDEFA"). It now always fits, from small phones to big screens.
+- **Sound on the tap:** the tap plays the start sound and the menu music right away, and the menu slides in. Where the browser already allows sound without a tap (for example an installed app on Android or desktop), the music and the letter thuds start at once.
+- Keys pressed while the screen fades out no longer reach the menu behind it.
+
 ## 0.10.1 (2026-12-07)
 
 - **Start screen**, as in VATBORN: a short boot log while the game loads, then TAP TO START (or click / any key). Browsers only allow sound after a tap, so that tap now starts the menu music right away, instead of the first button you happen to press.

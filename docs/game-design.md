@@ -1,6 +1,6 @@
 # HORDEFALL: game design notes
 
-State of version 0.10.1. These notes describe what the game does and why. The exact numbers live in `index.html`; the names in `code` point to them.
+State of version 0.10.2. These notes describe what the game does and why. The exact numbers live in `index.html`; the names in `code` point to them.
 
 ## The feel we are after
 
@@ -175,7 +175,7 @@ Scrap works like gold in Vampire Survivors: you see it drop, you pick it up, and
 
 ## Sound
 
-- **Start screen** (`bootScreen`, `bootGo`): a boot log and a loading bar, then TAP TO START. The tap is the gesture browsers need before any sound, so the menu music starts at once. Automated browsers skip it (`?boot` shows it).
+- **Start screen** (`bootScreen`, `bootGo`): an opaque screen of its own (night sky, stars, a moving grid floor, scanlines). A boot log types while the letters of HORDEFALL fall in one by one (`ldrop`), then TAP TO START. The tap is the gesture browsers need before any sound: it plays the boot sound, the letters jump with a flash, and the screen fades to the menu, whose list slides in (`.hub.hin`). The audio context is created when the screen opens, so where the browser allows sound without a gesture the music and the letter thuds (`AU.letter`) start at once. The logo size follows the container (`cqi`), so it always fits. Automated browsers skip the screen (`?boot` shows it).
 - **iPhone silent switch** (`AU.session`, `silentWav`): while the game's sound is on (`AU.soundOn`) the page asks for "playback" and keeps a silent loop running, so it plays over the switch; muted, it goes back to "ambient".
 - **Music** (`TH`): original and made in code, in minor keys. A theme for the menus, one per world, a night version of each, one for the Overseer and a slow, bittersweet one for the beach at the end (with the surf rising and falling). Each has its tempo, four chords, a drum pattern and a lead line generated from its chords (`mkLead`). Since 0.10 the world themes are slower (wastes 94, city 98, forest 82, ship 112 bpm), Aeolian without the bright dominant chords, with half-time drums (patterns 8 and 9) and a choir by day; the boss theme is unchanged. Themes change on a bar line.
 - **Under the music:** wind, city rumble, leaves or the ship's hum, and at night a siren, crickets or alarms.

@@ -49,13 +49,30 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .prest .pxp{width:120px;height:8px;background:rgba(255,255,255,.14);transform:skewX(-20deg)}.prest .pxp u{display:block;height:100%;background:var(--sun)}
 .prest .odds{display:flex;width:150px;height:8px;transform:skewX(-20deg);outline:2px solid var(--ink)}.prest .odds i{display:block;height:100%}
 .cur i{font-style:normal;color:var(--sun)}
-.boot{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 62%,rgba(42,16,51,.7),rgba(10,3,18,.97) 75%);transition:opacity .5s;overflow-y:auto;cursor:pointer;user-select:none;-webkit-user-select:none}
-.boot.off{opacity:0;pointer-events:none}.boot-in{width:min(620px,100%);display:flex;flex-direction:column;gap:16px}
-.boot pre{margin:0;color:#c9b48a;font:600 14px/1.5 ui-monospace,Menlo,Consolas,monospace;min-height:9em;white-space:pre-wrap}
-.boot .logo{text-align:center}.boot-bar{height:10px;border:2px solid var(--amber);background:#12061c;transform:skewX(-12deg)}.boot-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sun),var(--rose));transition:width .18s}
+.boot{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:max(20px,var(--st)) max(20px,var(--sr)) max(20px,var(--sb)) max(20px,var(--sl));overflow:hidden auto;cursor:pointer;user-select:none;-webkit-user-select:none;
+  background:#0a0312 radial-gradient(ellipse 130% 75% at 50% 112%,#7a2a55 0,#45154a 28%,#1c0a2b 58%,#0a0312 100%);transition:opacity .5s}
+.boot::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.55))}
+.boot.off{opacity:0;pointer-events:none}.boot-in{position:relative;z-index:2;width:min(900px,100%);display:flex;flex-direction:column;gap:16px;container-type:inline-size}
+.boot-sky{position:fixed;left:0;top:0;width:2px;height:2px;border-radius:50%;animation:twk 3.2s ease-in-out infinite alternate}@keyframes twk{to{opacity:.45}}
+.boot-floor{position:fixed;left:-60%;right:-60%;bottom:-2%;height:42%;transform:perspective(260px) rotateX(62deg);transform-origin:50% 100%;opacity:.55;
+  background:repeating-linear-gradient(90deg,rgba(255,92,141,.7) 0 2px,transparent 2px 64px),repeating-linear-gradient(0deg,rgba(255,92,141,.7) 0 2px,transparent 2px 48px);
+  -webkit-mask-image:linear-gradient(transparent,#000 55%);mask-image:linear-gradient(transparent,#000 55%);animation:bfl 1.6s linear infinite}@keyframes bfl{to{background-position:0 0,0 48px}}
+.boot-flash{position:fixed;inset:0;z-index:3;background:#fff4e0;opacity:0;pointer-events:none}.boot.go .boot-flash{animation:bflash .55s ease-out}@keyframes bflash{12%{opacity:.75}100%{opacity:0}}
+.boot pre{margin:0;color:#c9b48a;font:600 14px/1.5 ui-monospace,Menlo,Consolas,monospace;min-height:9em;white-space:pre-wrap;text-shadow:0 0 8px rgba(255,179,71,.35)}
+.boot .boot-logo{text-align:center;white-space:nowrap;font-size:12vw;font-size:min(14.5cqi,132px,17vh);padding:.08em 0}
+.boot-logo span{display:inline-block;opacity:0;background:linear-gradient(180deg,var(--cream) 0%,var(--sun) 45%,var(--rose) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.boot.drop .boot-logo span{animation:ldrop .62s calc(var(--i) * 85ms) both}
+@keyframes ldrop{0%{opacity:0;transform:translateY(-75vh) rotate(-16deg) scale(1.25);animation-timing-function:cubic-bezier(.55,0,1,.45)}12%{opacity:1}
+  58%{transform:translateY(5%) scale(1.14,.8);animation-timing-function:ease-out}74%{transform:translateY(-12%) scale(.95,1.07);animation-timing-function:ease-in}88%{transform:translateY(1%) scale(1.03,.97)}100%{opacity:1;transform:none}}
+.boot.landed .boot-logo{animation:lland .5s ease-out}@keyframes lland{0%{filter:drop-shadow(5px 5px 0 var(--ink)) brightness(1.9)}15%{transform:translate(-5px,4px)}30%{transform:translate(5px,-3px)}45%{transform:translate(-3px,2px)}60%{transform:none}100%{filter:drop-shadow(5px 5px 0 var(--ink)) brightness(1)}}
+.boot.go .boot-logo span{opacity:1;animation:lgo .5s calc(var(--i) * 30ms) ease-out both}@keyframes lgo{0%{transform:none}35%{transform:translateY(-16%) scale(1.16);filter:brightness(2.2)}100%{transform:none;filter:none}}
+.boot.go pre,.boot.go .boot-bar,.boot.go .boot-go,.boot.go .boot-note{transition:opacity .25s;opacity:0}
+.hub.hin .hub-l,.hub.hin .hub-best,.hub.hin .tag{animation:ovUp .55s ease-out both}.hub.hin .logo{animation:ovIn .5s ease-out both}
+.boot-bar{height:10px;border:2px solid var(--amber);background:#12061c;transform:skewX(-12deg)}.boot-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sun),var(--rose));transition:width .18s}
 .boot-go{align-self:center;min-width:270px;min-height:54px;font-size:18px;animation:bpulse 1.5s ease-in-out infinite}.boot-go[hidden]{display:none}@keyframes bpulse{50%{transform:skewX(-8deg) scale(1.05)}}
 .boot-note{margin:0;text-align:center;font:600 11px var(--fm);letter-spacing:.12em;opacity:.65}
-@media (max-height:520px){.boot pre{font-size:12px;min-height:0}.boot-in{gap:10px}}
+@media (max-height:520px){.boot pre{font-size:12px;min-height:0;line-height:1.35}.boot-in{gap:10px}.boot-go{min-height:46px}}
+@media (prefers-reduced-motion:reduce){.boot.drop .boot-logo span,.boot.go .boot-logo span{animation:none;opacity:1}.boot-floor,.boot-sky{animation:none}}
 .hub-snd{cursor:pointer;color:var(--cream);font-size:13px;padding:2px 10px 2px 6px;gap:4px}.hub-snd svg{width:20px;height:20px}.hub-snd b{font-weight:400}.hub-snd.off{border-color:var(--rose);color:#ff8a9a}
 .cur-s{font-size:13px;padding:4px 10px;cursor:pointer;color:var(--cream);border-width:2px}.cur-s:hover{background:rgba(255,179,71,.22)}
 .btn.bk{min-height:46px;padding:0 22px;font-size:15px}.hdr .btn.bk{align-self:center}
@@ -401,7 +418,7 @@ body.touch .bd-tools{display:flex}
 'use strict';
 {
 /* ===== CORE: constants, palette, helpers, shuffle bags, options, input ===== */
-const VERSION = '0.10.1';
+const VERSION = '0.10.2';
 /* Sunset Wasteland by day, Glowmarsh by night. INK is the outline colour of everything drawn. */
 const C = { INK: '#2a1033', SAND: '#f2b66e', DUNE: '#d97a5c', SUN: '#ffe36a', ROSE: '#ff4f6d', AMBER: '#ffb347', TEAL: '#1fd1c1', ORNG: '#ff8a3d', CREAM: '#fff4e0',
   MINT: '#5effc8', VIOL: '#b48cff', FIRE: '#e6ff7a', ACID: '#86f05a', RD: '#ff3b3b', STEEL: '#9aa0a6', NIGHT: '#04131a', PINK: '#ff9ad8' };
@@ -1274,6 +1291,8 @@ const AU = {
     try { if (navigator.audioSession && navigator.audioSession.type !== want) navigator.audioSession.type = want; } catch (e) {}
     if (!IOS) return; if (!this.silentEl){ const a = this.silentEl = document.createElement('audio'); a.setAttribute('playsinline', ''); a.setAttribute('x-webkit-airplay', 'deny'); a.loop = true; a.preload = 'auto'; a.src = silentWav(); }
     if (!on || document.hidden) this.silentEl.pause(); else if (this.silentEl.paused) this.silentEl.play().catch(() => {}); },
+  letter(k){ if (!this.ctx || this.ctx.state !== 'running' || OPT.mute) return; const t = this.ctx.currentTime;
+    if (k >= 9){ this.tone('sine', 90, 30, .5, .55); this.noiseHit(t, 'lowpass', 420, 1, .35, .35); return; } this.tone('sine', 170 - k * 9, 50, .14, .3); this.noiseHit(t, 'lowpass', 900, 1, .1, .07); },
   boot(){ if (!this.ctx) return; this.tone('sine', 40, 160, .9, .18); [0, 1, 2, 3, 4].forEach(i => setTimeout(() => this.ctx && this.tone('square', 1200 + i * 200, 1200 + i * 200, .03, .03), 500 + i * 70)); },
   musLevel(){ return OPT.musicOn ? OPT.music * (this.ducked ? .35 : .8) : 0; },
   setVol(){ if (!this.ctx) return; const t = this.ctx.currentTime;
@@ -4354,18 +4373,33 @@ const HUBL = () => [['PLAY', WDEF[curWorld()].name, () => openWorlds()], ['UPGRA
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.cur-s'); if (b && HUBST.has(G.state) && G.state !== 'shop'){ AU.init(); AU.click(); openShop(); } });
 /* the start screen, as in VATBORN: a short boot log while the fonts load, then one tap. That tap is what lets the browser play sound,
    so the menu music starts right away instead of on the first button pressed. Automated test browsers skip it (unless ?boot) */
-let BOOTUP = false;
-function bootScreen(){ const el = $('#boot'); if (!el || (navigator.webdriver && !/[?&]boot\b/.test(location.search))) return; BOOTUP = true; el.hidden = false;
+let BOOTUP = false, BOOTGO = false;
+function bootScreen(){ const el = $('#boot'); if (!el || (navigator.webdriver && !/[?&]boot\b/.test(location.search))) return; BOOTUP = true; BOOTGO = false; el.hidden = false; el.className = 'boot';
   const lines = [`Ω-7 DROP CONTROL · BIOS ${VERSION}`, '> scrapyard link ......... ONLINE', `> pilots in the lineage .. ${M.life ? fmtNum(M.life) : 'none yet'}`, `> worlds charted ......... ${WORLDS.filter(worldOpen).length} / ${WORLDS.length}`,
     '> the spill .............. SPREADING', `> overseer ............... ${M.ending ? 'SILENT' : '███ WATCHING'}`];
-  el.innerHTML = `<div class="boot-in"><pre id="bootlog"></pre><h1 class="logo grad">HORDEFALL</h1><div class="boot-bar"><i id="bootbar"></i></div>
+  let sky = ''; for (let i = 0; i < 90; i++){ const a = (.25 + Math.random() * .75).toFixed(2); sky += `${i ? ',' : ''}${(Math.random() * 100).toFixed(1)}vw ${(Math.random() * 62).toFixed(1)}vh 0 ${Math.random() < .15 ? 1 : 0}px rgba(255,240,220,${a})`; }
+  el.innerHTML = `<div class="boot-sky" style="box-shadow:${sky}"></div><div class="boot-floor"></div><div class="boot-flash"></div>
+    <div class="boot-in"><pre id="bootlog"></pre><h1 class="logo boot-logo" aria-label="HORDEFALL">${[...'HORDEFALL'].map((c, i) => `<span style="--i:${i}" aria-hidden="true">${c}</span>`).join('')}</h1><div class="boot-bar"><i id="bootbar"></i></div>
     <button class="btn on boot-go" id="bootgo" hidden><span>${TOUCH ? 'TAP TO START' : 'CLICK OR PRESS ANY KEY'}</span></button><p class="boot-note">SOUND ON · HEADPHONES RECOMMENDED · PROTOTYPE ${VERSION}</p></div>`;
   const log = $('#bootlog'), bar = $('#bootbar'), ready = () => { if (!BOOTUP) return; log.textContent = lines.join('\n'); bar.style.width = '100%'; $('#bootgo').hidden = false; };
   el.onclick = () => bootGo();
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches){ ready(); return; }
-  let i = 0; const iv = setInterval(() => { if (!BOOTUP){ clearInterval(iv); return; } if (i >= lines.length){ clearInterval(iv); (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(ready, 160)); return; }
+  AU.init();   // where the browser already allows sound (an installed app, a site you allowed), it starts now; everywhere else the tap starts it
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches){ el.classList.add('drop'); ready(); return; }
+  // the name falls in letter by letter while the log types; each letter thuds if sound is already allowed
+  const fonts = document.fonts ? document.fonts.ready : Promise.resolve(), t0 = performance.now();
+  fonts.then(() => { if (!BOOTUP || BOOTGO) return; el.classList.add('drop'); const w = Math.max(0, 250 - (performance.now() - t0));
+    for (let k = 0; k < 9; k++) setTimeout(() => { if (BOOTUP && !BOOTGO) AU.letter(k); }, w + k * 85 + 360);
+    setTimeout(() => { if (!BOOTUP || BOOTGO) return; el.classList.add('landed'); AU.letter(9); }, w + 8 * 85 + 380); });
+  let i = 0; const iv = setInterval(() => { if (!BOOTUP){ clearInterval(iv); return; } if (i >= lines.length){ clearInterval(iv); fonts.then(() => setTimeout(ready, 700)); return; }
     log.textContent += (i ? '\n' : '') + lines[i++]; bar.style.width = (i / lines.length * 90) + '%'; }, 150); }
-function bootGo(sound = true){ if (!BOOTUP) return; BOOTUP = false; const el = $('#boot'); if (sound){ AU.init(); AU.boot(); } el.classList.add('off'); setTimeout(() => { if (!BOOTUP) el.hidden = true; }, 520); }
+/* the tap: sound on (the boot sweep and a thump once the browser has really started it), the letters jump once with a flash,
+   then the screen fades to the menu. Opening a screen directly (sound=false) just removes it */
+function bootGo(sound = true){ if (!BOOTUP) return; const el = $('#boot');
+  if (!sound){ BOOTUP = false; el.hidden = true; return; } if (BOOTGO) return; BOOTGO = true;
+  AU.init(); const c = AU.ctx; (c && c.state !== 'running' ? c.resume() : Promise.resolve()).catch(() => {}).then(() => { AU.boot(); AU.thump(); });
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; if (!calm) el.classList.add('go');
+  setTimeout(() => { el.classList.add('off'); const h = $('#scr-hub .hub'); if (h && G.state === 'hub'){ h.classList.remove('hin'); void h.offsetWidth; h.classList.add('hin'); } }, calm ? 0 : 480);
+  setTimeout(() => { if (BOOTGO){ BOOTUP = false; el.hidden = true; } }, calm ? 520 : 1000); }
 function openHub(){ G.pwB = 0; G.tow = null; AU.muffle(20000, .5); G.state = 'hub'; hudShow(false); AU.setIntensity(0); warn(false); document.body.classList.remove('night'); renderHub(); showScreen('hub'); }
 function renderHub(){
   const L = HUBL(), next = ACH.find(a => !M.ach[a.id]);
