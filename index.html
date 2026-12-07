@@ -95,6 +95,7 @@ body.night #h-xp i{background:repeating-linear-gradient(90deg,var(--mint) 0 10px
 #h-wp div{width:32px;height:32px;transform:skewX(-12deg);border:2px solid var(--amber);display:grid;place-items:center;background:rgba(255,179,71,.1);position:relative}
 #h-wp div>*{transform:skewX(12deg)}
 #h-wp div.e{opacity:.28}
+#h-wp div.cd{opacity:.4}
 #h-wp div.ev{border-color:var(--ec);box-shadow:0 0 10px var(--ec);background:rgba(255,255,255,.08)}
 .evo .fuse{position:relative;height:250px;margin:16px auto 8px;max-width:560px;overflow:hidden}
 .evo .fa,.evo .fb{position:absolute;top:40px;display:flex;flex-direction:column;align-items:center;gap:6px;font:800 11px var(--fm);letter-spacing:.08em}
@@ -958,7 +959,41 @@ const ETYPE = [
 ];
 const OVT = 13, BURSTC = { bloat: 3, troll: 2, spore: 6, husk: 1, hound: 1, spitter: 0, moth: 6, bark: 2, vdrone: 3, warden: 4, overseer: 3 };
 const ELITE_SC = 1.4;
-function bake(kind, s, P, mode, R, night){
+/* strains: part of the horde comes in another colour with marks on it, and hits harder, lasts longer or runs faster. Mal-Bago has two,
+   every later world adds its own. The share grows through a run and is bigger in later worlds. Elites and bosses stay as they are.
+   t: tint (day, night), dc: the marks, c: their colour (day, night) */
+const STRAIN = [null,
+  { id: 'blood', hp: 1, dmg: 1.4, spd: 1.05, xp: 1.25, tD: '#d0303c', tN: '#5a1222', dc: 'slash', cD: '#4a0612', cN: '#ff4a5a' },
+  { id: 'bone', hp: 1.6, dmg: 1, spd: .92, xp: 1.3, tD: '#efe4cc', tN: '#5a5560', dc: 'plates', cD: '#fffaf0', cN: '#e8dfd0' },
+  { id: 'feral', hp: 1.1, dmg: 1.2, spd: 1.18, xp: 1.3, tD: '#e8922a', tN: '#5e3610', dc: 'tiger', cD: '#2a1206', cN: '#ffb347' },
+  { id: 'moss', hp: 1.35, dmg: 1.2, spd: .96, xp: 1.4, tD: '#3a7a2a', tN: '#1e3a1a', dc: 'moss', cD: '#a8d860', cN: '#4fae3a' },
+  { id: 'vat', hp: 1.45, dmg: 1.3, spd: 1, xp: 1.6, tD: '#9a5ae0', tN: '#2e1452', dc: 'spots', cD: '#e6ff7a', cN: '#e6ff7a' },
+];
+const WSTRAIN = { wastes: [1, 2], city: [1, 2, 3], forest: [1, 2, 3, 4], ship: [1, 2, 3, 4, 5] }, WSTRAINP = { wastes: [0, .3], city: [.1, .26], forest: [.14, .28], ship: [.18, .3] };
+/* which strain a new enemy gets (0: none). Only types whose strain sprites are baked for this world */
+function strainRoll(type){ const ws = WSTRAIN[WORLD], S = SPR.day[type]; if (!ws || G.stress || !S || !S.v) return 0;
+  const [a, b] = WSTRAINP[WORLD], t = G.t, p = WORLD === 'wastes' ? b * clamp((t - 60) / 840, 0, 1) : a + b * Math.min(1, t / 900); if (rnd() >= p) return 0;
+  const j = ws.length > 2 && rnd() < .35 ? ws[ws.length - 1] : ws[Math.floor(rnd() * ws.length)]; return S.v[j] ? j : 0; }
+const hexMix = (a, b, k) => { if (typeof a !== 'string' || a.length !== 7 || a[0] !== '#') return a; const p = q => [1, 3, 5].map(i => parseInt(q.slice(i, i + 2), 16)), A = p(a), B = p(b);
+  return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
+function strainP(P, st, night){ const o = Object.assign({}, P), t = night ? st.tN : st.tD, dk = hexMix(t, '#000000', .45);
+  if (o.b) o.b = hexMix(o.b, t, .55); if (o.d) o.d = hexMix(o.d, dk, .5); if (o.l) o.l = hexMix(o.l, t, .3); if (o.a) o.a = hexMix(o.a, t, .35); if (o.a2) o.a2 = hexMix(o.a2, dk, .35); return o; }
+/* the marks: drawn on a copy of the creature's silhouette (so they stay on the body and off its shadow), then laid over the sprite */
+function strainDecal(c, kind, P, st, night, W, H, R, ax, ay, sx, sy){
+  const tf = q => { q.scale(R, R); q.translate(ax, ay); q.scale(sx, sy); }, mc = mkCanvas(W, H), mk = mc.getContext('2d'), tc = mkCanvas(W, H), t = tc.getContext('2d'); tf(mk); tf(t); SPILL[kind](mk, flat(P, '#ffffff'));
+  const [x0, y0, x1] = BOUNDS[kind], w = x1 - x0, h = -3 - y0, col = night ? st.cN : st.cD, X0 = f => x0 + w * f, Y0 = f => y0 + h * f, m = Math.min(w, h), ink = night ? '#14101a' : 'rgba(42,16,51,.75)';
+  t.fillStyle = col; t.strokeStyle = col; t.lineCap = 'round'; t.lineJoin = 'round';
+  if (st.dc === 'slash'){ t.lineWidth = Math.max(1.8, h * .08); t.beginPath(); for (let k = 0; k < 3; k++){ const x = X0(.36 + .12 * k); t.moveTo(x + w * .07, Y0(.3)); t.lineTo(x - w * .07, Y0(.72)); } t.stroke(); }
+  else if (st.dc === 'plates'){ t.lineWidth = Math.max(.9, m * .035); t.strokeStyle = ink; for (const [fx, fy, r] of [[.3, .42, .1], [.5, .32, .12], [.69, .44, .1], [.47, .6, .09]]){ t.beginPath(); t.ellipse(X0(fx), Y0(fy), w * r, h * r * .75, -.2, 0, TAU); t.fill(); t.stroke(); }
+    t.beginPath(); for (const [fx, fy] of [[.3, .42], [.5, .32], [.69, .44]]){ t.moveTo(X0(fx - .04), Y0(fy - .03)); t.lineTo(X0(fx + .01), Y0(fy + .01)); t.lineTo(X0(fx + .04), Y0(fy - .01)); } t.stroke(); }
+  else if (st.dc === 'tiger'){ t.lineWidth = Math.max(1.2, h * .05); t.beginPath(); for (let k = 0; k < 5; k++){ const x = X0(.2 + .15 * k); t.moveTo(x, Y0(.18)); t.quadraticCurveTo(x + w * .05, Y0(.45), x - w * .02, Y0(.78)); } t.stroke(); }
+  else if (st.dc === 'moss'){ for (const [fx, fy, r] of [[.28, .3, .13], [.55, .2, .16], [.74, .48, .12], [.4, .58, .11], [.62, .72, .09], [.24, .7, .08]]){ t.beginPath(); t.arc(X0(fx), Y0(fy), m * r, 0, TAU); t.fill(); }
+    t.fillStyle = night ? '#d8ff9a' : '#1e4a16'; for (const [fx, fy] of [[.3, .28], [.56, .18], [.73, .5], [.42, .57]]){ t.beginPath(); t.arc(X0(fx), Y0(fy), m * .035, 0, TAU); t.fill(); } }
+  else if (st.dc === 'spots'){ if (night){ t.shadowColor = col; t.shadowBlur = 6; } t.strokeStyle = ink; t.lineWidth = Math.max(.7, m * .025);
+    for (const [fx, fy, r] of [[.3, .35, .07], [.5, .24, .06], [.64, .46, .08], [.38, .6, .06], [.72, .28, .05], [.56, .68, .06]]){ t.beginPath(); t.arc(X0(fx), Y0(fy), Math.max(1.3, m * r), 0, TAU); t.fill(); if (!night) t.stroke(); } }
+  t.setTransform(1, 0, 0, 1, 0, 0); t.shadowBlur = 0; t.globalCompositeOperation = 'destination-in'; t.drawImage(mc, 0, 0);
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = night ? .9 : .82; c.drawImage(tc, 0, 0); c.restore(); }
+function bake(kind, s, P, mode, R, night, st){
   const b = BOUNDS[kind], el = mode === 'e' || mode === 'ef', pad = el ? 16 : 6, w = (b[2] - b[0]) * s + pad * 2, h = (b[3] - b[1]) * s + pad * 2;
   const cv = mkCanvas(w * R, h * R), c = cv.getContext('2d'); c.scale(R, R);
   const flip = mode === 'f' || mode === 'ef', ax = flip ? pad + b[2] * s : pad - b[0] * s, ay = pad - b[1] * s;
@@ -966,13 +1001,19 @@ function bake(kind, s, P, mode, R, night){
   if (mode === 'w' || mode === 'ew'){ SPILL[kind](c, flat(P, '#ffffff')); return { c: cv, ax, ay, w, h }; }
   if (el){ const ac = night ? C.MINT : C.AMBER; c.save(); c.shadowColor = ac; c.shadowBlur = 14; SPILL[kind](c, flat(P, ac)); SPILL[kind](c, flat(P, ac)); c.restore(); }
   else if (night){ c.save(); c.shadowColor = 'rgba(94,255,200,.55)'; c.shadowBlur = 7; SPILL[kind](c, flat(P, 'rgba(94,255,200,.35)')); c.restore(); }
-  SPILL[kind](c, P);
+  SPILL[kind](c, P); if (st) strainDecal(c, kind, P, st, night, cv.width, cv.height, R, ax, ay, flip ? -s : s, s);
   if (night || kind === 'spore'){ const ec = kind === 'colossus' ? P.p : P.e; c.save(); c.shadowColor = ec; c.shadowBlur = 8; c.fillStyle = ec;
     for (const [x, y, r] of EYES[kind]){ c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); } c.restore();
     if (kind === 'spore' && night){ c.save(); c.globalCompositeOperation = 'lighter'; c.shadowColor = C.MINT; c.shadowBlur = 12; c.fillStyle = 'rgba(94,255,200,.35)'; c.beginPath(); c.ellipse(0, -30, 15, 8, 0, Math.PI, TAU); c.fill(); c.restore(); } }
   return { c: cv, ax, ay, w, h };
 }
 const SPR = { day: [], night: [] };
+/* strain sprites: only the current world's strains and enemy types, baked at the start of a run (and again after a resize) */
+let STRK = '';
+function bakeStrains(R){ const ws = WSTRAIN[WORLD] || [], key = WORLD + ':' + R; if (STRK === key || !SPR.day.length) return; STRK = key;
+  const types = new Set([...FAM, 5, ...(WFAM[WORLD] || []).map(q => q[0])]);
+  for (const night of [0, 1]) (night ? SPR.night : SPR.day).forEach((S, ti) => { const T = ETYPE[ti]; S.v = null; if (T.boss || !types.has(ti)) return; S.v = [];
+    for (const j of ws){ const st = STRAIN[j], P = strainP((night ? NIGHTP : DAYP)[T.k], st, night); S.v[j] = { n: bake(T.k, T.sc, P, 'n', R, night, st), f: bake(T.k, T.sc, P, 'f', R, night, st) }; } }); }
 function buildSprites(R){
   for (const night of [0, 1]){ const set = night ? SPR.night : SPR.day; set.length = 0;
     ETYPE.forEach(t => { const P = (night ? NIGHTP : DAYP)[t.k];
@@ -1391,6 +1432,7 @@ const AU = {
   boom(k = 1){ if (!this.ok('boom', .07)) return; const t = this.ctx.currentTime; this.noiseHit(t, 'lowpass', 700, .5, .35 * k, .45, this.sfx); this.tone('sine', 90, 38, .35, .4 * k); },
   hurt(){ if (this.ok('hurt', .12)) this.tone('sawtooth', 180, 60, .2, .18); },
   coin(v = 1){ if (!this.ok('coin', .05)) return; const b = v >= 20 ? 1175 : v >= 5 ? 1568 : 1976; this.tone('triangle', b, b, .06, .07); setTimeout(() => this.ctx && this.tone('triangle', b * 1.5, b * 1.5, v >= 5 ? .22 : .1, .06), 45); },
+  bubble(){ if (!this.ok('bubble', .3)) return; this.tone('sine', 380, 1100, .32, .13); this.tone('triangle', 760, 1700, .22, .05); },
   tink(){ if (!this.ok('tink', .07)) return; this.tone('triangle', 2600, 1900, .09, .07); this.noiseHit(this.ctx.currentTime, 'highpass', 3000, 1, .18, .05, this.sfx); },
   clank(){ if (!this.ok('clank', .1)) return; this.noiseHit(this.ctx.currentTime, 'bandpass', 1500, 2.5, .4, .2, this.sfx); this.tone('square', 240, 80, .16, .07); },
   pickup(){ if (!this.ctx) return; const t = this.ctx.currentTime; if (t - this.streakT > .5) this.streak = 0; this.streakT = t; if (!this.ok('pick', .035)) return; this.streak = Math.min(this.streak + 1, 14); this.tone('sine', 880 * Math.pow(2, this.streak / 24), 1320 * Math.pow(2, this.streak / 24), .05, .045); },
@@ -1477,11 +1519,13 @@ const MOD = {
   cpu:       { name: 'CO-PROCESSOR', kind: 'util', shapes: ['o1'], wt: 1, col: '#7ee08a', vuln: true, desc: 'More CPU (TF) for weapons and gadgets. Small, but fragile.' },
   finder:    { name: 'SCRAP FINDER', kind: 'weapon', wpn: 'finder', shapes: ['o1'], wt: 1, col: '#e8c35a', nolight: true, desc: 'A little sonar for scrap. Pings the nearest oil drum or vat, and you find a bit more scrap.' },
   thumper:   { name: 'THUMPER', kind: 'weapon', wpn: 'thumper', shapes: ['o4', 'l3'], wt: 4, col: '#b48cff', nolight: true, desc: 'A shockwave that shoves the horde back.' },
+  bulk:      { name: 'BULKHEAD', kind: 'weapon', wpn: 'bulk', shapes: ['i2', 'i2v'], wt: 3, col: '#c8a078', nolight: true, desc: 'Steel ribs through the frame: +20% max hull for every level. Heavy.' },
+  bubble:    { name: 'BUBBLE SHIELD', kind: 'weapon', wpn: 'bubble', shapes: ['o1'], wt: 1, col: '#8fd8ff', nolight: true, desc: 'The first hit pops a bubble: 1.5 s untouchable. Then 36 s to recharge.' },
 };
 /* fitting, after EVE Online: every machine has a POWERGRID (MW) and a CPU (TF). Each weapon, light and gadget needs some of both: [MW, TF].
    Parts go online in the order they were bolted on; one that does not fit stays offline and says what it lacks. Any part can be taken offline
    by hand in the garage to free its share. Output: chassis + rank + every 5 levels in a run; a Power Cell adds grid, a Co-Processor CPU */
-const FIT = { turret: [3, 1], tesla: [5, 2], rockets: [4, 3], rail: [6, 3], thumper: [4, 1], flamer: [3, 1], drones: [2, 3], sprayer: [2, 1], mines: [2, 1], finder: [0, 2],
+const FIT = { turret: [3, 1], tesla: [5, 2], rockets: [4, 3], rail: [6, 3], thumper: [4, 1], flamer: [3, 1], drones: [2, 3], sprayer: [2, 1], mines: [2, 1], finder: [0, 2], bulk: [1, 1], bubble: [2, 2],
   searchl: [2, 1], flarel: [1, 1], lightbar: [1, 0], laser: [0, 2], magnet: [1, 1], capacitor: [1, 2] };
 const CHFIT = { buggy: [8, 5], hauler: [9, 5], crawler: [10, 4], kart: [6, 7], crab: [7, 7], skimmer: [7, 8], dart: [6, 7], walker: [10, 4], fortress: [11, 4] };
 const RKFIT = [[0, 0], [1, 1], [2, 1], [3, 2], [4, 2]], CELLPG = [4, 5, 6], CPUTF = [2, 3, 4], LVFIT = [2, 1];
@@ -1655,6 +1699,8 @@ function drawModule(c, m, cs, ox, oy, opt = {}){
   else if (k === 'mines'){ for (const [x, y] of cells){ c.fillStyle = C.INK; c.beginPath(); c.arc(ox + (x + .5) * u, oy + (y + .5) * u, u * .22, 0, TAU); c.fill(); c.fillStyle = C.RD; c.beginPath(); c.arc(ox + (x + .5) * u, oy + (y + .5) * u, u * .08, 0, TAU); c.fill(); } }
   else if (k === 'rail'){ const hz = new Set(cells.map(q => q[1])).size === 1; if (hz) c.fillRect(cx - u * 1.3, cy - u * .1, u * 2.6, u * .2); else c.fillRect(cx - u * .1, cy - u * 1.3, u * .2, u * 2.6); c.beginPath(); c.arc(cx, cy, u * .24, 0, TAU); c.fill(); }
   else if (k === 'thumper'){ c.beginPath(); c.arc(cx, cy, u * .17, 0, TAU); c.fill(); for (const r of [.36, .56]){ c.beginPath(); c.arc(cx, cy, u * r, 0, TAU); c.stroke(); } }
+  else if (k === 'bulk'){ for (const [x, y] of cells){ c.beginPath(); c.moveTo(ox + (x + .22) * u, oy + (y + .22) * u); c.lineTo(ox + (x + .78) * u, oy + (y + .78) * u); c.moveTo(ox + (x + .78) * u, oy + (y + .22) * u); c.lineTo(ox + (x + .22) * u, oy + (y + .78) * u); c.stroke(); } }
+  else if (k === 'bubble'){ c.beginPath(); c.arc(cx, cy, u * .3, 0, TAU); c.stroke(); c.beginPath(); c.arc(cx + u * .04, cy + u * .05, u * .12, 0, TAU); c.fill(); }
   if (m.rar && !opt.noPip){ c.fillStyle = RAR[m.rar].col; c.strokeStyle = C.INK; c.lineWidth = 1; const [x, y] = cells[0]; c.beginPath(); c.arc(ox + (x + .8) * u, oy + (y + .2) * u, u * .11, 0, TAU); c.fill(); c.stroke(); }
   c.restore();
 }
@@ -1719,6 +1765,10 @@ function drawPartHW(c, m, cs, ox, oy, MK){
     for (let q = -1; q <= 1; q++){ c.moveTo(cx + q * u * .15, cy - u * .3); c.lineTo(cx + q * u * .15, cy - u * .4); c.moveTo(cx + q * u * .15, cy + u * .3); c.lineTo(cx + q * u * .15, cy + u * .4); } c.stroke();
     c.fillStyle = '#7ee08a'; c.fillRect(cx - u * .12, cy - u * .12, u * .24, u * .24); }
   else if (key === 'finder'){ foot(u * .08, HW.mount); disc(cx, cy, u * .34, HW.mount2); disc(cx, cy, u * .14, '#e8c35a'); }
+  else if (key === 'bulk'){ foot(u * .06, HW.mount); for (const [x, y] of cells){ const px = ox + x * u, py = oy + y * u; box(px + u * .12, py + u * .12, u * .76, u * .76, u * .06, '#8a7564');
+      c.strokeStyle = HW.hi; c.lineWidth = Math.max(1, u * .13); c.beginPath(); c.moveTo(px + u * .24, py + u * .24); c.lineTo(px + u * .76, py + u * .76); c.moveTo(px + u * .76, py + u * .24); c.lineTo(px + u * .24, py + u * .76); c.stroke();
+      disc(px + u * .5, py + u * .5, u * .11, HW.steel, I, lw * .6); } }
+  else if (key === 'bubble'){ foot(u * .08, HW.mount); disc(cx, cy, u * .38, HW.mount2); disc(cx, cy, u * .25, '#8fd8ff'); c.fillStyle = 'rgba(255,255,255,.8)'; c.beginPath(); c.arc(cx - u * .08, cy - u * .09, u * .07, 0, TAU); c.fill(); }
   else drawModule(c, m, cs, ox, oy, { noPip: true });
   c.restore(); return pipes;
 }
@@ -1758,7 +1808,7 @@ function bakeVehicle(R){
 const EMAX = 7000;
 const E = { x: new Float32Array(EMAX), y: new Float32Array(EMAX), kx: new Float32Array(EMAX), ky: new Float32Array(EMAX), hp: new Float32Array(EMAX), mhp: new Float32Array(EMAX),
   spd: new Float32Array(EMAX), rad: new Float32Array(EMAX), dmg: new Float32Array(EMAX), fl: new Float32Array(EMAX), sl: new Float32Array(EMAX), ph: new Float32Array(EMAX),
-  ht: new Float32Array(EMAX), bt: new Float32Array(EMAX), at: new Float32Array(EMAX), mk: new Float32Array(EMAX), bu: new Float32Array(EMAX), bd: new Float32Array(EMAX), bk: new Float32Array(EMAX), t: new Uint8Array(EMAX), el: new Uint8Array(EMAX), on: new Uint8Array(EMAX), free: [], top: 0, count: 0 };
+  ht: new Float32Array(EMAX), bt: new Float32Array(EMAX), at: new Float32Array(EMAX), mk: new Float32Array(EMAX), bu: new Float32Array(EMAX), bd: new Float32Array(EMAX), bk: new Float32Array(EMAX), t: new Uint8Array(EMAX), el: new Uint8Array(EMAX), v: new Uint8Array(EMAX), on: new Uint8Array(EMAX), free: [], top: 0, count: 0 };
 function enemiesReset(){ E.on.fill(0); E.free = []; E.top = 0; E.count = 0; }
 function spawnEnemy(type, x, y, elite = 0){
   if (E.count >= Math.min(EMAX, ECAP + (ETYPE[type].boss ? 50 : 0))) return -1;
@@ -1766,6 +1816,7 @@ function spawnEnemy(type, x, y, elite = 0){
   const T = ETYPE[type], hm = G.hpMul * (elite ? 6 : 1);
   E.x[i] = x; E.y[i] = y; E.kx[i] = E.ky[i] = 0; E.bt[i] = 0; E.hp[i] = E.mhp[i] = T.hp * hm; E.spd[i] = T.spd * rr(.9, 1.12) * (elite ? .9 : 1) * G.spdMul; E.rad[i] = T.rad * (elite ? ELITE_SC : 1);
   E.dmg[i] = T.dmg * G.dmgMul * (elite ? 1.6 : 1); E.fl[i] = E.sl[i] = E.ht[i] = E.mk[i] = E.bu[i] = E.bd[i] = E.bk[i] = 0; E.at[i] = rr(1, 3); E.ph[i] = rnd() * TAU; E.t[i] = type; E.el[i] = elite; E.on[i] = 1; E.count++;
+  const j = elite || T.boss ? 0 : strainRoll(type); E.v[i] = j; if (j){ const sv = STRAIN[j]; E.hp[i] = E.mhp[i] = E.mhp[i] * sv.hp; E.dmg[i] *= sv.dmg; E.spd[i] *= sv.spd; }
   return i;
 }
 function removeEnemy(i){ E.on[i] = 0; E.free.push(i); E.count--; }
@@ -1807,9 +1858,9 @@ function hurtEnemy(i, dmg, kx = 0, ky = 0){
   if (E.hp[i] <= 0) killEnemy(i);
 }
 function killEnemy(i){
-  const T = ETYPE[E.t[i]], x = E.x[i], y = E.y[i], el = E.el[i];
+  const T = ETYPE[E.t[i]], x = E.x[i], y = E.y[i], el = E.el[i], sv = STRAIN[E.v[i]];
   removeEnemy(i); G.kills++; if (G.D > .55) G.nightKills++; if (el) G.elites++;
-  dropGem(x, y, T.xp * (el ? 6 : 1));
+  dropGem(x, y, T.xp * (el ? 6 : 1) * (sv ? sv.xp : 1));
   burst(x, y - T.rad, T.boss ? 60 : el ? 24 : (PA.count > 2500 ? 2 : 5), BURSTC[T.id] || 0, T.boss ? 320 : 160);
   if (T.split){ for (let k = 0; k < T.split; k++){ const j = spawnEnemy(5, x + rr(-12, 12), y + rr(-12, 12)); if (j >= 0){ E.kx[j] = rr(-140, 140); E.ky[j] = rr(-140, 140); } } }
   if (T.glow) LIGHTS.push({ x, y, r: 110, t: 4, life: 4, col: 'spore' });
@@ -2408,6 +2459,7 @@ function lightBuild(){
   const x0 = LG.x0, y0 = LG.y0, x1 = x0 + w * cs, y1 = y0 + h * cs;
   let np = 0; for (const p of PUD){ if (p.x < x0 || p.x > x1 || p.y < y0 || p.y > y1 || ++np > 90) continue; lgCircle(p.x, p.y, p.r * 1.6, .5 * Math.min(1, p.life / p.max * 2)); }
   if (G.drones) for (const [x, y] of G.drones) lgCircle(x, y, 62, .75);
+  if (G.bubble) lgCircle(PL.x, PL.y, VEH.st.rad * 2.4, .6);
   if (G.flame && G.flame.t > 0){ flameAt(G.flame); lgCone(G.flame.x, G.flame.y, G.flame.a, G.flame.r * 1.15, G.flame.w, .9); }
   for (const m of MINES) lgCircle(m.x, m.y, 24, .45);
   for (const r of RAILS) for (let q = 60; q < r.L; q += 110) lgCircle(r.x + Math.cos(r.a) * q, r.y + Math.sin(r.a) * q, 70, .8 * r.t / .3);
@@ -2482,9 +2534,15 @@ const WPN = {
   thumper: { name: 'THUMPER', icon: 'pulse', col: '#b48cff',
     st: (lv, m) => ({ cd: 3.4 - .16 * lv, dmg: (16 + 7 * lv) * (1 + .3 * (m - 1)), r: 120 + 12 * lv, kb: 520 + 30 * lv }),
     txt: lv => ['', 'A shockwave around you every few seconds. Shoves the horde back.', '+Damage.', '+Radius.', 'Faster.', '+Damage, harder shove.', '+Radius.', 'Faster.', '+Damage. Max level.'][lv] },
-  finder:  { name: 'SCRAP FINDER', icon: 'dish', col: '#e8c35a',   // a gadget: no damage. A bit more scrap, and a ping toward the nearest drum or vat
+  finder:  { name: 'SCRAP FINDER', icon: 'dish', col: '#e8c35a', gadget: true,   // a gadget: no damage. A bit more scrap, and a ping toward the nearest drum or vat
     st: (lv, m) => ({ more: .025 * lv + .02 * (m - 1), every: 7.5 - .45 * lv, range: 900 + 110 * lv, drum: .03 * lv }),
     txt: lv => ['', 'Pings the nearest oil drum or vat. You find 2.5% more scrap.', '+Scrap found.', '+Ping range.', '+Scrap found, pings faster.', '+Ping range, more drums.', '+Scrap found.', 'Pings faster, more drums.', '+Scrap found. Max level.'][lv] },
+  bulk:    { name: 'BULKHEAD', icon: 'frame', col: '#c8a078', gadget: true,   // a gadget: +20% of the machine's max hull per level (hullSync)
+    st: (lv, m) => ({ hull: .2 * lv + .1 * (m - 1) }),
+    txt: lv => lv === 1 ? 'Braces the frame: +20% max hull.' : `+20% max hull, ${lv * 20}% in all.${lv >= WMAX ? ' Max level.' : ''}` },
+  bubble:  { name: 'BUBBLE SHIELD', icon: 'bubble', col: '#8fd8ff', gadget: true,   // a gadget: swallows the first hit, then a moment untouchable (bubblePop)
+    st: (lv, m) => ({ dur: 1.5 + (lv - 1) / 14, cd: 36 - (lv - 1) - 3 * (m - 1) }),
+    txt: lv => { const S = WPN.bubble.st(lv, 1); return lv === 1 ? `The first hit pops a bubble: ${S.dur.toFixed(1)} s untouchable. Recharges in ${S.cd} s.` : `Bubble lasts ${S.dur.toFixed(1)} s, recharges in ${S.cd} s.${lv >= WMAX ? ' Max level.' : ''}`; } },
 };
 const finderSt = () => VEH.st.wp && VEH.st.wp.finder ? WPN.finder.st(G.wl.finder || 1, VEH.st.wp.finder.mounts) : { more: 0, drum: 0 };
 const wAim = {};
@@ -2618,7 +2676,7 @@ const PL = { x: 0, y: 0, h: 0, vx: 0, vy: 0, hp: 60, mhp: 60, inv: 0, combo: 0, 
 let TRAIL = [], RUTS = [], RUN = null;
 const RUN_END = 900, COLOSSI = [240, 480, 720];
 const xpNeed = l => Math.floor(10 + l * 9 + l * l * 2.4);
-const BASE_POOL = { turret: 2, sprayer: 3, plow: 2, flamer: 2, mines: 2, armor: 6, tank: 3, engine: 3, magnet: 2, incbelt: 2, battery: 1, cpu: 1, finder: 1 };
+const BASE_POOL = { turret: 2, sprayer: 3, plow: 2, flamer: 2, mines: 2, armor: 6, tank: 3, engine: 3, magnet: 2, incbelt: 2, battery: 1, cpu: 1, finder: 1, bulk: 1, bubble: 1 };
 const UNLOCK_POOL = { apbelt: 2, hebelt: 2, tesla: 3, rockets: 3, drones: 3, rail: 3, thumper: 3, capacitor: 2, ammo: 2, lightbar: 2, rearlamp: 2, flarel: 2, searchl: 2, laser: 2 };
 function buildModBag(){ const e = Object.entries(BASE_POOL); for (const [k, n] of Object.entries(UNLOCK_POOL)) if (modUnlocked(k)) e.push([k, n]); return new Bag(e); }
 
@@ -2626,14 +2684,14 @@ function buildModBag(){ const e = Object.entries(BASE_POOL); for (const [k, n] o
 function newRun(cfg){
   setWorld(cfg.world || curWorld()); enemiesReset(); gemsReset(); projReset(); partsReset(); DN = []; PUD = []; BOLTS = []; FX = []; CRATES = []; SCRAP = []; DRUMS = []; VATS = []; SHOCK = []; TRAIL = []; RUTS = []; EB = []; OV = null; LIGHTS = []; FLARES = []; LASERS = []; MINES = []; RAILS = []; RINGS = [];
   G.pwB = 0; G.tow = null; G.die = null; G.lowHp = false; G.evo = {}; $('#fade').classList.remove('on'); AU.muffle(20000, .2);
-  RUN = cfg; setupVehicle(cfg.veh, cfg.kit, cfg.preset); for (const m of VEH.mods) m.weld = true;
+  RUN = cfg; setupVehicle(cfg.veh, cfg.kit, cfg.preset); for (const m of VEH.mods) m.weld = true; bakeStrains(RS);
   const S = metaFx(), heat = cfg.heat || 0;
   Object.assign(G, { t: 0, kills: 0, nightKills: 0, elites: 0, colossi: 0, nightColossi: 0, dealt: 0, hpMul: 1, dmgMul: 1, spdMul: 1, spawnAcc: 0, nextElite: 100, nextHorde: 210, nextSupply: 90, eliteDrops: 0, eggs: 0, jam: {}, tire: { k: cfg.veh.t.drive, lv: TIRE.sets.includes(cfg.veh.t.drive) ? cfg.veh.tireLv || 1 : 0 }, scrap: 0, scrapF: 0, drumT: 6, vatT: 22, ping: null, rift: null, ending: false, vs: 1, flame: null, giantIx: 0, warned: -1, bossAlive: 0,
     wl: {}, wcd: {}, mod: { might: 1, rate: 1, area: 1, dur: 1, magnet: 1, speed: 1, regen: S.regen, armor: 0, luck: S.luck, drift: 0 }, cardLv: {},
     rerolls: (M.unl.reroll ? 1 + S.rerolls : 0) + VEH.st.rerolls, banish: M.unl.banish ? 1 : 0, banned: new Set(), banMode: false, pendingLv: 0,
     crates: 0, installs: 0, sinceEpic: 0, rarBag: new Bag([[0, 6], [1, 3], [2, 1]]), ocBag: new Bag([['n', 7], ['r', 3]]), lastOffer: [], held: null, drones: null, plow: null, droneA: 0,
     searchA: -Math.PI / 2, searchTo: 0, searchT: 0, flareT: 3, modBag: buildModBag(), stress: !!cfg.stress, shake: 0, win: false, redT: 0, D: 0, heat, dusk0: 360 - 30 * heat, nightAt: 540 - 30 * heat,
-    maxCombo: 0, revive: S.revive, reviveUsed: false, extSpd: S.ext, phase: 0, xpGot: 0, extract: null, cut: null,
+    maxCombo: 0, revive: S.revive, reviveUsed: false, extSpd: S.ext, phase: 0, xpGot: 0, extract: null, cut: null, bulkHp: 0, bubble: null,
     ultra: !cfg.stress && !!(M.mutOn && M.mutOn.ultra && M.unl.m_ultra), hunted: !cfg.stress && !!(M.mutOn && M.mutOn.hunted && M.unl.m_hunted) });
   for (const k in VEH.st.wp) G.wl[k] = 1;
   if (M.dev && M.dev.t0 && !cfg.stress) devSkip(M.dev.t0);
@@ -2678,7 +2736,7 @@ function playerUpdate(dt){
   inputTick(dt);
   if (DRIVE.model === 'legacy') legacyUpdate(dt); else driveUpdate(dt);
   const M = G.mod, fx = Math.cos(PL.h), fy = Math.sin(PL.h);
-  PL.hp = Math.min(PL.mhp, PL.hp + M.regen * dt); PL.inv -= dt;
+  hullSync(); PL.hp = Math.min(PL.mhp, PL.hp + M.regen * dt); PL.inv -= dt; if (G.bubble && (G.bubble.t -= dt) <= 0) G.bubble = null;
   if (PL.leak){ PL.leak.t -= dt; PL.leak.drip -= dt;
     if (PL.leak.drip <= 0){ PL.leak.drip = .12; PUD.push({ x: PL.x - fy * PL.leak.side * 18, y: PL.y + fx * PL.leak.side * 18, r: 20, dps: 6 * G.mod.might, life: 2, max: 2, tick: 0 }); }
     if (PL.leak.t <= 0) PL.leak = null; }
@@ -2891,6 +2949,7 @@ function contactUpdate(){
    a bare weapon can jam, a bare acid tank can leak, a bare ammo rack can go off. Bare hull takes it all */
 function damagePlayer(d, ax, ay){
   if ((M.dev && M.dev.god) || G.rift) return;
+  if (bubblePop()) return;
   const st = VEH.st; let dmg = d * st.taken * (1 - G.mod.armor), blk = false;
   const f = ax !== undefined && st.face ? st.face[(((Math.round(angWrap(Math.atan2(ay, ax) - PL.h) / TAU * SHELL_N)) % SHELL_N) + SHELL_N) % SHELL_N] : null;
   if (f){ const c = Math.cos(PL.h), s = Math.sin(PL.h), lx = (f.x + .5 - GC / 2) * VCS, ly = (f.y + .5 - GR / 2) * VCS, hx = PL.x + lx * c - ly * s, hy = PL.y + lx * s + ly * c, m = f.m;
@@ -2907,6 +2966,13 @@ function damagePlayer(d, ax, ay){
       boomFx(PL.x, PL.y, 260); shake(14); AU.boom(1.4); banner('SECOND WIND', C.SUN); return; }
     PL.hp = 0; G.cause = G.lastHit || 'the horde'; startDeath(); }
 }
+/* Bubble Shield: while it is charged, the next hit is swallowed and the machine is untouchable for a moment, then it recharges */
+function bubblePop(){ const w = VEH.st.wp.bubble; if (!w || G.wcd.bubble > 0) return false;
+  const S = WPN.bubble.st(G.wl.bubble || 1, w.mounts); G.wcd.bubble = S.cd; PL.inv = Math.max(PL.inv, S.dur); G.bubble = { t: S.dur, max: S.dur };
+  RINGS.push({ x: PL.x, y: PL.y, max: VEH.st.rad * 2.4, t: 0, col: '143,216,255' }); AU.bubble(); shake(2); return true; }
+/* Bulkhead: its share of max hull follows its level and whether it is online. Gained hull comes repaired, lost hull only caps */
+function hullSync(){ const w = VEH.st.wp.bulk, want = w ? Math.round(VEH.st.mhp * WPN.bulk.st(G.wl.bulk || 1, w.mounts).hull) : 0, d = want - (G.bulkHp || 0); if (!d) return;
+  G.bulkHp = want; PL.mhp += d; PL.hp = d > 0 ? PL.hp + d : Math.min(PL.hp, PL.mhp); }
 function rupture(m){ const cs = cellsAt(m, m.x, m.y), row = cs.reduce((a, q) => a + q[1], 0) / cs.length;
   const side = row < CKY ? -1 : row > CKY ? 1 : (rnd() < .5 ? -1 : 1); PL.leak = { side, t: 6, drip: 0 };
   banner(`TANK RUPTURED · ${side < 0 ? 'LEFT' : 'RIGHT'} SIDE SLUGGISH`, C.RD); AU.rupture(); }
@@ -2958,7 +3024,7 @@ function enemiesUpdate(dt){
     if (!T.boss && d > 60){ if (role === 1){ const ld = Math.min(d / Math.max(30, E.spd[i]), 1.6) * .75; tx += pvx * ld; ty += pvy * ld; }
       else if (role === 2){ const k = (i & 1 ? 1 : -1) * Math.min(d * .5, 200) / d; tx -= dy * k; ty += dx * k; } }
     if (T.ranged){ const R = T.ranged.r; if (d < R * .62){ tx = -dx; ty = -dy; } else if (d < R){ const s = i & 1 ? 1 : -1; tx = -dy * s + dx * .15; ty = dx * s + dy * .15; }
-      E.at[i] -= dt; if (E.at[i] <= 0 && d < R * 1.1){ E.at[i] = T.ranged.cd * rr(.85, 1.25); const a = Math.atan2(dy, dx) + rr(-.08, .08), sy = E.y[i] - T.rad * 1.6; ebShoot(E.x[i], sy, a, T.ranged.sp, T.ranged.dmg * G.dmgMul * (E.el[i] ? 1.6 : 1), T.ranged.k); if (d < 700) (T.ranged.k ? AU.ezap() : AU.spit()); } }
+      E.at[i] -= dt; if (E.at[i] <= 0 && d < R * 1.1){ E.at[i] = T.ranged.cd * rr(.85, 1.25); const a = Math.atan2(dy, dx) + rr(-.08, .08), sy = E.y[i] - T.rad * 1.6; ebShoot(E.x[i], sy, a, T.ranged.sp, T.ranged.dmg * G.dmgMul * (E.el[i] ? 1.6 : 1) * (E.v[i] ? STRAIN[E.v[i]].dmg : 1), T.ranged.k); if (d < 700) (T.ranged.k ? AU.ezap() : AU.spit()); } }
     if (T.lunge){ E.at[i] -= dt; if (E.at[i] <= 0 && d < 200 && d > 40){ E.at[i] = rr(2.2, 3.4); E.kx[i] += dx / d * T.lunge; E.ky[i] += dy / d * T.lunge; burst(E.x[i], E.y[i], 3, 8, 90); if (d < 600) AU.growl(); } }
     const tl = Math.hypot(tx, ty) || 1, sw = T.boss ? 0 : Math.sin(wob + E.ph[i] * 3) * (T.fly ? .65 : .22); let ux = tx / tl, uy = ty / tl; if (sw){ const ax = ux - uy * sw, ay = uy + ux * sw, al = Math.hypot(ax, ay); ux = ax / al; uy = ay / al; }
     E.x[i] += (ux * sp + E.kx[i]) * dt; E.y[i] += (uy * sp + E.ky[i]) * dt; E.kx[i] *= kd; E.ky[i] *= kd;
@@ -3274,7 +3340,7 @@ const STATC = {
   rate:    { name: 'COOLANT LOOP', icon: 'orb', max: 5, val: .08, txt: v => `−${Math.round(v * 100)}% weapon cooldowns`, apply: v => G.mod.rate *= 1 - v },
   area:    { name: 'WIDE LOAD', icon: 'ring', max: 5, val: .1, txt: v => `+${Math.round(v * 100)}% area and range`, apply: v => G.mod.area += v },
   hull:    { name: 'REINFORCED HULL', icon: 'heart', max: 5, val: 15, txt: v => `+${Math.round(v)} max hull, repairs ${Math.round(v)}`, apply: v => { PL.mhp += v; PL.hp = Math.min(PL.mhp, PL.hp + v); } },
-  regen:   { name: 'AUTO-REPAIR', icon: 'wrench', max: 5, val: .3, txt: v => `+${v.toFixed(1)} hull per second`, apply: v => G.mod.regen += v },
+  regen:   { name: 'AUTO-REPAIR', icon: 'wrench', max: 5, val: .6, txt: v => `+${v.toFixed(1)} hull per second`, apply: v => G.mod.regen += v },
   magnet:  { name: 'TRACTOR FIELD', icon: 'magnet', max: 5, val: .3, part: 'magnet', txt: v => `+${Math.round(v * 100)}% Scrap Magnet range`, apply: v => G.mod.magnet += v },
   plating: { name: 'BLAST PLATING', icon: 'shield', max: 4, val: .05, txt: v => `−${Math.round(v * 100)}% damage taken`, apply: v => G.mod.armor = Math.min(.4, G.mod.armor + v) },
   dur:     { name: 'SLOW BURN', icon: 'drop', max: 4, val: .15, txt: v => `+${Math.round(v * 100)}% acid and flare duration`, apply: v => G.mod.dur += v },
@@ -3329,7 +3395,7 @@ function crateScrap(kind){ if (!Array.isArray(M.cbag) || !M.cbag.length){ const 
   return { t, amt: Math.max(1, Math.round(CTIER[t].v * rr(.85, 1.2) * scrapMul())) }; }
 /* ===== META: save, scrap, upgrades, race prestige, unlocks (achievements), scrapyard, veterans, lineage, workshop ===== */
 const SAVE_KEY = 'hordefall.save.v2';
-const BASE_BP = ['turret', 'sprayer', 'plow', 'flamer', 'mines', 'armor', 'tank', 'engine', 'magnet', 'incbelt', 'battery', 'cpu', 'finder'];
+const BASE_BP = ['turret', 'sprayer', 'plow', 'flamer', 'mines', 'armor', 'tank', 'engine', 'magnet', 'incbelt', 'battery', 'cpu', 'finder', 'bulk', 'bubble'];
 function freshMeta(){ return { v: 2, scrap: 0, runs: 0, kills: 0, nightKills: 0, elites: 0, colossi: 0, nightColossi: 0, crates: 0, installs: 0, time: 0, maxCombo: 0,
   best: { time: 0, kills: 0 }, shop: {}, unl: {}, ach: {}, species: { orc: true }, bp: Object.fromEntries(BASE_BP.map(k => [k, 1])), presets: {}, useLoadout: true,
   yard: null, vets: [], lineage: [], life: 0, heir: null, sel: 'orc', bought: 0, mutOn: {}, extracts: 0, prest: {}, eggs: 0, wext: {}, wbest: {}, world: 'wastes' }; }
@@ -3352,7 +3418,7 @@ const SHOP = {
   dmg:     { name: 'DAMAGE', icon: 'bolt', max: 5, base: 70, txt: l => `+${l * 5}% damage`, fx: (S, l) => S.dmg += .05 * l },
   magnet:  { name: 'MAGNET COILS', icon: 'magnet', max: 5, base: 40, txt: l => `Scrap Magnet pulls +${l * 12}%`, fx: (S, l) => S.magnet += .12 * l },
   spd:     { name: 'ENGINE TUNE', icon: 'wing', max: 5, base: 60, txt: l => `+${l * 5}% acceleration`, fx: (S, l) => S.acc += .05 * l },
-  regen:   { name: 'REPAIR KIT', icon: 'wrench', max: 5, base: 90, need: 'u_regen', txt: l => `+${(l * .15).toFixed(2)} hull per second`, fx: (S, l) => S.regen += .15 * l },
+  regen:   { name: 'REPAIR KIT', icon: 'wrench', max: 5, base: 90, need: 'u_regen', txt: l => `+${(l * .3).toFixed(1)} hull per second`, fx: (S, l) => S.regen += .3 * l },
   plating: { name: 'PLATING', icon: 'shield', max: 5, base: 80, need: 'u_plating', txt: l => `−${l * 3}% damage taken`, fx: (S, l) => S.plating += .03 * l },
   luck:    { name: 'LUCK', icon: 'dice', max: 3, base: 120, need: 'u_luck', txt: l => `Better crate rarity (+${l})`, fx: (S, l) => S.luck += .5 * l },
   cd:      { name: 'COOLDOWN', icon: 'orb', max: 5, base: 90, need: 'u_cd', txt: l => `−${l * 3}% weapon cooldowns`, fx: (S, l) => S.cd *= 1 - .03 * l },
@@ -3467,7 +3533,7 @@ const OVL = {};
 function resize(){
   DPR = Math.min(devicePixelRatio || 1, TOUCH ? 2 : 1.5); VW = innerWidth; VH = innerHeight; CV.width = Math.round(VW * DPR); CV.height = Math.round(VH * DPR);
   ZOOM = clamp(Math.min(VW / 1500, VH / 860) * (TOUCH ? 1.38 : 1), TOUCH ? .58 : .5, 1.1); RS = DPR * ZOOM;
-  buildSprites(RS); bakeVehicle(RS); bakeTiles(); G.viewR = Math.hypot(VW, VH) / 2 / ZOOM + 40;
+  buildSprites(RS); STRK = ''; bakeStrains(RS); bakeVehicle(RS); bakeTiles(); G.viewR = Math.hypot(VW, VH) / 2 / ZOOM + 40;
   const v = mkCanvas(CV.width, CV.height), s = v.getContext('2d'), g = s.createRadialGradient(v.width / 2, v.height / 2, Math.min(v.width, v.height) * .38, v.width / 2, v.height / 2, Math.hypot(v.width, v.height) * .56);
   g.addColorStop(0, 'rgba(60,15,50,0)'); g.addColorStop(1, 'rgba(60,15,50,.42)'); s.fillStyle = g; s.fillRect(0, 0, v.width, v.height); OVL.vig = v;
 }
@@ -3673,15 +3739,15 @@ function render(now){
   G.visible = vis;
   const tt = G.t;
   for (let b = 0; b < nb; b++) for (let i = BKT[b]; i >= 0; i = BLINK[i]){ if (E.t[i] === OVT) continue;
-    const set = D > .35 + ((i * 2654435761) >>> 0) / 4294967296 * .3 ? SPR.night : SPR.day, S = set[E.t[i]], el = E.el[i], fl = E.fl[i] > 0, left = PL.x < E.x[i];
-    const s = fl ? (el ? S.ew : S.w) : el ? (left ? S.ef : S.e) : (left ? S.f : S.n);
+    const set = D > .35 + ((i * 2654435761) >>> 0) / 4294967296 * .3 ? SPR.night : SPR.day, S = set[E.t[i]], el = E.el[i], fl = E.fl[i] > 0, left = PL.x < E.x[i], V = E.v[i] && S.v ? S.v[E.v[i]] : null;
+    const s = fl ? (el ? S.ew : S.w) : el ? (left ? S.ef : S.e) : V ? (left ? V.f : V.n) : (left ? S.f : S.n);
     const bob = Math.abs(Math.sin(tt * 9 + E.ph[i])) * 2.2;
     X.drawImage(s.c, E.x[i] - s.ax, E.y[i] - s.ay - bob, s.w, s.h);
     if (!el && E.hp[i] < E.mhp[i] && !ETYPE[E.t[i]].boss){ const w = E.rad[i] * 2.2, f = E.hp[i] / E.mhp[i]; X.fillStyle = 'rgba(42,16,51,.85)'; X.fillRect(E.x[i] - w / 2 - 1, E.y[i] - s.ay - 7 - bob, w + 2, 5); X.fillStyle = f > .5 ? '#ff9a5a' : C.RD; X.fillRect(E.x[i] - w / 2, E.y[i] - s.ay - 6 - bob, w * f, 3); }
     if (ETYPE[E.t[i]].boss || el){ const w = el ? 40 : 120, f = E.hp[i] / E.mhp[i]; X.fillStyle = C.INK; X.fillRect(E.x[i] - w / 2 - 1, E.y[i] - s.ay - 13, w + 2, 7); X.fillStyle = el ? C.AMBER : C.ROSE; X.fillRect(E.x[i] - w / 2, E.y[i] - s.ay - 12, w * f, 5); }
   }
   for (const s of SHOCK){ const k = s.r / s.max; X.strokeStyle = `rgba(255,244,224,${1 - k})`; X.lineWidth = 6; X.beginPath(); X.ellipse(s.x, s.y, s.r, s.r * .6, 0, 0, TAU); X.stroke(); X.strokeStyle = `rgba(255,79,109,${.7 - k * .7})`; X.lineWidth = 14; X.stroke(); }
-  if (G.tow && G.tow.on && !G.cut) drawTow(); if (!G.cut) drawVehicle(); if (G.extract) drawDropship();
+  if (G.tow && G.tow.on && !G.cut) drawTow(); if (!G.cut) drawVehicle(); if (G.bubble && !G.cut) drawBubble(); if (G.extract) drawDropship();
   if (G.flame && G.flame.t > 0){ const f = flameAt(G.flame); X.save(); X.globalCompositeOperation = 'lighter'; const g = X.createRadialGradient(f.x, f.y, 4, f.x, f.y, f.r); g.addColorStop(0, 'rgba(255,230,140,.5)'); g.addColorStop(.5, 'rgba(255,120,50,.32)'); g.addColorStop(1, 'rgba(255,60,40,0)');
     X.fillStyle = g; X.beginPath(); X.moveTo(f.x, f.y); X.arc(f.x, f.y, f.r, f.a - f.w, f.a + f.w); X.closePath(); X.fill(); X.restore(); }
   for (const q of RINGS){ const k = q.t / .35, r = q.max * (.2 + .8 * k); X.strokeStyle = `rgba(${q.col || '180,140,255'},${1 - k})`; X.lineWidth = 10 * (1 - k) + 2; X.beginPath(); X.ellipse(q.x, q.y, r, r * .8, 0, 0, TAU); X.stroke(); }
@@ -3797,6 +3863,9 @@ function headlightGlow(){ const L = VEH.st.light, a = PL.h, k = clamp(G.D * 1.2,
   if (VEH.st.rear){ const r = X.createRadialGradient(PL.x, PL.y, 10, PL.x, PL.y, 230); r.addColorStop(0, `rgba(255,60,60,${.22 * k})`); r.addColorStop(1, 'rgba(255,60,60,0)'); X.fillStyle = r; X.beginPath(); X.moveTo(PL.x, PL.y); X.arc(PL.x, PL.y, 230, a + Math.PI - .6, a + Math.PI + .6); X.fill(); }
   if (VEH.st.search){ const r = X.createRadialGradient(PL.x, PL.y, 10, PL.x, PL.y, 560); r.addColorStop(0, `rgba(255,250,200,${.22 * k})`); r.addColorStop(1, 'rgba(255,250,200,0)'); X.fillStyle = r; X.beginPath(); X.moveTo(PL.x, PL.y); X.arc(PL.x, PL.y, 560, G.searchA - .17, G.searchA + .17); X.fill(); }
   X.restore(); }
+function drawBubble(){ const b = G.bubble, x = PL.rx ?? PL.x, y = (PL.ry ?? PL.y) - 3, r = Math.max(GC, GR) * VCS * .62 + 4 + Math.sin(G.t * 13) * 1.6, a = Math.min(1, b.t * 4, (b.max - b.t) * 8 + .3);
+  X.save(); X.globalAlpha = a; X.fillStyle = 'rgba(143,216,255,.16)'; X.strokeStyle = '#c8efff'; X.lineWidth = 2.6; X.beginPath(); X.ellipse(x, y, r, r * .94, 0, 0, TAU); X.fill(); X.stroke();
+  X.strokeStyle = 'rgba(255,255,255,.75)'; X.lineWidth = 3.4; X.lineCap = 'round'; X.beginPath(); X.ellipse(x, y, r * .76, r * .7, 0, Math.PI * 1.08, Math.PI * 1.42); X.stroke(); X.restore(); }
 function drawVehicle(){
   const v = VEH.cv; if (!v) return; const a = PL.rh ?? PL.h, sp = Math.hypot(PL.vx, PL.vy), vx = PL.rx ?? PL.x, vy = PL.ry ?? PL.y;
   if (G.D > .02 && G.D < .4){ const dk = sstep(.02, .25, G.D); X.save(); X.globalCompositeOperation = 'lighter'; const g = X.createRadialGradient(vx, vy, 20, vx, vy, 220); g.addColorStop(0, `rgba(255,240,200,${.12 * dk})`); g.addColorStop(1, 'rgba(255,240,200,0)');   // lights come on at dusk, off by day
@@ -3859,6 +3928,8 @@ const ICON = {
   mine: '<circle cx="12" cy="14" r="6"/><path d="M12 3 V7 M3.5 14 H6 M18 14 H20.5 M6 7.5 L8 9.5 M18 7.5 L16 9.5" fill="none" stroke-width="2.2"/>',
   rail: '<path d="M2 13.5 L17 10.5 L22 12 L17 13.5 Z"/><path d="M2 8 H11 M2 17 H14" fill="none" stroke-width="2"/>',
   dish: '<path d="M3 8a13 13 0 0 0 13 13z"/><path d="M9.5 14.5l7-7" fill="none" stroke-width="2.2"/><circle cx="18" cy="6" r="2.6"/>',
+  frame: '<path d="M3 3.5 H21 V7 H3 Z M3 17 H21 V20.5 H3 Z"/><path d="M6 7 L18 17 M18 7 L6 17" fill="none" stroke-width="2.4"/>',
+  bubble: '<circle cx="12" cy="12" r="9" fill="none" stroke-width="2.2"/><path d="M7 10 A5.5 5.5 0 0 1 10.5 6.4" fill="none" stroke-width="2"/><circle cx="13" cy="13.5" r="3"/>',
   pulse: '<circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7" fill="none" stroke-width="1.9"/><circle cx="12" cy="12" r="10.5" fill="none" stroke-width="1.3"/>',
   blade: '<path d="M4 20 L15 9 L20 4 L19 9 L8 20 Z"/>',
   orb: '<circle cx="12" cy="12" r="5.5"/><ellipse cx="12" cy="12" rx="10" ry="3.6" fill="none" transform="rotate(-25 12 12)"/>',
@@ -3919,6 +3990,7 @@ function hudUpdate(dt){ { const b = $('#h-drift'), want = TOUCH && OPT.hb && G.s
   const sig = Object.keys(VEH.st.wp).map(k => k + (G.wl[k] || 1)).join(',') + (G.D > .55) + Object.keys(G.evo || {}).join();
   if (sig !== wpSig){ wpSig = sig; const ks = Object.keys(VEH.st.wp), col = G.D > .55 ? C.MINT : C.SUN; H.wp.innerHTML = Array.from({ length: 6 }, (_, i) => { const k = ks[i]; if (!k) return '<div class="e"></div>';
       const ev = evoOf(k); return `<div title="${ev ? EVO[ev].name : WPN[k].name}" ${ev ? `class="ev" style="--ec:${EVO[ev].col}"` : ''}>${icon(WPN[k].icon, ev ? EVO[ev].col : col, 18)}<b>${ev ? '★' : G.wl[k] || 1}</b></div>`; }).join(''); }
+  { const bi = Object.keys(VEH.st.wp).indexOf('bubble'), el = bi >= 0 && H.wp.children[bi]; if (el) el.classList.toggle('cd', G.wcd.bubble > 0); }
   // passives (stat cards taken this run) under the weapons
   const ps = Object.keys(STATC).filter(k => G.cardLv[k]), psig = ps.map(k => k + G.cardLv[k]).join(',') + (G.D > .55) + G.tire.k + G.tire.lv;
   if (psig !== pvSig){ pvSig = psig; const col = G.D > .55 ? C.MINT : C.TEAL; H.pv.innerHTML = ps.map(k => `<div class="${G.cardLv[k] >= STATC[k].max ? 'mx' : ''}" title="${STATC[k].name}">${icon(STATC[k].icon, col, 12)}<b>${G.cardLv[k]}</b></div>`).join('') + (G.tire.lv ? `<div class="${G.tire.lv >= TIRE.max ? 'mx' : ''}" title="${driveName(VEH.v)}">${icon('tire', C.AMBER, 12)}<b>${G.tire.lv}</b></div>` : ''); }
@@ -3940,8 +4012,8 @@ function drawRadar(){
 /* ---- level up ---- */
 function openLevelUp(){ G.offer = makeOffer(); if (G.offer.every(x => x.type === 'h')){ while (G.pendingLv > 0){ applyCard(G.offer[0]); G.pendingLv--; } return; } G.state = 'levelup'; G.banMode = false; AU.levelup(); renderLevelUp(); showScreen('levelup'); }
 function cardInfo(x){
-  if (x.type === 'n'){ const d = MOD[x.key], W = WPN[d.wpn], [a, b] = fitOf(x.key), st = VEH.st, free = st.pg - st.pgU >= a && st.cpu - st.cpuU >= b; return { name: W.name, ic: W.icon, col: W.col, tag: `<b>NEW WEAPON</b>${a} MW · ${b} TF${free ? '' : ' · WON’T FIT YET'}`, desc: d.desc }; }
-  if (x.type === 'w'){ const W = WPN[x.key], lv = G.wl[x.key] || 1; return { name: W.name, ic: W.icon, col: W.col, tag: `<b>WEAPON</b>LV ${lv} → ${lv + 1}`, desc: W.txt(lv + 1) }; }
+  if (x.type === 'n'){ const d = MOD[x.key], W = WPN[d.wpn], [a, b] = fitOf(x.key), st = VEH.st, free = st.pg - st.pgU >= a && st.cpu - st.cpuU >= b; return { name: W.name, ic: W.icon, col: W.col, tag: `<b>NEW ${W.gadget ? 'GADGET' : 'WEAPON'}</b>${a} MW · ${b} TF${free ? '' : ' · WON’T FIT YET'}`, desc: d.desc }; }
+  if (x.type === 'w'){ const W = WPN[x.key], lv = G.wl[x.key] || 1; return { name: W.name, ic: W.icon, col: W.col, tag: `<b>${W.gadget ? 'GADGET' : 'WEAPON'}</b>LV ${lv} → ${lv + 1}`, desc: W.txt(lv + 1) }; }
   if (x.type === 's'){ const S = STATC[x.key], v = S.val * (x.oc ? 1.5 : 1), lv = G.cardLv[x.key] || 0; return { name: S.name, ic: S.icon, col: x.oc ? C.ROSE : C.TEAL, tag: `<b>TUNING</b>${lv}/${S.max}`, desc: S.txt(v) + '.' }; }
   if (x.type === 't'){ const lv = G.tire.k === x.key ? G.tire.lv : 0, tg = TIRE.tag[locoKey(CHASSIS[VEH.ch].loco)]; return { name: driveName(VEH.v, x.key).toUpperCase(), ic: 'tire', col: C.AMBER, tag: lv ? `<b>${tg}</b>LV ${lv} → ${lv + 1}` : `<b>${tg}</b>FIT A NEW SET`, desc: tireText(x.key, lv + 1) + '.' }; }
   return { name: 'FIELD REPAIR', ic: 'wrench', col: C.ACID, tag: '<b>REPAIR</b>', desc: 'Restore 35% hull.' };
@@ -4688,7 +4760,7 @@ function boot(){
   requestAnimationFrame(frame);
 }
 window.HFT = { getChunk, roadHy, roadDist, terrainAt, OBS: () => OBS, biomeAt, mudAt, heightAt, slopeAt, hRaw, cam };
-window.HF = { DECO, OSPR, SHA, CPOOL, get SPRMADE(){ return SPRMADE; }, get FRAMEN(){ return FRAMEN; }, silentWav, edgeArrows, fairPick, crateScrap, slotPay, CTIER, get SLOT(){ return SLOT; }, carRec, openEnding, endSkip, riftUpdate, get EN(){ return EN; }, kitFor, VATS: () => VATS, vatHurt, vatsArea, FIT, fitWhy, finderSt, openLinP, payRespect, openWorlds, endRun, showScreen, openGarage, setWorld, getChunk, W: () => WORLD, OBSL: () => OBS, cpt, worldOpen, curWorld, WORLDS, obsHit, DRIVE, dWt, PA, DN: () => DN, makeOffer, cardInfo, pickR, STATC, TIRE, PR, ETYPE, spawnPoint, damagePlayer, shellCells, ARM, plateMax, canPlace, SCRAPV, dropScrap, SCRAP: () => SCRAP, DRUMS: () => DRUMS, migrateMarks, TJ, applyCard, hurtEnemy, inputDir, inputTick, yardOdds, prestUp, openOptions, gameOver, keyCar, RUTS: () => RUTS, TRAIL: () => TRAIL, G, PL, E, VEH, GM, OPT, M, AU, IN, BD, RUN: () => RUN, CRATES: () => CRATES, LG, newRun, step, spawnEnemy, vehCompute, bakeVehicle, openGarage, closeGarage, openCrate, openLevelUp, pickCard, takeMod, bdClick, rotateHeld,
+window.HF = { WPN, STRAIN, WSTRAIN, SPR, killEnemy, bakeStrains, renderLevelUp, DECO, OSPR, SHA, CPOOL, get SPRMADE(){ return SPRMADE; }, get FRAMEN(){ return FRAMEN; }, silentWav, edgeArrows, fairPick, crateScrap, slotPay, CTIER, get SLOT(){ return SLOT; }, carRec, openEnding, endSkip, riftUpdate, get EN(){ return EN; }, kitFor, VATS: () => VATS, vatHurt, vatsArea, FIT, fitWhy, finderSt, openLinP, payRespect, openWorlds, endRun, showScreen, openGarage, setWorld, getChunk, W: () => WORLD, OBSL: () => OBS, cpt, worldOpen, curWorld, WORLDS, obsHit, DRIVE, dWt, PA, DN: () => DN, makeOffer, cardInfo, pickR, STATC, TIRE, PR, ETYPE, spawnPoint, damagePlayer, shellCells, ARM, plateMax, canPlace, SCRAPV, dropScrap, SCRAP: () => SCRAP, DRUMS: () => DRUMS, migrateMarks, TJ, applyCard, hurtEnemy, inputDir, inputTick, yardOdds, prestUp, openOptions, gameOver, keyCar, RUTS: () => RUTS, TRAIL: () => TRAIL, G, PL, E, VEH, GM, OPT, M, AU, IN, BD, RUN: () => RUN, CRATES: () => CRATES, LG, newRun, step, spawnEnemy, vehCompute, bakeVehicle, openGarage, closeGarage, openCrate, openLevelUp, pickCard, takeMod, bdClick, rotateHeld,
   render, resize, crateOffer, makeOffer, MOD, placeMod, liftMod, canPlace, newMod, gainXp, damagePlayer, pauseGame, openHub, openYard, openShop, openUnl, openLin, openWs, startFromYard, startVet, genVehicle, genPilot,
   rollYard, setupVehicle, autoPlace, skipCrate, openWorlds, renderLevelUp, endRun, prestigeStay, prestigeRetire, checkAch, saveMeta, resetMeta, metaFx, lightBuild, canSee, litAt, CHASSIS, SPECIES, ETYPE, buySpecies, buyShop, wsClick, gameOver, resumePlay,
   get FPS(){ return FPS; }, get RS(){ return RS; }, get ZOOM(){ return ZOOM; }, spawnOverseer, get OV(){ return OV; }, get EB(){ return EB; }, TH, bdDraw, openDev, openEvo, fuseEvo, evoReady, EVO };

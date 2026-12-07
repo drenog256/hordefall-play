@@ -2,6 +2,22 @@
 
 All notable changes to HORDEFALL. Play the latest version at https://drenog256.github.io/hordefall-play/
 
+## 0.11.0 (2026-12-07)
+
+Two new gadgets, stronger repairs, and the horde comes in colours.
+
+- **Auto-Repair is twice as strong:** +0.6 hull per second per level (was 0.3), up to +3.0 at level 5. The **Repair Kit** upgrade too: +0.3 per level (was 0.15).
+- **New gadget: BULKHEAD.** Steel ribs through the frame: +20% max hull per level, up to +160% at level 8. Two cells and heavy. The extra hull comes repaired when you take a level.
+- **New gadget: BUBBLE SHIELD.** The first hit pops a bubble: you are untouchable for 1.5 s, then it needs 36 s to recharge. Levels make the bubble last longer (2.0 s at level 8) and recharge faster (29 s). Its box in the HUD dims while it recharges.
+- Gadgets say NEW GADGET / GADGET on the level-up cards now, the Scrap Finder too. Both new ones can turn up in crates and as level-up cards from the start.
+- **Strains:** part of the horde now comes in other colours with marks on them, and each colour means something:
+  - **Blooded** (red, slashes): hit 40% harder.
+  - **Boneclad** (pale, bone plates): 60% more health, a little slower.
+  - **Feral** (orange, tiger stripes): faster and a bit tougher. From Old Haven on.
+  - **Mossback** (green, moss): tougher and harder hitting. From Thornwood on.
+  - **Vat-bred** (violet, glowing spots): the toughest. Only on the seedship.
+  On Mal-Bago they start after the first minute and make up to 30% of the horde by the end; later worlds have more of them from the start (up to 48% on the seedship). They give more XP. Elites and bosses stay as they are. At night the marks light up so you can still tell them apart.
+
 ## 0.10.4 (2026-12-07)
 
 Smoother driving on phones: the world now loads ahead of you instead of in jolts.

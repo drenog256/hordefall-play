@@ -60,6 +60,17 @@ Every world has the same run: 15 minutes, dusk at 06:00, night at 09:00, colossi
   | Warden | seedship | 170 | armor 40%, charges |
 
   Enemy shots (`EB`) are stopped by walls and rocks and can hit the tow crate.
+- **Strains** (`STRAIN`, `WSTRAIN`, `strainRoll`): some ordinary enemies come in another colour with marks on them. Mal-Bago has two, every later world adds its own. Elites and bosses never do. The strain multiplies health, damage (contact and shots), speed and XP:
+
+  | Strain | Look | Health | Damage | Speed | XP | From |
+  |---|---|---|---|---|---|---|
+  | Blooded | red, three slashes | ×1 | ×1.4 | ×1.05 | ×1.25 | Mal-Bago |
+  | Boneclad | pale, bone plates | ×1.6 | ×1 | ×0.92 | ×1.3 | Mal-Bago |
+  | Feral | orange, tiger stripes | ×1.1 | ×1.2 | ×1.18 | ×1.3 | Old Haven |
+  | Mossback | green, moss patches | ×1.35 | ×1.2 | ×0.96 | ×1.4 | Thornwood |
+  | Vat-bred | violet, yellow spots (they glow at night) | ×1.45 | ×1.3 | ×1 | ×1.6 | seedship |
+
+  The share: Mal-Bago from 01:00, growing to 30% at 15:00; Old Haven 10% → 36%, Thornwood 14% → 42%, seedship 18% → 48%. The world's own strain is the most common one. The strain sprites (`bakeStrains`) are baked at the start of a run, only for that world's strains and enemy types (a few ms), with the marks drawn through the creature's silhouette (`strainDecal`).
 - **Spawning:** enemies, drums, crates and the dropship zone never appear inside a building or tree. In the city and on the ship the dropship lands on a crossing.
 
 ## Machines
@@ -67,7 +78,7 @@ Every world has the same run: 15 minutes, dusk at 06:00, night at 09:00, colossi
 - **Four races, nine chassis.** Orcs: buggy, hauler (wheels), crawler (treads). Goblins: kart (wheels), crab (legs). Lizardfolk: skimmer, dart (hover). Ogres: walker (legs), fortress (treads). Orcs are free; the others cost 150, 400 and 900 scrap.
 - **Generated in the scrapyard.** Three offers per visit, rolled from trade-off traits and ranked Junk to Legendary. The rank odds depend on the race's prestige (see below).
 - **Grid building.** Parts from crates are puzzle pieces on the chassis grid. Once you drive on, they are welded in place. Roadside garages let you rearrange for scrap.
-- **Fitting, after EVE Online** (`FIT`, `CHFIT`, `RKFIT`, `CELLPG`, `CPUTF`, `LVFIT`): every machine has a **powergrid** (MW) and a **CPU** (TF). Each weapon, light and gadget needs some of both, for example turret 3 MW / 1 TF, tesla 5 / 2, rockets 4 / 3, railgun 6 / 3, drones 2 / 3, scrap finder 0 / 2, laser sight 0 / 2. Armor, tanks, engines and ammo belts need nothing.
+- **Fitting, after EVE Online** (`FIT`, `CHFIT`, `RKFIT`, `CELLPG`, `CPUTF`, `LVFIT`): every machine has a **powergrid** (MW) and a **CPU** (TF). Each weapon, light and gadget needs some of both, for example turret 3 MW / 1 TF, tesla 5 / 2, rockets 4 / 3, railgun 6 / 3, drones 2 / 3, scrap finder 0 / 2, bulkhead 1 / 1, bubble shield 2 / 2, laser sight 0 / 2. Armor, tanks, engines and ammo belts need nothing.
   - **Output:** the chassis gives a base (ogres are grid-rich and CPU-poor, goblins and lizardfolk the other way round: buggy 8 / 5, kart 6 / 7, skimmer 7 / 8, fortress 11 / 4), the rank adds up to +4 MW / +2 TF, and every 5 levels in a run adds +2 MW / +1 TF (`G.pwB`). A **Power Cell** adds 4 / 5 / 6 MW by rarity (weight 6, takes 1.8× damage); a **Co-Processor** adds 2 / 3 / 4 TF (one cell, fragile). Crates offer the one you lack.
   - **Online and offline:** parts go online in the order they were bolted on. One that does not fit stays offline and says what it lacks (`fitWhy`: "needs 5 MW, 1 free"). The garage shows both bars, with the held part as a preview (red if it will not fit), and a FITTING list where every part can be switched offline by hand to free its share. Switching a part back on puts it last in line, so it never knocks another part off. Every starting machine fits its kit.
 - **Starter weapons** (`STARTW`, `kitFor`): each race has a pool, each yard offer rolls one weapon from the unlocked ones, and the kit around it depends on the race.
@@ -95,6 +106,9 @@ Every world has the same run: 15 minutes, dusk at 06:00, night at 09:00, colossi
 ## Fighting
 
 - **Weapons fire on their own:** Twin Turret, Tesla Coil, Rocket Pod, Acid Sprayer, Drone Bay, Ram Plow, Flamer, Mine Layer, Railgun and Thumper. The **Scrap Finder** is a gadget in a weapon slot: no damage, but +2.5% scrap per level (value and kill drops), oil drums and vats turn up a little more often, and a ping every few seconds marks the nearest drum or vat with a gold arrow. Level-ups offer new weapons and weapon levels (up to 6 weapons), plus passive items.
+- **Gadgets** (`gadget: true` in `WPN`) take a weapon slot, level up to 8 like weapons and show as NEW GADGET / GADGET on the cards. Besides the Scrap Finder:
+  - **Bulkhead** (`bulk`, 2 cells, heavy): +20% of the machine's max hull per level, up to +160% (`hullSync`). Gained hull comes repaired; if the part goes offline the bonus goes and the hull is only capped.
+  - **Bubble Shield** (`bubble`, 1 cell): while charged, the next hit of any kind is swallowed and the machine is untouchable for 1.5 s (2.0 s at level 8). Then it recharges in 36 s (29 s at level 8, 3 s less per extra shield). Its HUD box dims while it recharges (`bubblePop`).
 - **Twin Turret** starts at 8 damage every 0.82 s and grows with levels. **Ammo belts** (`feeds`) next to a turret change all of its rounds:
 
   | Belt | Effect | Unlock |
@@ -107,8 +121,8 @@ Every world has the same run: 15 minutes, dusk at 06:00, night at 09:00, colossi
 - **Front and rear weapons** (plow, flamer, mines) never jam from hits.
 - **Magnet:** the pickup range is small and only grows with a Scrap Magnet on the machine. Tractor Field is only offered with one, and the Magnet Coils upgrade strengthens it.
 - **Tires** (`TIRE`) are level-up cards. Each one either fits another set (Offroad, Slicks, Spiked or Monster) or improves the one you have, up to level 3. Each level adds half the positive effect again, and the drawback stays. The name follows the drive: tires, tracks, feet or skirt. The set shows with the passives.
-- **Passive items** show with their level under the weapons: Overcharge, Coolant Loop, Wide Load, Reinforced Hull, Auto-Repair, Tractor Field, Blast Plating, Slow Burn and Lucky Dice.
-- **The horde:** sludgelings (20 HP), husks (44), bloats (66, split on death), bog trolls (196, regenerate), droplets (10) and sporelings (43, glow at night), plus the world types (see Worlds). Health grows over the run (`G.hpMul`). How many there are at once is fixed by the game (`ECAP`: 1,500 on touch screens, 3,000 elsewhere).
+- **Passive items** show with their level under the weapons: Overcharge, Coolant Loop, Wide Load, Reinforced Hull, Auto-Repair (+0.6 hull per second per level), Tractor Field, Blast Plating, Slow Burn and Lucky Dice.
+- **The horde:** sludgelings (20 HP), husks (44), bloats (66, split on death), bog trolls (196, regenerate), droplets (10) and sporelings (43, glow at night), plus the world types (see Worlds). Health grows over the run (`G.hpMul`). Part of the horde comes as a **strain** (see Worlds). How many there are at once is fixed by the game (`ECAP`: 1,500 on touch screens, 3,000 elsewhere).
 - **How they come at you:** each enemy has a role. Some chase you, some aim where you will be, and some come round the side. Each one sways a little, so the horde spreads out instead of trailing you as one blob. Enemies left behind off-screen while you drive away come back from around you, often from ahead. Elites are bigger and drop crates, every other one or every one when HUNTED.
 - **XP shards** are blue, and the pickup range starts small.
 
