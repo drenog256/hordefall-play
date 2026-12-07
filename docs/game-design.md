@@ -6,6 +6,13 @@ State of version 0.10.4. These notes describe what the game does and why. The ex
 
 Early Vampire Survivors, on wheels. You start squishy and do not know what to do yet. There is a lot to find out, progress is slow and money is scarce, so every small gain matters. A run is tight and a bit frightening: standing still gets you killed, and no single weapon carries a run. The game explains little. The player finds things out.
 
+## The story
+
+HORDEFALL shares its world with VATBORN. The seedship Ω-7 drifts between the stars with no captain and no crew and breeds orcs in its vats. What the vats get wrong is flushed onto the worlds below: the Spill, the horde. Ω-7 drops pilots into it in machines bolted together from scrap, and the Overseer watches to see who comes back.
+
+- **Prologue** (`PROP`, `openPrologue`, `PROART`): five short pages after the first tap on the start screen (`M.pro` remembers it was seen). Each page has a live canvas picture drawn from the game's own art (`vatAt`, `drumAt`, `scrapAt`, `bake`, `drawShip`, `drawVehicleCard`) and one or two lines that type out. Tap/ENTER completes the line, then turns the page; SKIP/ESC leaves. ▶ PROLOGUE in HOW TO PLAY replays it and returns there.
+- The text stays short and dark, in line with the rest: no names, no lore dump, the player finds out the rest.
+
 ## A run
 
 - **15 minutes** (`RUN_END = 900`). One wave per minute, each with a name (`WAVES`). On phones a short call announces each wave.
@@ -162,6 +169,7 @@ Scrap works like gold in Vampire Survivors: you see it drop, you pick it up, and
 - **Oil drums** turn up around the player every 10 to 18 s, at most 5 at a time, 520 to 900 px away. They are the main source, like the braziers in Vampire Survivors. At night they burn and light the area.
 - **Vats** (`VATS`, `VATV`): glass breeding tanks from VATBORN, about every 40 s (twice as often and one more at a time on the seedship), at most 2. Shots and blasts crack them; ramming or breaking one spills scrap, a brine puddle that burns the horde, and 30% of the time whatever was growing inside. They glow green at night.
 - **Bonuses:** Greed, vehicle traits, heat (+20% each), ULTRA (×1.75), HUNTED (×1.3) and the Scrap Finder multiply each pickup.
+- **Scrap info** (`openScrapInfo`, `#scrapinfo`): a page that says what scrap is and lists the sources above with small pictures. It opens with the **?** next to every scrap counter in the menus and from HOW TO PLAY, and once by itself (`M.tipScrap`, `tipCheck`): in the menu after the first run, or on the first visit to UPGRADES.
 - **Target:** a weak 15-minute run brings about 80 scrap, a strong extraction run a few hundred. Upgrades start at 40 to 150 and every purchase makes all of them pricier, so a normal run buys about one.
 
 ## Between runs

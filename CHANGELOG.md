@@ -2,6 +2,13 @@
 
 All notable changes to HORDEFALL. Play the latest version at https://drenog256.github.io/hordefall-play/
 
+## Unreleased
+
+A short prologue for new pilots, and a page that explains scrap.
+
+- **Prologue:** the first time you start the game, the tap on the start screen leads into five short pages before the menu: the seedship Ω-7, the vats, the Spill, the drop and the Overseer. Each has its own animated picture made from the game's own art (vats, creatures, drums, scrap, the dropship, a machine). Tap or ENTER finishes the line, the next one turns the page; SKIP (ESC) goes straight to the menu. It shows only once; ▶ PROLOGUE in HOW TO PLAY plays it again.
+- **What is scrap?** A page that says what scrap is (the one currency, yours to keep even if you die, spent on upgrades) and where it comes from: the horde, oil drums, glass vats, crates, colossi and the dropship, each with a small picture. It opens with the **?** next to the scrap counter in the menus and with WHAT IS SCRAP? in HOW TO PLAY. It also shows once by itself: in the menu after your first run, or the first time you open UPGRADES.
+
 ## 0.11.0 (2026-12-07)
 
 Two new gadgets, stronger repairs, and the horde comes in colours.

@@ -187,6 +187,8 @@ body.night #h-clock b{background:linear-gradient(180deg,#fff,var(--mint));-webki
 <div id="fade"></div><div id="scr-over" class="scr ovl" hidden></div>
 <div id="scr-opt" class="scr ovl" hidden></div>
 <div id="scr-help" class="scr ovl" hidden></div>
+<div id="scr-pro" class="scr pro" hidden></div>
+<div id="scrapinfo" class="sipop" hidden></div>
 <input id="musicfile" type="file" accept="audio/*" hidden>
 <style>
 /* shared overlay panel + cards */
@@ -282,6 +284,25 @@ body.touch .bd-tools{display:flex}
 .devpop::after{content:'';position:absolute;left:22px;top:100%;border:9px solid transparent;border-top-color:var(--amber)}
 .devpop b{display:block;font:italic 20px/1.1 var(--fa);color:var(--sun);margin-bottom:8px}.devpop p{margin:0 0 8px;font-size:14px;line-height:1.4}.devpop .dp-j{font-size:12px;opacity:.7;font-style:italic}
 .devpop .row{justify-content:flex-start;gap:8px;margin-top:12px;flex-wrap:wrap}@keyframes dpop{from{opacity:0;transform:translateY(8px) scale(.94)}to{opacity:1;transform:none}}
+.pro{background:#07030d;display:flex;padding:max(14px,var(--st)) max(14px,var(--sr)) max(14px,var(--sb)) max(14px,var(--sl));cursor:pointer;user-select:none;-webkit-user-select:none;overflow:hidden;touch-action:manipulation}
+.pro-in{width:min(980px,100%);height:100%;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.pro-art{flex:1 1 auto;min-height:110px;position:relative;border:3px solid transparent;border-image:var(--edge) 1;box-shadow:8px 8px 0 rgba(29,11,42,.5);background:#05020a;overflow:hidden}
+.pro-art canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.pro-art.in{animation:ovIn .9s ease-out both}
+.pro-txt{flex:0 0 auto}.pro-txt small{font:700 11px var(--fm);letter-spacing:.2em;color:var(--amber)}
+.pro-txt h3{margin:4px 0 6px;font:italic clamp(22px,3.4vw,32px)/1.05 var(--fa);color:var(--sun);filter:drop-shadow(2px 2px 0 var(--ink))}
+.pro-txt p{margin:0;font-size:clamp(14px,1.9vw,18px);line-height:1.55;white-space:pre-line;min-height:4.65em}
+.pro-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pro-dots{display:flex;gap:8px}.pro-dots i{width:22px;height:5px;background:rgba(255,244,224,.2);transform:skewX(-20deg)}.pro-dots i.on{background:var(--sun)}
+@media (max-height:520px){.pro-txt h3{font-size:19px;margin:2px 0 4px}.pro-txt p{font-size:13px;line-height:1.4;min-height:4.2em}.pro-in{gap:7px}.pro-txt small{display:none}}
+.sipop{position:fixed;inset:0;z-index:60;background:rgba(29,11,42,.8);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:max(18px,var(--st)) max(14px,var(--sr)) max(18px,var(--sb)) max(14px,var(--sl))}
+.sipop[hidden]{display:none}.sipop>.pan{margin:auto 0;width:min(760px,100%);animation:ovUp .35s ease-out both}.sipop .ttl{font-size:clamp(34px,5vw,52px)}
+.si-lead{text-align:center;font-size:15px;line-height:1.55;margin:12px auto 6px;max-width:560px}.si-lead b,.si-foot b{color:var(--sun)}
+.si-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;margin:10px 0}
+.si{display:flex;gap:12px;align-items:center}.si canvas{width:56px;height:56px;flex:0 0 56px;background:rgba(255,255,255,.05);border:2px solid rgba(255,179,71,.35)}
+.si h4{margin:0 0 2px;font:italic 15px var(--fa);color:var(--sun)}.si p{margin:0;font-size:13px;line-height:1.4}
+.si-foot{font-size:13px;line-height:1.5;opacity:.85;margin:8px 0 14px;text-align:center}
+@media (max-width:560px){.si-g{grid-template-columns:1fr}}
+.cur-q{padding:6px 10px;cursor:pointer;color:var(--sun);margin-left:-4px}
 .help{columns:2 300px;column-gap:28px;font-size:13px;line-height:1.6;margin-top:16px}
 .help h4{margin:0 0 4px;font:italic 17px var(--fa);color:var(--sun);break-after:avoid}
 .help p{margin:0 0 14px;break-inside:avoid}
@@ -3398,7 +3419,7 @@ const SAVE_KEY = 'hordefall.save.v2';
 const BASE_BP = ['turret', 'sprayer', 'plow', 'flamer', 'mines', 'armor', 'tank', 'engine', 'magnet', 'incbelt', 'battery', 'cpu', 'finder', 'bulk', 'bubble'];
 function freshMeta(){ return { v: 2, scrap: 0, runs: 0, kills: 0, nightKills: 0, elites: 0, colossi: 0, nightColossi: 0, crates: 0, installs: 0, time: 0, maxCombo: 0,
   best: { time: 0, kills: 0 }, shop: {}, unl: {}, ach: {}, species: { orc: true }, bp: Object.fromEntries(BASE_BP.map(k => [k, 1])), presets: {}, useLoadout: true,
-  yard: null, vets: [], lineage: [], life: 0, heir: null, sel: 'orc', bought: 0, mutOn: {}, extracts: 0, prest: {}, eggs: 0, wext: {}, wbest: {}, world: 'wastes' }; }
+  yard: null, vets: [], lineage: [], life: 0, heir: null, sel: 'orc', bought: 0, mutOn: {}, extracts: 0, prest: {}, eggs: 0, wext: {}, wbest: {}, world: 'wastes', pro: 0, tipScrap: 0 }; }
 const M = freshMeta();
 function loadMeta(){ try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s && s.v === 2){ Object.assign(M, freshMeta(), s); } } catch (e) {}
   if (M.perks || M.marks !== undefined) migrateMarks();
@@ -3797,31 +3818,37 @@ function render(now){
     X.fillStyle = 'rgba(255,244,224,.35)'; X.beginPath(); X.arc(bx, by, 3 * DPR, 0, TAU); X.fill(); X.fillStyle = 'rgba(255,179,71,.7)'; X.beginPath(); X.arc(bx + IN.jx * r, by + IN.jy * r, 20 * DPR, 0, TAU); X.fill(); }
 }
 /* an oil drum: a short rusty barrel; by night it burns like a brazier */
-function drawDrums(x0, y0, x1, y1){ for (const d of DRUMS){ const x = d.x, y = d.y; if (x < x0 - 40 || x > x1 + 40 || y < y0 - 40 || y > y1 + 40) continue;
-    X.fillStyle = 'rgba(42,16,51,.3)'; X.beginPath(); X.ellipse(x + 6, y + 9, 17, 7, 0, 0, TAU); X.fill();
-    X.fillStyle = '#9a4a2a'; X.strokeStyle = C.INK; X.lineWidth = 3; X.beginPath(); X.roundRect(x - 14, y - 18, 28, 27, 5); X.fill(); X.stroke();
-    X.strokeStyle = 'rgba(42,16,51,.5)'; X.lineWidth = 2.5; X.beginPath(); X.moveTo(x - 13, y - 7); X.lineTo(x + 13, y - 7); X.moveTo(x - 13, y + 1); X.lineTo(x + 13, y + 1); X.stroke();
-    X.fillStyle = '#c96b3c'; X.strokeStyle = C.INK; X.lineWidth = 3; X.beginPath(); X.ellipse(x, y - 18, 14, 6, 0, 0, TAU); X.fill(); X.stroke();
-    X.fillStyle = 'rgba(42,16,51,.6)'; X.beginPath(); X.arc(x + 5, y - 18, 2.2, 0, TAU); X.fill();
-    if (((G.t * .5 + d.ph) % 3) < .22){ X.fillStyle = C.CREAM; X.beginPath(); X.arc(x - 7, y - 11, 2, 0, TAU); X.fill(); } } }
+function drawDrums(x0, y0, x1, y1){ for (const d of DRUMS){ const x = d.x, y = d.y; if (x < x0 - 40 || x > x1 + 40 || y < y0 - 40 || y > y1 + 40) continue; drumAt(X, x, y, d.ph, G.t); } }
+/* one oil drum (also drawn on the scrap info card) */
+function drumAt(c, x, y, ph, t){
+    c.fillStyle = 'rgba(42,16,51,.3)'; c.beginPath(); c.ellipse(x + 6, y + 9, 17, 7, 0, 0, TAU); c.fill();
+    c.fillStyle = '#9a4a2a'; c.strokeStyle = C.INK; c.lineWidth = 3; c.beginPath(); c.roundRect(x - 14, y - 18, 28, 27, 5); c.fill(); c.stroke();
+    c.strokeStyle = 'rgba(42,16,51,.5)'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x - 13, y - 7); c.lineTo(x + 13, y - 7); c.moveTo(x - 13, y + 1); c.lineTo(x + 13, y + 1); c.stroke();
+    c.fillStyle = '#c96b3c'; c.strokeStyle = C.INK; c.lineWidth = 3; c.beginPath(); c.ellipse(x, y - 18, 14, 6, 0, 0, TAU); c.fill(); c.stroke();
+    c.fillStyle = 'rgba(42,16,51,.6)'; c.beginPath(); c.arc(x + 5, y - 18, 2.2, 0, TAU); c.fill();
+    if (((t * .5 + ph) % 3) < .22){ c.fillStyle = C.CREAM; c.beginPath(); c.arc(x - 7, y - 11, 2, 0, TAU); c.fill(); } }
 /* a vat: steel base, a glass tank of green brine with something curled up inside, a cap with a red lamp. Cracks show the damage */
 function drawVats(x0, y0, x1, y1){ for (const v of VATS){ const x = v.x, y = v.y; if (x < x0 - 50 || x > x1 + 50 || y < y0 - 80 || y > y1 + 40) continue;
-    X.fillStyle = 'rgba(42,16,51,.3)'; X.beginPath(); X.ellipse(x + 7, y + 10, 22, 8, 0, 0, TAU); X.fill();
-    X.fillStyle = '#3a4a42'; X.strokeStyle = C.INK; X.lineWidth = 3; X.beginPath(); X.roundRect(x - 19, y - 3, 38, 11, 3); X.fill(); X.stroke();
-    const g = X.createLinearGradient(x - 15, 0, x + 15, 0); g.addColorStop(0, '#1f7a3a'); g.addColorStop(.35, v.hit > 0 ? '#c8ffd8' : '#3fbf62'); g.addColorStop(1, '#123d22');
-    X.fillStyle = g; X.beginPath(); X.roundRect(x - 15, y - 42, 30, 41, 4); X.fill(); X.stroke();
-    const b = Math.sin(G.t * 1.6 + v.ph) * 1.5; X.fillStyle = '#0b3016'; X.beginPath(); X.ellipse(x, y - 17 + b, 7, 9, 0, 0, TAU); X.fill(); X.beginPath(); X.ellipse(x, y - 28 + b, 5, 4.5, 0, 0, TAU); X.fill();
-    X.beginPath(); X.moveTo(x - 4, y - 31 + b); X.lineTo(x - 9, y - 37 + b); X.lineTo(x - 1.5, y - 30 + b); X.moveTo(x + 4, y - 31 + b); X.lineTo(x + 9, y - 37 + b); X.lineTo(x + 1.5, y - 30 + b); X.fill();
-    if (((G.t * .4 + v.ph) % 4) > .15){ X.fillStyle = '#c8ff5a'; X.fillRect(x - 3, y - 29 + b, 1.8, 1.8); X.fillRect(x + 1.4, y - 29 + b, 1.8, 1.8); }
-    X.strokeStyle = 'rgba(210,255,225,.55)'; X.lineWidth = 2; X.beginPath(); X.moveTo(x - 10, y - 38); X.lineTo(x - 10, y - 6); X.stroke();
-    X.fillStyle = 'rgba(210,255,220,.6)'; for (let k = 0; k < 3; k++){ const t = (G.t * .6 + v.ph + k * .33) % 1; X.beginPath(); X.arc(x + 7 + Math.sin(t * 9 + k) * 2, y - 4 - t * 33, 1.5, 0, TAU); X.fill(); }
-    if (v.cr){ X.strokeStyle = 'rgba(240,255,245,.9)'; X.lineWidth = 1.5; X.beginPath(); X.moveTo(x + 4, y - 40); X.lineTo(x + 1, y - 31); X.lineTo(x + 6, y - 25); X.lineTo(x + 2, y - 17);
-      if (v.cr > 1){ X.moveTo(x - 13, y - 15); X.lineTo(x - 6, y - 11); X.lineTo(x - 9, y - 4); X.moveTo(x + 14, y - 32); X.lineTo(x + 8, y - 27); X.lineTo(x + 11, y - 21); } X.stroke(); }
-    X.fillStyle = '#56675f'; X.strokeStyle = C.INK; X.lineWidth = 3; X.beginPath(); X.ellipse(x, y - 42, 17, 6, 0, 0, TAU); X.fill(); X.stroke();
-    X.fillStyle = '#7d8f86'; X.beginPath(); X.ellipse(x, y - 43, 11, 3.2, 0, 0, TAU); X.fill();
-    X.fillStyle = ((G.t * 1.1 + v.ph) % 1) < .5 ? '#ff3b2f' : '#6a1a14'; X.lineWidth = 1.5; X.beginPath(); X.arc(x, y - 47, 3, 0, TAU); X.fill(); X.stroke();
+    vatAt(X, v, G.t);
     if (G.ping && G.ping.o === v) pingMark(x, y - 58); }
   if (G.ping && DRUMS.includes(G.ping.o)) pingMark(G.ping.o.x, G.ping.o.y - 34); }
+/* one vat (v: x, y, ph, hit, cr); also drawn in the prologue and on the scrap info card */
+function vatAt(c, v, t){ const x = v.x, y = v.y;
+    c.fillStyle = 'rgba(42,16,51,.3)'; c.beginPath(); c.ellipse(x + 7, y + 10, 22, 8, 0, 0, TAU); c.fill();
+    c.fillStyle = '#3a4a42'; c.strokeStyle = C.INK; c.lineWidth = 3; c.beginPath(); c.roundRect(x - 19, y - 3, 38, 11, 3); c.fill(); c.stroke();
+    const g = c.createLinearGradient(x - 15, 0, x + 15, 0); g.addColorStop(0, '#1f7a3a'); g.addColorStop(.35, v.hit > 0 ? '#c8ffd8' : '#3fbf62'); g.addColorStop(1, '#123d22');
+    c.fillStyle = g; c.beginPath(); c.roundRect(x - 15, y - 42, 30, 41, 4); c.fill(); c.stroke();
+    const b = Math.sin(t * 1.6 + v.ph) * 1.5; c.fillStyle = '#0b3016'; c.beginPath(); c.ellipse(x, y - 17 + b, 7, 9, 0, 0, TAU); c.fill(); c.beginPath(); c.ellipse(x, y - 28 + b, 5, 4.5, 0, 0, TAU); c.fill();
+    c.beginPath(); c.moveTo(x - 4, y - 31 + b); c.lineTo(x - 9, y - 37 + b); c.lineTo(x - 1.5, y - 30 + b); c.moveTo(x + 4, y - 31 + b); c.lineTo(x + 9, y - 37 + b); c.lineTo(x + 1.5, y - 30 + b); c.fill();
+    if (((t * .4 + v.ph) % 4) > .15){ c.fillStyle = '#c8ff5a'; c.fillRect(x - 3, y - 29 + b, 1.8, 1.8); c.fillRect(x + 1.4, y - 29 + b, 1.8, 1.8); }
+    c.strokeStyle = 'rgba(210,255,225,.55)'; c.lineWidth = 2; c.beginPath(); c.moveTo(x - 10, y - 38); c.lineTo(x - 10, y - 6); c.stroke();
+    c.fillStyle = 'rgba(210,255,220,.6)'; for (let k = 0; k < 3; k++){ const q = (t * .6 + v.ph + k * .33) % 1; c.beginPath(); c.arc(x + 7 + Math.sin(q * 9 + k) * 2, y - 4 - q * 33, 1.5, 0, TAU); c.fill(); }
+    if (v.cr){ c.strokeStyle = 'rgba(240,255,245,.9)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x + 4, y - 40); c.lineTo(x + 1, y - 31); c.lineTo(x + 6, y - 25); c.lineTo(x + 2, y - 17);
+      if (v.cr > 1){ c.moveTo(x - 13, y - 15); c.lineTo(x - 6, y - 11); c.lineTo(x - 9, y - 4); c.moveTo(x + 14, y - 32); c.lineTo(x + 8, y - 27); c.lineTo(x + 11, y - 21); } c.stroke(); }
+    c.fillStyle = '#56675f'; c.strokeStyle = C.INK; c.lineWidth = 3; c.beginPath(); c.ellipse(x, y - 42, 17, 6, 0, 0, TAU); c.fill(); c.stroke();
+    c.fillStyle = '#7d8f86'; c.beginPath(); c.ellipse(x, y - 43, 11, 3.2, 0, 0, TAU); c.fill();
+    c.fillStyle = ((t * 1.1 + v.ph) % 1) < .5 ? '#ff3b2f' : '#6a1a14'; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y - 47, 3, 0, TAU); c.fill(); c.stroke();
+}
 function pingMark(x, y){ const b = Math.sin(G.t * 6) * 3; X.fillStyle = '#e8c35a'; X.strokeStyle = C.INK; X.lineWidth = 2; X.beginPath(); X.moveTo(x - 7, y - 9 + b); X.lineTo(x + 7, y - 9 + b); X.lineTo(x, y + b); X.closePath(); X.fill(); X.stroke(); }
 function vatGlow(x0, y0, x1, y1, D){ const k = sstep(.3, .55, D); if (!VATS.length || k <= 0) return; X.save(); X.globalCompositeOperation = 'lighter';
   for (const v of VATS){ const x = v.x, y = v.y - 20; if (x < x0 - 80 || x > x1 + 80 || y < y0 - 80 || y > y1 + 80) continue; const g = X.createRadialGradient(x, y, 4, x, y, 62);
@@ -3835,14 +3862,15 @@ function drumFlames(x0, y0, x1, y1, D){ const k = sstep(.3, .55, D); if (!DRUMS.
     X.fillStyle = `rgba(255,236,150,${k})`; X.beginPath(); X.ellipse(x, y - 3, 3.5, 6 + f, 0, 0, TAU); X.fill(); }
   X.restore(); }
 /* scrap: a nut for 1, a gear for 5, a big gear for 20, with a glint now and then */
-function drawScrap(x0, y0, x1, y1){ X.lineWidth = 2; X.strokeStyle = C.INK;
-  for (const c of SCRAP){ const x = c.x, y = c.y; if (x < x0 - 20 || x > x1 + 20 || y < y0 - 20 || y > y1 + 20) continue;
-    if (c.v < 5){ X.fillStyle = '#ffd25a'; X.beginPath(); for (let k = 0; k < 6; k++){ const a = k * Math.PI / 3 + .3; X.lineTo(x + Math.cos(a) * 6.5, y + Math.sin(a) * 6.5); } X.closePath(); X.fill(); X.stroke();
-      X.fillStyle = C.INK; X.beginPath(); X.arc(x, y, 2.1, 0, TAU); X.fill(); }
-    else { const r = c.v >= 20 ? 13 : 9.5, a0 = c.t * .8 + c.ph; X.fillStyle = c.v >= 20 ? '#ffe07a' : '#ffc94a'; X.beginPath();
-      for (let k = 0; k < 16; k++){ const a = a0 + k * Math.PI / 8, rr2 = k % 2 ? r * .74 : r; X.lineTo(x + Math.cos(a) * rr2, y + Math.sin(a) * rr2); } X.closePath(); X.fill(); X.stroke();
-      X.fillStyle = C.INK; X.beginPath(); X.arc(x, y, r * .3, 0, TAU); X.fill(); }
-    if (((c.t * .7 + c.ph) % 2.2) < .18){ X.fillStyle = '#fff'; X.beginPath(); X.moveTo(x + 2, y - 9); X.lineTo(x + 3.2, y - 5.5); X.lineTo(x + 6.5, y - 4.5); X.lineTo(x + 3.2, y - 3.5); X.lineTo(x + 2, y); X.lineTo(x + .8, y - 3.5); X.lineTo(x - 2.5, y - 4.5); X.lineTo(x + .8, y - 5.5); X.closePath(); X.fill(); } } }
+function drawScrap(x0, y0, x1, y1){ for (const q of SCRAP){ if (q.x < x0 - 20 || q.x > x1 + 20 || q.y < y0 - 20 || q.y > y1 + 20) continue; scrapAt(X, q.x, q.y, q.v, q.t, q.ph); } }
+/* one piece of scrap: a nut for 1, a gear for 5, a big gear for 20, with a glint now and then */
+function scrapAt(c, x, y, v, t, ph){ c.lineWidth = 2; c.strokeStyle = C.INK;
+    if (v < 5){ c.fillStyle = '#ffd25a'; c.beginPath(); for (let k = 0; k < 6; k++){ const a = k * Math.PI / 3 + .3; c.lineTo(x + Math.cos(a) * 6.5, y + Math.sin(a) * 6.5); } c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = C.INK; c.beginPath(); c.arc(x, y, 2.1, 0, TAU); c.fill(); }
+    else { const r = v >= 20 ? 13 : 9.5, a0 = t * .8 + ph; c.fillStyle = v >= 20 ? '#ffe07a' : '#ffc94a'; c.beginPath();
+      for (let k = 0; k < 16; k++){ const a = a0 + k * Math.PI / 8, rr2 = k % 2 ? r * .74 : r; c.lineTo(x + Math.cos(a) * rr2, y + Math.sin(a) * rr2); } c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = C.INK; c.beginPath(); c.arc(x, y, r * .3, 0, TAU); c.fill(); }
+    if (((t * .7 + ph) % 2.2) < .18){ c.fillStyle = '#fff'; c.beginPath(); c.moveTo(x + 2, y - 9); c.lineTo(x + 3.2, y - 5.5); c.lineTo(x + 6.5, y - 4.5); c.lineTo(x + 3.2, y - 3.5); c.lineTo(x + 2, y); c.lineTo(x + .8, y - 3.5); c.lineTo(x - 2.5, y - 4.5); c.lineTo(x + .8, y - 5.5); c.closePath(); c.fill(); } }
 function drawGems(x0, y0, x1, y1, night){ const set = SPR.gem[night];
   for (let i = 0; i < GM.top; i++){ if (!GM.on[i]) continue; const x = GM.x[i], y = GM.y[i]; if (x < x0 - 20 || x > x1 + 20 || y < y0 - 20 || y > y1 + 20) continue;
     const s = set[GM.v[i] >= 20 ? 2 : GM.v[i] >= 5 ? 1 : 0]; X.drawImage(s.c, x - s.ax, y - s.ay, s.w, s.h); } }
@@ -4426,14 +4454,15 @@ function openHelp(back){ OPT_BACK = back; G.state = 'help';
     <h4>GET OUT</h4><p>At 15:00 a dropship lands nearby. Drive into its zone and hold on.</p>
     <h4>BETWEEN RUNS</h4><p>Scrap is rare. Spend it well. The rest you find out yourself.</p>
     </div>
-    <div class="row"><button class="btn on" id="h-back"><span>BACK <span class="key">ESC</span></span></button></div></div>`;
-  $('#h-back').onclick = closeSub; showScreen('help'); }
+    <div class="row">${back === 'hub' ? '<button class="btn" id="h-pro"><span>▶ PROLOGUE</span></button>' : ''}<button class="btn" id="h-scrap"><span>WHAT IS SCRAP?</span></button><button class="btn on" id="h-back"><span>BACK <span class="key">ESC</span></span></button></div></div>`;
+  $('#h-back').onclick = closeSub; $('#h-scrap').onclick = openScrapInfo; if ($('#h-pro')) $('#h-pro').onclick = () => openPrologue('help'); showScreen('help'); }
 function closeSub(){ if (OPT_BACK === 'pause'){ G.state = 'pause'; renderPause(); showScreen('pause'); } else openHub(); }
 
 /* ---- keys and pointer ---- */
 function onKey(e){
   const k = e.key.toLowerCase(); AU.init();
   if (BOOTUP){ if (!['shift', 'control', 'alt', 'meta', 'tab', 'capslock'].includes(k)){ e.preventDefault(); bootGo(); } return; }
+  if (!$('#scrapinfo').hidden){ if (k === 'escape' || k === 'enter' || k === ' '){ e.preventDefault(); closeScrapInfo(); } return; }
   if (k === 'f3'){ e.preventDefault(); OPT.fps = !OPT.fps; saveOpt(); return; }
   if (k === 'm' && !e.repeat && !(e.target && e.target.tagName === 'TEXTAREA')){ toggleMute(); return; }
   switch (G.state){
@@ -4443,6 +4472,7 @@ function onKey(e){
     case 'extract': if (k === 'enter' || k === ' ' || k === 'escape') skipCut(); break;
     case 'dev': if (k === 'escape') openOptions('hub'); break;
     case 'about': if (k === 'escape') openHub(); break;
+    case 'pro': if (k === 'escape') proEnd(); else if (k === 'enter' || k === ' ' || k === 'arrowright'){ e.preventDefault(); proNext(); } break;
     case 'end': if (k === 'escape' || k === 'enter' || k === ' ') endSkip(); break;
     case 'worlds': if (k === 'enter') openYard(); else if (k === 'escape') openHub(); else if (k === 'arrowright' || k === 'd') worldStep(1); else if (k === 'arrowleft' || k === 'a') worldStep(-1); break;
     case 'roadshop': if (k === 'enter') roadshopGo(); else if (k === 'escape') roadshopNo(); break;
@@ -4463,12 +4493,140 @@ CV.addEventListener('pointermove', e => { if (IN.joy !== e.pointerId) return; le
 const joyEnd = e => { if (IN.joy === e.pointerId){ IN.joy = null; IN.jx = IN.jy = 0; } };
 CV.addEventListener('pointerup', joyEnd); CV.addEventListener('pointercancel', joyEnd);
 /* ===== HUB: main menu, scrapyard, upgrades, unlocks, lineage, workshop ===== */
-const curs = () => `<button class="cur cur-s" title="Upgrades"><i>⚙</i> ${fmtNum(M.scrap)} SCRAP</button>${M.eggs || Object.values(M.prest).some(P => P.lv) ? `<span class="cur eg">${icon('egg', C.VIOL, 15)} ${M.eggs}</span>` : ''}`;
+const curs = () => `<button class="cur cur-s" title="Upgrades"><i>⚙</i> ${fmtNum(M.scrap)} SCRAP</button><button class="cur cur-q" title="What is scrap?" aria-label="What is scrap?">?</button>${M.eggs || Object.values(M.prest).some(P => P.lv) ? `<span class="cur eg">${icon('egg', C.VIOL, 15)} ${M.eggs}</span>` : ''}`;
 const backBtn = (id, to = 'MENU') => `<button class="btn on bk" id="${id}"><span>◀ ${to === 'MENU' ? 'BACK TO THE MENU' : to} <span class="key">ESC</span></span></button>`;
 let hubSel = 0;
 const HUBL = () => [['PLAY', WDEF[curWorld()].name, () => openWorlds()], ['UPGRADES', `${fmtNum(M.scrap)} ⚙`, () => openShop()], ['UNLOCKS', `${ACH.filter(a => M.ach[a.id]).length}/${ACH.length}`, () => openUnl()],
   ['LINEAGE', `${M.life} PILOT${M.life === 1 ? '' : 'S'}`, () => openLin()], ['WORKSHOP', M.unl.workshop ? `${workshopCredits()} CREDITS` : '🔒 GET EXTRACTED', () => openWs()], ['OPTIONS', 'SOUND · SAVE', () => openOptions('hub')], ['HOW TO PLAY', '', () => openHelp('hub')], ['ABOUT', 'WHO MADE THIS', () => openAbout()]];
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.cur-s'); if (b && HUBST.has(G.state) && G.state !== 'shop'){ AU.init(); AU.click(); openShop(); } });
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.cur-q')){ AU.init(); openScrapInfo(); return; } const b = e.target.closest && e.target.closest('.cur-s'); if (b && HUBST.has(G.state) && G.state !== 'shop'){ AU.init(); AU.click(); openShop(); } });
+/* ===== PROLOGUE: five short pages the first time the game starts (again from HOW TO PLAY), in the VATBORN story.
+   The art is drawn live on one canvas, with the game's own vats, drums, scrap, dropship, machines and the Spill ===== */
+const PROP = [
+  { art: 'ship', h: 'THE DARK BETWEEN', t: 'Between the stars drifts a ship the size of a city.\nNo captain. No crew. Only a number: Ω-7.' },
+  { art: 'vats', h: 'THE VATS', t: 'The ship grows what it needs. Orcs, bred in brine and lightning, ten thousand at a time.\nThe dead go back into the vats. Nothing is wasted.' },
+  { art: 'spill', h: 'THE SPILL', t: 'What the vats get wrong, the ship flushes onto the world below.\nIt does not die there. It crawls toward anything that moves.' },
+  { art: 'drop', h: 'THE DROP', t: 'So Ω-7 drops pilots into it, in machines bolted together from scrap.\nHold out until the dropship comes back. Most don’t.' },
+  { art: 'eye', h: 'THE OVERSEER', t: 'Something on the ship is watching. It wants to see who comes back.\nYou are next.' },
+];
+let PROS = null;   // { i, t0, n (letters shown), back, raf, spr, car }
+function openPrologue(back){ G.state = 'pro'; const el = $('#scr-pro');
+  el.innerHTML = `<div class="pro-in"><div class="pro-art"><canvas id="pro-c"></canvas></div><div class="pro-txt"><small id="pro-k"></small><h3 id="pro-h"></h3><p id="pro-t"></p></div>
+    <div class="pro-row"><button class="btn sm" id="pro-skip"><span>SKIP <span class="key">ESC</span></span></button><div class="pro-dots">${PROP.map(() => '<i></i>').join('')}</div><button class="btn on" id="pro-next"><span></span></button></div></div>`;
+  PROS = { i: -1, back, spr: null, car: null }; $('#pro-skip').onclick = e => { e.stopPropagation(); proEnd(); }; $('#pro-next').onclick = e => { e.stopPropagation(); proNext(); };
+  el.onclick = () => proNext(); document.querySelectorAll('.scr').forEach(q => q.hidden = q.id !== 'scr-pro'); proPage(0); const loop = () => { if (G.state !== 'pro' || !PROS) return; proDraw(); PROS.raf = requestAnimationFrame(loop); }; loop(); }
+function proPage(i){ const P = PROP[i]; PROS.i = i; PROS.t0 = performance.now(); PROS.n = 0;
+  $('#pro-k').textContent = `PROLOGUE · ${i + 1} / ${PROP.length}`; $('#pro-h').textContent = P.h; $('#pro-t').textContent = '';
+  $('#pro-next span').innerHTML = i === PROP.length - 1 ? 'TO THE MENU <span class="key">ENTER</span>' : 'NEXT <span class="key">ENTER</span>';
+  document.querySelectorAll('.pro-dots i').forEach((d, k) => d.classList.toggle('on', k <= i)); const a = $('.pro-art'); a.classList.remove('in'); void a.offsetWidth; a.classList.add('in');
+  if (P.art === 'eye') AU.ovWake(); else if (i) AU.click(); }
+/* tap or ENTER: the first one finishes the text, the next one turns the page */
+function proNext(){ if (!PROS) return; const P = PROP[PROS.i]; if (PROS.n < P.t.length){ PROS.n = P.t.length; $('#pro-t').textContent = P.t; return; }
+  if (PROS.i < PROP.length - 1) proPage(PROS.i + 1); else proEnd(); }
+function proEnd(){ if (!PROS) return; cancelAnimationFrame(PROS.raf); const back = PROS.back; PROS = null; M.pro = 1; saveMeta(); AU.click();
+  if (back === 'help') openHelp('hub'); else { openHub(); const h = $('#scr-hub .hub'); if (h){ h.classList.remove('hin'); void h.offsetWidth; h.classList.add('hin'); } } }
+function proDraw(){ const cv = $('#pro-c'); if (!cv) return; const r = cv.parentElement.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1), w = r.width, h = r.height; if (w < 10 || h < 10) return;
+  if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)){ cv.width = Math.round(w * d); cv.height = Math.round(h * d); PROS.spr = null; }
+  const t = (performance.now() - PROS.t0) / 1000, P = PROP[PROS.i], c = cv.getContext('2d');
+  const n = Math.min(P.t.length, Math.floor(t * 46)); if (n > PROS.n){ PROS.n = n; $('#pro-t').textContent = P.t.slice(0, n); }
+  c.setTransform(d, 0, 0, d, 0, 0); c.save(); PROART[P.art](c, w, h, t, d); c.restore();
+  const v = c.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .35, w / 2, h / 2, Math.max(w, h) * .75); v.addColorStop(0, 'rgba(5,2,10,0)'); v.addColorStop(1, 'rgba(5,2,10,.7)'); c.fillStyle = v; c.fillRect(0, 0, w, h); }
+function proStars(c, w, h, n, seed, t, hMax = 1){ const R = rng(seed); for (let k = 0; k < n; k++){ const x = R() * w, y = R() * h * hMax, a = .25 + .75 * R(), tw = .6 + .4 * Math.sin(t * (1 + R() * 2) + k);
+    c.fillStyle = `rgba(255,240,220,${a * tw})`; c.fillRect(x, y, R() < .12 ? 2 : 1.2, R() < .12 ? 2 : 1.2); } }
+/* the creatures for the Spill page, baked big once per size */
+function proSprites(d){ if (PROS.spr) return PROS.spr; const one = (ti, k, st) => { const T = ETYPE[ti], P = st ? strainP(DAYP[T.k], STRAIN[st], 0) : DAYP[T.k]; return bake(T.k, T.sc * k, P, 'n', d, 0, st ? STRAIN[st] : null); };
+  return PROS.spr = [one(0, 1.7), one(1, 1.7), one(0, 1.5), one(2, 1.7), one(1, 1.7, 1), one(6, 1.6), one(3, 1.5), one(0, 1.6, 2), one(5, 1.6), one(1, 1.6)]; }
+const PROART = {
+  ship(c, w, h, t){ const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#04020a'); g.addColorStop(1, '#160a24'); c.fillStyle = g; c.fillRect(0, 0, w, h); proStars(c, w, h, 160, 7, t);
+    const R = w * 1.6, px = w * .42, top = h * .74, py = top + R;   // the world below: a dusk-lit curve
+    c.save(); c.shadowColor = 'rgba(255,140,120,.75)'; c.shadowBlur = 45; c.fillStyle = '#1a0b26'; c.beginPath(); c.arc(px, py, R, 0, TAU); c.fill(); c.restore();
+    c.save(); c.beginPath(); c.arc(px, py, R, 0, TAU); c.clip(); const lg = c.createLinearGradient(0, top, 0, h); lg.addColorStop(0, '#c8587a'); lg.addColorStop(.3, '#5a2346'); lg.addColorStop(1, '#14081e'); c.fillStyle = lg; c.fillRect(0, top - 40, w, h - top + 50);
+    const sg = c.createRadialGradient(w * .86, top + h * .05, 4, w * .86, top + h * .05, w * .45); sg.addColorStop(0, 'rgba(255,200,130,.6)'); sg.addColorStop(1, 'rgba(255,200,130,0)'); c.fillStyle = sg; c.fillRect(0, top - 40, w, h - top + 50);
+    c.fillStyle = 'rgba(20,8,30,.35)'; for (const [a, b, rx] of [[.18, .1, .12], [.5, .06, .08], [.7, .16, .1]]){ c.beginPath(); c.ellipse(w * a, top + h * b, w * rx, h * .025, 0, 0, TAU); c.fill(); } c.restore();
+    c.strokeStyle = 'rgba(255,180,150,.75)'; c.lineWidth = 2; c.beginPath(); c.arc(px, py, R, Math.PI * 1.2, Math.PI * 1.8); c.stroke();
+    const s = Math.min(w / 700, h / 330), x = w * .5 + (t * 7 - 25) * s, y = h * .4 + Math.sin(t * .7) * 3 * s; c.save(); c.translate(x, y); c.scale(s, s); c.lineJoin = 'round';
+    const eg = c.createRadialGradient(-270, 0, 2, -270, 0, 80); eg.addColorStop(0, 'rgba(224,77,255,.85)'); eg.addColorStop(1, 'rgba(224,77,255,0)'); c.fillStyle = eg; c.fillRect(-360, -80, 180, 160);
+    const hull = [[-262, -22], [-210, -30], [-150, -30], [-130, -46], [-40, -46], [-24, -30], [150, -30], [230, -14], [268, 0], [230, 14], [150, 26], [60, 26], [40, 40], [-120, 40], [-140, 26], [-210, 26], [-262, 20]];
+    c.fillStyle = '#1d1528'; c.strokeStyle = '#06030a'; c.lineWidth = 2.5;
+    for (const [tx, th, tw] of [[-100, 36, 16], [-74, 22, 10], [80, 26, 14], [122, 16, 8], [-200, 14, 20]]){ c.beginPath(); c.rect(tx, -30 - th + (tx === -100 || tx === -74 ? -16 : 0), tw, th); c.fill(); c.stroke(); }
+    c.beginPath(); hull.forEach(([a, b], k) => k ? c.lineTo(a, b) : c.moveTo(a, b)); c.closePath(); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(-92, -82); c.lineTo(-92, -100); c.moveTo(129, -46); c.lineTo(129, -62); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.05)'; c.lineWidth = 1; c.beginPath(); for (let k = -236; k < 226; k += 22){ c.moveTo(k, -28); c.lineTo(k, 24); } c.stroke();
+    c.strokeStyle = 'rgba(255,150,110,.6)'; c.lineWidth = 2; c.beginPath(); hull.slice(9).concat([[-262, 20]]).forEach(([a, b], k) => k ? c.lineTo(a, b) : c.moveTo(a, b)); c.stroke();
+    for (let k = 0; k < 42; k++){ if (Math.sin(k * 12.99 + Math.floor(t * .6 + k * .37) * 3.1) < -.25) continue; c.fillStyle = k % 7 ? '#ffb347' : '#fff0c0'; c.fillRect(-232 + k * 10.6, -21 + (k % 3) * 9, 3, 2); }
+    for (let k = 0; k < 9; k++){ c.fillStyle = `rgba(110,255,150,${.55 + .45 * Math.sin(t * 2 + k)})`; c.beginPath(); c.arc(-110 + k * 17, 33, 3.2, 0, TAU); c.fill(); }
+    c.fillStyle = (t * 1.1 % 1) < .5 ? '#ff3b6a' : '#5a1022'; c.beginPath(); c.arc(205, -3, 3.2, 0, TAU); c.fill(); c.restore();
+    c.fillStyle = 'rgba(255,240,220,.5)'; c.font = `700 ${Math.max(10, 12 * s)}px ${FM}`; c.textAlign = 'center'; c.fillText('Ω-7', x + 205 * s, y - 40 * s); },
+  vats(c, w, h, t){ const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#020608'); g.addColorStop(1, '#0c1c17'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    c.strokeStyle = 'rgba(94,255,200,.08)'; c.lineWidth = 1; c.beginPath(); for (let k = -12; k <= 12; k++){ c.moveTo(w / 2 + k * w * .02, h * .42); c.lineTo(w / 2 + k * w * .16, h); } for (let k = 0; k < 7; k++){ const y = h * .42 + (h * .58) * (k / 6) ** 1.7; c.moveTo(0, y); c.lineTo(w, y); } c.stroke();
+    const S = h / 300, flash = (t % 3.7) < .1 || ((t + .2) % 3.7) < .05;
+    c.fillStyle = 'rgba(110,255,150,.5)'; for (let k = 0; k < 60; k++){ const x = (k + .5) / 60 * w, y = h * .41 + Math.sin(k) * 2; c.fillRect(x - 1, y - 3, 2, 3); }
+    [[.55, .5, 14, .55], [.85, .66, 9, .35], [1.3, .86, 6, .1], [2, 1.08, 4, 0]].forEach(([k, yy, n, fog], row) => { const sc = k * S, y = h * yy;
+      for (let q = 0; q < n; q++){ const x = w / 2 + (q - (n - 1) / 2) * (w * 1.08 / n) + (row % 2) * w * .03, v = { x: 0, y: 0, ph: q * 1.7 + row, hit: flash && (q + row) % 3 === 0 ? 1 : 0, cr: 0 };
+        c.save(); c.globalCompositeOperation = 'lighter'; const gl = c.createRadialGradient(x, y - 22 * sc, 2, x, y - 22 * sc, 50 * sc); gl.addColorStop(0, 'rgba(110,255,150,.3)'); gl.addColorStop(1, 'rgba(60,200,100,0)'); c.fillStyle = gl; c.fillRect(x - 50 * sc, y - 72 * sc, 100 * sc, 100 * sc); c.restore();
+        c.save(); c.translate(x, y); c.scale(sc, sc); vatAt(c, v, t); c.restore(); }
+      if (fog){ c.fillStyle = `rgba(2,8,10,${fog})`; c.fillRect(0, 0, w, h); } });
+    if (flash){ c.fillStyle = 'rgba(210,255,230,.12)'; c.fillRect(0, 0, w, h); c.strokeStyle = '#e8fff0'; c.lineWidth = 2; c.beginPath(); let x = w * (.3 + .4 * ((Math.floor(t / 3.7) * .37) % 1)), y = 0; c.moveTo(x, y); while (y < h * .5){ y += h * .06; x += (Math.sin(y * 7.1 + t) * .5) * 30; c.lineTo(x, y); } c.stroke(); } },
+  spill(c, w, h, t, d){ const hz = h * .58, g = c.createLinearGradient(0, 0, 0, hz); g.addColorStop(0, '#1c0a2e'); g.addColorStop(.55, '#7a2a55'); g.addColorStop(1, '#ff9a5a'); c.fillStyle = g; c.fillRect(0, 0, w, hz);
+    proStars(c, w, h, 50, 3, t, .25); const sx = w * .72, sr = h * .1; c.save(); c.shadowColor = '#ffb070'; c.shadowBlur = 40; c.fillStyle = '#ffd27a'; c.beginPath(); c.arc(sx, hz - sr * .15, sr, Math.PI, TAU); c.fill(); c.restore();
+    c.fillStyle = '#5a2346'; c.beginPath(); c.moveTo(0, hz); for (const [a, b] of [[.05, .9], [.12, .82], [.2, .84], [.26, .94], [.48, .96], [.55, .8], [.6, .78], [.66, .9], [.86, .93], [.9, .85], [.97, .86], [1, .93]]) c.lineTo(w * a, hz * b); c.lineTo(w, hz); c.closePath(); c.fill();
+    const gg = c.createLinearGradient(0, hz, 0, h); gg.addColorStop(0, '#c46448'); gg.addColorStop(1, '#4a1a36'); c.fillStyle = gg; c.fillRect(0, hz, w, h - hz);
+    const px = w * .16, py = h * .3, pw = Math.max(18, w * .035);   // the outflow pipe from the sky, the Spill pouring from it
+    c.strokeStyle = '#06030a'; c.lineWidth = pw + 6; c.lineCap = 'butt'; c.beginPath(); c.moveTo(-20, -20); c.quadraticCurveTo(px - w * .06, py * .3, px, py); c.stroke(); c.strokeStyle = '#3a3044'; c.lineWidth = pw; c.stroke();
+    c.fillStyle = '#2a2232'; c.strokeStyle = '#06030a'; c.lineWidth = 3; c.beginPath(); c.roundRect(px - pw * .85, py - 4, pw * 1.7, 12, 3); c.fill(); c.stroke();
+    const fy = h * .8, sw = pw * .55, fl = c.createLinearGradient(px - sw, 0, px + sw, 0); fl.addColorStop(0, '#3fae3a'); fl.addColorStop(.4, '#b8ff7a'); fl.addColorStop(1, '#2a7a2a'); c.fillStyle = fl; c.fillRect(px - sw / 2, py + 8, sw, fy - py - 8);
+    c.fillStyle = 'rgba(230,255,170,.75)'; for (let k = 0; k < 6; k++){ const yy = py + 8 + ((t * 120 + k * 47) % (fy - py - 8)); c.fillRect(px - sw * .2, yy, sw * .25, 7); }
+    c.fillStyle = '#4fae3a'; c.strokeStyle = '#1a3a14'; c.lineWidth = 2; c.beginPath(); c.ellipse(px, fy, w * .09 + Math.sin(t * 3) * 3, h * .035, 0, 0, TAU); c.fill(); c.stroke();
+    const spr = proSprites(d), n = spr.length, span = w * 1.05;
+    for (let k = 0; k < n; k++){ const s = spr[(k * 7) % n], f = ((t * 18 + k * span / n) % span) / span, x = px + w * .06 + f * (w - px), y = h * (.74 + (k % 3) * .075), bob = Math.abs(Math.sin(t * 6 + k)) * 3;
+      c.globalAlpha = Math.min(1, f * 6, (1 - f) * 6); c.drawImage(s.c, x - s.ax, y - s.ay - bob, s.w, s.h); } c.globalAlpha = 1;
+    c.fillStyle = 'rgba(255,154,90,.12)'; c.fillRect(0, hz - 2, w, 4); },
+  drop(c, w, h, t){ const g = c.createRadialGradient(w * .5, h * .55, 10, w * .5, h * .55, Math.max(w, h) * .7); g.addColorStop(0, '#6a4048'); g.addColorStop(1, '#1a0c20'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    const R = rng(11); c.fillStyle = 'rgba(20,8,24,.25)'; for (let k = 0; k < 140; k++) c.fillRect(R() * w, R() * h, 2 + R() * 3, 1.5);
+    const S = Math.min(w / 720, h / 340), mx = w * .42, my = h * .6;
+    c.save(); c.globalCompositeOperation = 'lighter'; const hl = c.createLinearGradient(mx, 0, mx + 340 * S, 0); hl.addColorStop(0, 'rgba(255,236,190,.45)'); hl.addColorStop(1, 'rgba(255,236,190,0)'); c.fillStyle = hl;
+    c.beginPath(); c.moveTo(mx + 40 * S, my - 14 * S); c.lineTo(mx + 360 * S, my - 120 * S); c.lineTo(mx + 360 * S, my + 120 * S); c.lineTo(mx + 40 * S, my + 14 * S); c.closePath(); c.fill(); c.restore();
+    c.save(); c.translate(mx + 210 * S, my + 60 * S); c.scale(S * 1.4, S * 1.4); scrapAt(c, 0, 0, 1, t, 0); scrapAt(c, 26, -14, 5, t, 1.3); c.restore();
+    c.save(); c.translate(w * .16, h * .76); c.scale(S * 1.5, S * 1.5); drumAt(c, 0, 0, 0, t); c.restore();
+    { const x = w * .16, y = h * .76 - 30 * S * 1.5, f = Math.sin(t * 13); c.save(); c.globalCompositeOperation = 'lighter'; const fg = c.createRadialGradient(x, y, 2, x, y, 70 * S); fg.addColorStop(0, 'rgba(255,190,90,.6)'); fg.addColorStop(1, 'rgba(255,120,40,0)'); c.fillStyle = fg; c.fillRect(x - 70 * S, y - 70 * S, 140 * S, 140 * S);
+      c.fillStyle = 'rgba(255,130,50,.9)'; c.beginPath(); c.ellipse(x, y - 6 * S, (8 + f) * S, (14 + f * 2) * S, 0, 0, TAU); c.fill(); c.restore(); }
+    if (!PROS.car){ const v = genVehicle(424242, 'orc', 1, { ch: 'buggy' }), cv = document.createElement('canvas'); cv.style.cssText = 'position:fixed;left:-9999px;top:0;width:280px;height:180px'; document.body.appendChild(cv);
+      try { drawVehicleCard(cv, v, { mods: previewMods(v).mods }); } catch (e) {} cv.remove(); PROS.car = cv; }
+    const cw = 230 * S; c.drawImage(PROS.car, mx - cw / 2, my - cw * 180 / 280 / 2, cw, cw * 180 / 280);
+    const R2 = rng(5); for (let k = 0; k < 26; k++){ const a = R2() * TAU, rd = (.55 + R2() * .4) * Math.max(w, h) * .5 - t * 4 * S, ex = w * .5 + Math.cos(a) * rd * 1.2, ey = h * .55 + Math.sin(a) * rd * .7;
+      if (ex > mx + 30 * S && Math.abs(ey - my) < (ex - mx) * .35) continue; if (((t * .5 + k * .37) % 3) < .12) continue; c.fillStyle = k % 4 ? '#ffe36a' : '#ff5a3a'; c.fillRect(ex - 4, ey, 2.6, 2.2); c.fillRect(ex + 2, ey, 2.6, 2.2); }
+    const alt = clamp(.15 + t * .09, 0, 1), sh = 1 - alt * .35; drawShip(c, mx - 150 * S - t * 6 * S, my - 95 * S - t * 9 * S, S * .9 * sh, alt * .5 * Math.min(1, S * 1.3), t, -.55, true); },
+  eye(c, w, h, t){ c.fillStyle = '#07030d'; c.fillRect(0, 0, w, h); const x = w / 2, y = h * .47, R = Math.min(w * .2, h * .3), o = sstep(.5, 2.6, t) * (((t % 5.3) > 5.1) ? .1 : 1);
+    c.save(); c.globalCompositeOperation = 'lighter'; const gl = c.createRadialGradient(x, y, R * .2, x, y, R * 3); gl.addColorStop(0, `rgba(224,77,255,${.35 * (.3 + o)})`); gl.addColorStop(1, 'rgba(224,77,255,0)'); c.fillStyle = gl; c.fillRect(0, 0, w, h); c.restore();
+    c.lineCap = 'round'; for (let k = 0; k < 7; k++){ const bx = x + (k - 3) * R * .32, wv = Math.sin(t * 1.3 + k * 1.7); c.strokeStyle = '#06030a'; c.lineWidth = R * .2; c.beginPath(); c.moveTo(bx, y + R * .5);
+      c.bezierCurveTo(bx + wv * R * .4, y + R * 1.1, bx - wv * R * .5, y + R * 1.6, bx + wv * R * .3 + (k - 3) * R * .15, h + 10); c.stroke(); c.strokeStyle = k % 2 ? '#b06ad0' : '#8a4ab0'; c.lineWidth = R * .14; c.stroke(); }
+    c.fillStyle = '#4a2060'; c.strokeStyle = '#06030a'; c.lineWidth = 4; c.beginPath(); c.ellipse(x, y, R * 1.25, R * .95, 0, 0, TAU); c.fill(); c.stroke();
+    if (o > .02){ const lid = R * .82 * o; c.save(); c.beginPath(); c.moveTo(x - R * 1.05, y); c.quadraticCurveTo(x, y - lid * 1.6, x + R * 1.05, y); c.quadraticCurveTo(x, y + lid * 1.6, x - R * 1.05, y); c.closePath(); c.clip();
+      c.fillStyle = '#f4e2c6'; c.fillRect(x - R * 1.2, y - R, R * 2.4, R * 2); c.strokeStyle = 'rgba(220,60,90,.55)'; c.lineWidth = 1.4; const V = rng(9); c.beginPath(); for (let k = 0; k < 14; k++){ const a = V() * TAU; let vx = x + Math.cos(a) * R * 1.1, vy = y + Math.sin(a) * R * .8; c.moveTo(vx, vy); for (let q = 0; q < 3; q++){ vx += (x - vx) * .25 + (V() - .5) * 10; vy += (y - vy) * .25 + (V() - .5) * 10; c.lineTo(vx, vy); } } c.stroke();
+      const look = t < 6 ? [Math.sin(t * .9) * .45, Math.sin(t * 1.4) * .15] : [0, 0], ix = x + look[0] * R * .5, iy = y + look[1] * R * .3, ir = R * .42, ig = c.createRadialGradient(ix, iy, ir * .2, ix, iy, ir);
+      ig.addColorStop(0, '#ff9ad8'); ig.addColorStop(.6, '#ff4fb0'); ig.addColorStop(1, '#7a3a9a'); c.fillStyle = ig; c.beginPath(); c.arc(ix, iy, ir, 0, TAU); c.fill();
+      const pr = ir * (t > 6 ? .62 + .08 * Math.sin(t * 3) : .42); c.fillStyle = '#1d0a24'; c.beginPath(); c.ellipse(ix, iy, pr * .55, pr, 0, 0, TAU); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath(); c.arc(ix - ir * .35, iy - ir * .38, ir * .14, 0, TAU); c.fill(); c.restore();
+      c.strokeStyle = '#06030a'; c.lineWidth = 5; c.beginPath(); c.moveTo(x - R * 1.05, y); c.quadraticCurveTo(x, y - lid * 1.6, x + R * 1.05, y); c.quadraticCurveTo(x, y + lid * 1.6, x - R * 1.05, y); c.stroke(); }
+    else { c.strokeStyle = '#06030a'; c.lineWidth = 5; c.beginPath(); c.moveTo(x - R * 1.05, y); c.lineTo(x + R * 1.05, y); c.stroke(); } },
+};
+/* ===== SCRAP INFO: what scrap is, how you get it and where it lies. The ? next to every scrap counter opens it, and it shows once by itself after the first run ===== */
+function openScrapInfo(){ const el = $('#scrapinfo'); if (!el) return; M.tipScrap = 1; saveMeta();
+  const rows = [['nut', 'THE HORDE', 'Now and then a kill drops a bolt. Big ones more often, elites always.'], ['drum', 'OIL DRUMS', 'Ram them. At dusk they start to burn, so you see them from afar.'],
+    ['vat', 'GLASS VATS', 'Shoot them or run them over. Every crack spills some.'], ['crate', 'CRATES', 'Every crate’s slot machine pays out scrap.'],
+    ['boss', 'COLOSSI', 'A whole pile when one falls.'], ['ship', 'THE DROPSHIP', 'Reach it and it pays you extra.']];
+  el.innerHTML = `<div class="pan sipan" role="dialog" aria-label="Scrap"><h2 class="ttl grad">SCRAP</h2><p class="si-lead">The one currency. Every bit you pick up is <b>yours to keep, even if you die.</b> Spend it on UPGRADES in the menu.</p>
+    <div class="sec">WHERE TO FIND IT</div><div class="si-g">${rows.map(([k, a, b]) => `<div class="si"><canvas data-k="${k}"></canvas><div><h4>${a}</h4><p>${b}</p></div></div>`).join('')}</div>
+    <p class="si-foot">Drive over scrap to pick it up. A <b>Scrap Magnet</b> pulls it in from further away, the <b>Scrap Finder</b> points to drums and vats, and later worlds pay more.</p>
+    <div class="row"><button class="btn on" id="si-ok"><span>GOT IT <span class="key">ESC</span></span></button></div></div>`;
+  el.hidden = false; el.onclick = e => { if (e.target === el) closeScrapInfo(); }; $('#si-ok').onclick = closeScrapInfo; AU.click();
+  el.querySelectorAll('canvas').forEach(cv => { const d = Math.min(2, devicePixelRatio || 1), s = 56; cv.width = s * d; cv.height = s * d; const c = cv.getContext('2d'); c.scale(d, d); const k = cv.dataset.k;
+    if (k === 'nut'){ c.translate(28, 28); c.scale(1.45, 1.45); scrapAt(c, -7, 5, 1, 0, 9); scrapAt(c, 6, -4, 5, .3, 9); }
+    else if (k === 'drum'){ c.translate(28, 40); c.scale(1.1, 1.1); drumAt(c, 0, 0, 9, 0); c.fillStyle = 'rgba(255,130,50,.9)'; c.beginPath(); c.ellipse(0, -26, 5, 8, 0, 0, TAU); c.fill(); c.fillStyle = 'rgba(255,236,150,1)'; c.beginPath(); c.ellipse(0, -24, 2.6, 4.5, 0, 0, TAU); c.fill(); }
+    else if (k === 'vat'){ c.translate(28, 44); c.scale(.82, .82); vatAt(c, { x: 0, y: 0, ph: 0, hit: 0, cr: 1 }, 0); }
+    else if (k === 'crate' && SPR.crate){ const q = SPR.crate.supply, f = 50 / Math.max(q.w, q.h); c.drawImage(q.c, 28 - q.ax * f, 32 - q.ay * f, q.w * f, q.h * f); }
+    else if (k === 'boss' && SPR.day[4]){ const q = SPR.day[4].n, f = 52 / Math.max(q.w, q.h); c.drawImage(q.c, 28 - q.w * f / 2, 54 - q.h * f, q.w * f, q.h * f); scrapAt(c, 44, 46, 20, 0, 9); }
+    else if (k === 'ship'){ drawShip(c, 28, 30, .22, 0, 0, -.5, false); } }); }
+function closeScrapInfo(){ const el = $('#scrapinfo'); if (!el || el.hidden) return false; el.hidden = true; el.innerHTML = ''; AU.click(); return true; }
 /* the start screen, as in VATBORN: a short boot log while the fonts load, then one tap. That tap is what lets the browser play sound,
    so the menu music starts right away instead of on the first button pressed. Automated test browsers skip it (unless ?boot) */
 let BOOTUP = false, BOOTGO = false;
@@ -4496,9 +4654,11 @@ function bootGo(sound = true){ if (!BOOTUP) return; const el = $('#boot');
   if (!sound){ BOOTUP = false; el.hidden = true; return; } if (BOOTGO) return; BOOTGO = true;
   AU.init(); const c = AU.ctx; (c && c.state !== 'running' ? c.resume() : Promise.resolve()).catch(() => {}).then(() => { AU.boot(); AU.thump(); });
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; if (!calm) el.classList.add('go');
-  setTimeout(() => { el.classList.add('off'); const h = $('#scr-hub .hub'); if (h && G.state === 'hub'){ h.classList.remove('hin'); void h.offsetWidth; h.classList.add('hin'); } }, calm ? 0 : 480);
-  setTimeout(() => { if (BOOTGO){ BOOTUP = false; el.hidden = true; } }, calm ? 520 : 1000); }
-function openHub(){ G.pwB = 0; G.tow = null; AU.muffle(20000, .5); G.state = 'hub'; hudShow(false); AU.setIntensity(0); warn(false); document.body.classList.remove('night'); renderHub(); showScreen('hub'); }
+  setTimeout(() => { el.classList.add('off'); if (!M.pro && G.state === 'hub') openPrologue('first'); const h = $('#scr-hub .hub'); if (h && G.state === 'hub'){ h.classList.remove('hin'); void h.offsetWidth; h.classList.add('hin'); } }, calm ? 0 : 480);
+  setTimeout(() => { if (BOOTGO){ BOOTUP = false; el.hidden = true; tipCheck(); } }, calm ? 520 : 1000); }
+/* the scrap info shows once by itself, in the menu after the first run */
+function tipCheck(){ if (M.tipScrap || !M.pro || M.runs < 1 || BOOTUP || G.state !== 'hub') return; setTimeout(() => { if (!M.tipScrap && !BOOTUP && G.state === 'hub' && $('#scrapinfo').hidden) openScrapInfo(); }, 700); }
+function openHub(){ G.pwB = 0; G.tow = null; AU.muffle(20000, .5); G.state = 'hub'; hudShow(false); AU.setIntensity(0); warn(false); document.body.classList.remove('night'); renderHub(); showScreen('hub'); tipCheck(); }
 function renderHub(){
   const L = HUBL(), next = ACH.find(a => !M.ach[a.id]);
   $('#scr-hub').innerHTML = `<div class="hub"><div class="hub-curs"><button class="cur hub-snd" id="hub-snd"></button>${curs()}</div><h1 class="logo grad">HORDEFALL</h1><br><div class="tag">MACHINES VS. THE SPILL · PROTOTYPE v${VERSION}</div>
@@ -4574,7 +4734,7 @@ function startVet(j){ const vt = M.vets[j]; if (!vt) return; AU.init(); AU.click
   newRun({ veh: vt.v, pilot: vt.p, kit: kitFor(vt.v), preset: presetFor(vt.v.ch), heat: vt.heat, vet: j, vetRuns: vt.runs }); }
 
 /* ---- upgrades ---- */
-function openShop(){ G.state = 'shop'; renderShop(); showScreen('shop'); }
+function openShop(){ G.state = 'shop'; renderShop(); showScreen('shop'); if (!M.tipScrap) openScrapInfo(); }
 function renderShop(){
   const el = $('#scr-shop'), pips = (l, n) => `<div class="pips">${Array.from({ length: n }, (_, i) => `<i class="${i < l ? 'f' : ''}"></i>`).join('')}</div>`;
   const needName = u => { const a = ACH.find(x => x.unl.includes(u)); return a ? a.name : u; };
