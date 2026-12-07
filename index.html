@@ -3418,14 +3418,15 @@ const END_TXT = ['Finally, I’m at peace…', '…or am I?', '…will you miss 
 const CRED_NAMES = ['Mr Komodowaran', 'Herr Sandokan', 'Drenog der Orcschamane', 'Mit Liebe von der Hexemeisterin Tifly', 'Endlos Teile??', 'Vielleicht sieht das ja auch der Chief?', 'Beinhold Relz', 'Banger-T', 'Beton',
   'Rainbow Trader 307', 'Die Härte', 'El-Dat', 'Terminator', 'Biwak Enjoyer', 'Künstler aus der Regenstadt', 'Iraq Lobster', 'Dessen Name nicht Willi ist', 'Borat Enjoyer', 'Benja', 'Der Bär', 'Der mit nur einem N', 'Fibizam',
   'persian assasin of love', 'Gentzlich Unbekannt', 'Selaniels', 'Jakob the bold', 'Emma the wise', 'abichs', 'The polish art tradesman', 'the swabian dog whisperer', 'the blue centurios',
-  'Bambarea, Bambarea', 'Chirp, Chirp'];
+  'Bambarea, Bambarea', 'Chirp, Chirp', 'Teebeidl', 'Der Onkel', 'Das Ghetto', 'Bank am Fluss', 'RPP'];
 const CRED_PAWS = [['Head of Security', 'Jack the terminator cat'], ['Most Valuable Player', 'Bobka the Dog MVP'], ['Snow Patrol', 'Belka the white dog']];
 const CRED_MEM = ['never forget Longhaxada', 'never forget the siberian policeofficer'];
 const CRED_JOBS = ['Lead Vat Inspector', 'Chief Scrap Officer', 'Head of Horde Relations', 'Senior Mud Physicist', 'Night Shift Lamp Holder', 'Director of Explosions', 'Junior Tentacle Wrangler', 'Overseer Eye Doctor',
   'Principal Bug Breeder', 'Tow Crate Insurance', 'Brine Sommelier', 'Wheel Reinvention Department', 'Ogre Footwear Designer', 'Goblin Rights Activist', 'Hover Skirt Tailor', 'Acid Puddle Quality Assurance', 'Chief Morale Officer',
   'Minister of Sludge', 'Professional Respect Payer', 'Ammo Belt Fashion Advisor', 'Rock Placement Artist', 'Wormhole Navigator', 'Railgun Safety Inspector', 'Seedship Janitor', 'Tesla Coil Hairdresser', 'Emotional Support Orc',
   'Catering (Mostly Brine)', 'Head of Darkness', 'Power Grid Accountant', 'Beach Scout', 'Slot Machine Mechanic', 'Kia Ora Ambassador',
-  'Head of Melancholy', 'Lineage Archivist', 'Wormhole Lifeguard', 'Crate Spin Technician', 'Chief Vibe Officer'];
+  'Head of Melancholy', 'Lineage Archivist', 'Wormhole Lifeguard', 'Crate Spin Technician', 'Chief Vibe Officer',
+  'Keg Fuse Lighter', 'Blade Wheel Sharpener', 'Safe Spot Bricklayer'];
 let EN = null;
 function openEnding(){ if (G.state === 'end') return; G.state = 'end'; G.ending = true; M.ending = (M.ending || 0) + 1; hudShow(false); warn(false);
   const sh = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }, jobs = sh(CRED_JOBS), names = sh(CRED_NAMES);
