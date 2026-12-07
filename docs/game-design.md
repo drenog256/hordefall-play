@@ -1,6 +1,6 @@
 # HORDEFALL: game design notes
 
-State of version 0.9.0. These notes describe what the game does and why. The exact numbers live in `index.html`; the names in `code` point to them.
+State of version 0.10.0. These notes describe what the game does and why. The exact numbers live in `index.html`; the names in `code` point to them.
 
 ## The feel we are after
 
@@ -13,7 +13,7 @@ Early Vampire Survivors, on wheels. You start squishy and do not know what to do
 - **Vat colossi** arrive at 04:00, 08:00 and 12:00 (`COLOSSI`). Each drops a hoard crate, scrap and, half the time, a Brood Egg (always from 11:30 on). On the seedship the Overseer wakes at 10:00 instead of the third colossus.
 - **Extraction.** At 15:00 a dropship lands nearby. Drive into its zone and hold on to be lifted out. A survivor can then stay in service (veteran star, higher rank, more heat) or retire (heirloom trait for the next scrapyard roll, prestige for the race).
 - **The end** (`riftUpdate`, `openEnding`, `drawBeach`): no dropship comes to the seedship. When the Overseer dies there, a rift tears open where it fell. It swallows the horde, pulls the machine in (no damage from then on) and drops the pilot on a beach somewhere no one has been: green headland with tree ferns and a pohutukawa, snowy alps, a sea stack, a turquoise bay at golden hour. A few lines fade in, then the credits roll slowly (the crew get random job titles each time), then the results show AT PEACE. Hidden achievement AT PEACE (+2 Brood Eggs).
-- **After a run** the results lead back to the hub (ENTER); the scrapyard is a second button (Y).
+- **After a run** the results lead back to the menu (ENTER); the scrapyard is a second button (Y). Every menu screen has a big BACK TO THE MENU button, and the scrap counter opens the upgrades.
 - **Death** ends the pilot. The pilot joins the lineage either way. The machine explodes and burns out in slow motion (`startDeath`, `dieUpdate`), the music sinks under a low-pass filter, and the results fade in after about 3 s. Under a quarter hull the music muffles and a heartbeat plays (`lowHpUpdate`).
 
 ## Worlds (`WORLDS`, `WDEF`)
@@ -37,8 +37,10 @@ Every world has the same run: 15 minutes, dusk at 06:00, night at 09:00, colossi
   - **Obstacles:** trees keep a gap a machine fits through, and a few are mossy rocks and fallen logs. Ogres smash trees, logs and planters like rocks.
   - **At night,** firefly swarms drift about and light up the ground around them.
 - **Seedship Ω-7** (`shipBlock`, `shipChunk`, `drawShipChunk`):
-  - **Blocks** on the city's corridor grid: a landing bay around the start, breeding vats (some broken, leaking acid), pillar halls, cargo bays with containers (now and then a garage), machinery, reactors ringed by pillars, and windows: glass floor over stars and now and then a planet.
-  - **At night,** red emergency lamps sit on the corners (some dead, some flickering), the vats glow green and the reactors pulse cyan.
+  - **Corridors** (`drawShipHalls`, `shipLeds`) on the city's grid, drawn as a ship: bulkhead walls with pipes and flanges, hazard trim (`hazPat`), steel deck plates, grated junctions with a turning vent fan and blast-door rails, and cyan guide lights running down the middle (they glow in the blackout).
+  - **Blocks:** a landing bay around the start, breeding vats in rows joined by feed pipes (some broken, leaking acid), pillar halls, cargo bays with containers (now and then a garage), machinery, reactors ringed by pillars, windows (glass floor over stars and now and then a planet), **cryo pods** with sleepers (some empty, some broken), **spore gardens** with glowing beds, and **flesh** decks with growths, some with an eye.
+  - **The Spill creeps** (`creep`, `drawCreep`): soft blobs with veins and breathing pustules on the floor, around broken vats and pods, everywhere on flesh decks, and more often farther from the start. Floor only, nothing to hit.
+  - **At night,** red emergency lamps sit on the corners (some dead, some flickering), the vats and spore beds glow green, the pods and reactors cyan, the growths and pustules pink.
   - **The Overseer** (`spawnOverseer`, `ovUpdate`, `drawOverseer`) wakes at 10:00 (`G.ovAt`). Health 3,400 × 0.6 × `G.hpMul` (about 21k at 10:00). It hovers on an orbit about 265 px from you and ignores walls. Attacks, picked at random without repeating:
     - gaze beam: a dashed warning line, then a sweeping beam, two beams in the last third
     - tentacle slams: 4 to 8 marked circles, the first on where you are going
@@ -70,6 +72,8 @@ Every world has the same run: 15 minutes, dusk at 06:00, night at 09:00, colossi
   - **Online and offline:** parts go online in the order they were bolted on. One that does not fit stays offline and says what it lacks (`fitWhy`: "needs 5 MW, 1 free"). The garage shows both bars, with the held part as a preview (red if it will not fit), and a FITTING list where every part can be switched offline by hand to free its share. Switching a part back on puts it last in line, so it never knocks another part off. Every starting machine fits its kit.
 - **Starter weapons** (`STARTW`, `kitFor`): each race has a pool, each yard offer rolls one weapon from the unlocked ones, and the kit around it depends on the race.
 - **Tow crate** (`G.tow`, `TOWD`, `towUpdate`): spare parts ride in a crate on a rope behind the machine, packed on a small grid. It has HP, enemies and shots wear it down, and when it breaks the parts are lost. Its load adds weight and costs up to 30% acceleration. Dropping it in the garage gives XP. The TOW CRATE upgrade grows it from 2×2 (50 HP) to 4×3 (150 HP); the last level is a trunk inside the machine.
+- **Crates are slot machines** (`renderCrate`, `slotStart`, `slotPay`): three reels spin through unlocked parts and stop one by one (0.95 s, then every 0.4 s) on the offered parts; then the scrap window lands. Tap or any key stops them at once and pays the same.
+  - **Scrap tiers** (`CTIER`, `CBAG`, `crateScrap`): a shuffle bag of 20 kept in the save (`M.cbag`): 11 SCRAP, 5 NICE, 3 BIG, 1 JACKPOT. Elite crates pay at least NICE, hoards at least BIG. Multiplied by `scrapMul`.
 - **Fusions** (`EVO`): two weapons at level 8, both powered and side by side, can fuse. The next supply crate then offers it 65% of the time (always after a miss) with an animation. Acid Mines, Arc Cannon, Napalm Pod and Tremor Ram. Fused parts glow and get a star in the HUD.
 - **Looks.** In the game and on the scrapyard cards, parts are drawn as hardware on mounts: plates whose rim stands proud of the hull, gun heads that turn toward their target (turret, rail, tesla, rocket pod, searchlight), a plow blade and flamer nozzle past the nose, a mine hatch at the tail, engines with exhaust pipes that smoke under throttle. The hull has chamfered corners, a bevel lit from the top left, panel seams, wheel arches or track skirts or leg joints, tail lights and a rear bumper, and a grille when the nose is bare. The garage keeps the plain coloured tiles so the grid stays readable.
 
@@ -136,7 +140,7 @@ Scrap works like gold in Vampire Survivors: you see it drop, you pick it up, and
 | Bloat, troll | 7% chance of a bolt |
 | Elite | 6 |
 | Colossus | 15, plus its hoard crate |
-| Supply / elite / hoard crate | 2 / 5 / 12 when opened |
+| Supply / elite / hoard crate | the slot machine: SCRAP 3, NICE 6, BIG 12, JACKPOT 30 (×0.85 to 1.2) |
 | Oil drum (ram it) | one pickup: bolt 50 : gear 10 : big gear 1 |
 | Vat (shoot or ram it) | a bolt per crack (two cracks), then one pickup: bolt 40 : gear 14 : big gear 1 |
 | Extraction | 50 from the dropship |
@@ -153,10 +157,11 @@ Scrap works like gold in Vampire Survivors: you see it drop, you pick it up, and
   - **XP:** each run gives the race you drove seconds ÷ 6, +40 for extraction and +15 per colossus, ×1.5 on ULTRA. Retiring a pilot adds 80 + 40 per veteran star.
   - **Cost:** a level needs 300 / 700 / 1,200 / 1,800 / 2,500 XP, 250 / 600 / 1,100 / 1,800 / 2,700 scrap and 1 / 1 / 2 / 2 / 3 Brood Eggs.
   - **Odds:** the scrapyard ranks shift from 60 / 30 / 10 / 0 / 0 % (Junk to Legendary) at level 0 to 20 / 45 / 27 / 6.5 / 1.5 % at level 5.
+  - **Fair dice** (`fairPick`, `M.ydice`): each rank gains credit at its odds every roll, the roll is weighted by the credit owed and the winner pays 1 back. Same long-run odds as plain dice, much shorter droughts (base odds: longest wait for Rare about 19 yards instead of about 90; longest Junk streak 5 instead of 19).
 - **Achievements** unlock parts, weapons, ammo belts, radar, rerolls, banish, the workshop and the next world. Seven are hidden (`hid`) and show as ??? until earned.
-- **Developer menu** (`DEV`, `DEVA`), at the bottom of the Options opened from the hub: scrap, eggs, unlocks, maxed upgrades, god mode, a start time and an XP multiplier, plus run cheats in the pause menu. It changes the save.
+- **Developer menu** (`DEV`, `DEVA`), at the bottom of the Options opened from the menu: scrap, eggs, unlocks, maxed upgrades, god mode, a start time and an XP multiplier, plus run cheats in the pause menu. It changes the save.
 - **Workshop:** pre-load non-weapon parts per chassis with credits.
-- **Veterans and lineage:** every pilot is recorded. Survivors can be taken out again as veterans. A tap on a pilot in the lineage opens their profile (portrait, machine, world, time, kills, cause, a short epitaph). Fallen pilots have a quiet "press to pay respect" (or F): a candle stays by their name, and the first time unlocks the hidden LEST WE FORGET (+500 scrap).
+- **Veterans and lineage:** every pilot is recorded. Survivors can be taken out again as veterans. A tap on a pilot in the lineage opens their profile (portrait, the machine drawn with its parts as it was at the end (`carRec`), world, time, kills, cause, a short epitaph). Fallen pilots have a quiet "press to pay respect" (or F): a candle stays by their name, and the first time unlocks the hidden LEST WE FORGET (+500 scrap).
 - **Gone in 0.5:** Vat Marks. Old saves get 30 scrap per mark, and the two mark perks became scrap upgrades.
 
 ## Look and text
@@ -170,7 +175,7 @@ Scrap works like gold in Vampire Survivors: you see it drop, you pick it up, and
 
 ## Sound
 
-- **Music** (`TH`): original and made in code, in minor keys. A theme for the menus, one per world, a night version of each, one for the Overseer and a slow, bittersweet one for the beach at the end (with the surf rising and falling). Each has its tempo, four chords, a drum pattern and a lead line generated from its chords (`mkLead`). Themes change on a bar line.
+- **Music** (`TH`): original and made in code, in minor keys. A theme for the menus, one per world, a night version of each, one for the Overseer and a slow, bittersweet one for the beach at the end (with the surf rising and falling). Each has its tempo, four chords, a drum pattern and a lead line generated from its chords (`mkLead`). Since 0.10 the world themes are slower (wastes 94, city 98, forest 82, ship 112 bpm), Aeolian without the bright dominant chords, with half-time drums (patterns 8 and 9) and a choir by day; the boss theme is unchanged. Themes change on a bar line.
 - **Under the music:** wind, city rumble, leaves or the ship's hum, and at night a siren, crickets or alarms.
 - **Sounds** for every new enemy and every Overseer move. When the hull breaks the music sinks under a low-pass filter.
 

@@ -49,6 +49,8 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .prest .pxp{width:120px;height:8px;background:rgba(255,255,255,.14);transform:skewX(-20deg)}.prest .pxp u{display:block;height:100%;background:var(--sun)}
 .prest .odds{display:flex;width:150px;height:8px;transform:skewX(-20deg);outline:2px solid var(--ink)}.prest .odds i{display:block;height:100%}
 .cur i{font-style:normal;color:var(--sun)}
+.cur-s{font-size:13px;padding:4px 10px;cursor:pointer;color:var(--cream);border-width:2px}.cur-s:hover{background:rgba(255,179,71,.22)}
+.btn.bk{min-height:46px;padding:0 22px;font-size:15px}.hdr .btn.bk{align-self:center}
 </style></head><body>
 <canvas id="game"></canvas>
 <style>
@@ -166,6 +168,24 @@ body.night #h-clock b{background:linear-gradient(180deg,#fff,var(--mint));-webki
 .ttl{font:italic clamp(36px,6vw,72px)/1 var(--fa);text-align:center;margin:0;filter:drop-shadow(3px 3px 0 var(--ink))}
 .sub{text-align:center;margin:10px 0 0;font:700 12px var(--fm);letter-spacing:.14em;color:var(--amber)}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:22px 0 16px}
+.pan.slotm{position:relative;border:3px solid var(--amber);border-image:none;box-shadow:0 0 0 5px #1d0b2a,0 0 0 8px var(--rose),10px 12px 0 8px rgba(29,11,42,.55)}
+.pan.slotm.elite{border-color:var(--teal,#3fb8b0)}.pan.slotm.boss{border-color:#a070e8}
+.bulbs{display:flex;justify-content:space-between;margin:-4px 2px 10px}.bulbs i{width:9px;height:9px;border-radius:50%;background:#ffe36a;box-shadow:0 0 9px #ffb347;animation:bulb .9s steps(1) infinite}
+.bulbs i:nth-child(2n){animation-delay:.45s}.slotm.elite .bulbs i{background:#9ff8ff;box-shadow:0 0 9px #3fb8b0}.slotm.boss .bulbs i{background:#e0b8ff;box-shadow:0 0 9px #a070e8}
+@keyframes bulb{50%{background:#4a2a20;box-shadow:none}}
+.jack{display:flex;align-items:baseline;justify-content:center;gap:14px;margin:12px auto 0;padding:6px 18px;border:2px solid rgba(255,179,71,.6);background:#12061c;width:max-content;min-width:250px;transform:skewX(-8deg)}
+.jack .jl{font:700 11px var(--fm);letter-spacing:.2em;color:#c9b48a}.jack .jn{font:italic 22px var(--fa);color:var(--cream);min-width:96px}
+.jack.spin .jn{color:#8a7a6a}.jack.t1 .jn,.jack.t1 .jl{color:#ffe36a}.jack.t2{border-color:#ffb347}.jack.t2 .jn,.jack.t2 .jl{color:#ffb347}
+.jack.t3{border-color:#ff5a7a;animation:jp .26s steps(1) 8}.jack.t3 .jn,.jack.t3 .jl{color:#ff5a7a}@keyframes jp{50%{background:#5a1030}}
+.card .rw{position:relative;height:var(--rh,92px);overflow:hidden;margin:2px 0 4px}.card .rw canvas{height:100%;margin:0}
+.card .strip{position:absolute;left:0;right:0;top:0;filter:blur(.5px)}.card .strip img{display:block;width:100%;height:var(--rh,92px);object-fit:contain}
+.card:not(.spin) .strip{display:none}.card.spin{pointer-events:none}.card.spin .rw canvas{opacity:0}
+.card h3,.card .tg,.card p,.card .fl{transition:opacity .3s}.card.spin h3,.card.spin .tg,.card.spin p,.card.spin .fl{opacity:0}
+.card.hit{animation:hit .5s ease-out}@keyframes hit{0%{box-shadow:0 0 0 4px #fff4e0,0 0 34px var(--c,#ffb347);transform:scale(1.05)}100%{box-shadow:none;transform:none}}
+.cr-row{position:relative}.cr-row.spin .btn{visibility:hidden}.cr-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;margin:0}
+.card .rw{background:linear-gradient(180deg,#07020c,#1d0b2a 26%,#1d0b2a 74%,#07020c);border:1px solid rgba(255,244,224,.1)}
+.card.spin .rw::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,2,12,.9),transparent 32%,transparent 68%,rgba(7,2,12,.9));pointer-events:none}
+.card.spin .rw::before{content:'';position:absolute;left:6px;right:6px;top:50%;height:2px;margin-top:-1px;background:rgba(255,90,122,.55);z-index:1}
 .card{position:relative;text-align:left;border:2px solid var(--c,var(--amber));background:rgba(29,11,42,.9);padding:16px 16px 18px;min-height:210px;display:flex;flex-direction:column;gap:8px;transition:transform .12s,box-shadow .12s}
 .card:hover,.card:focus-visible{transform:translateY(-4px);box-shadow:6px 6px 0 var(--c,var(--amber))}
 .card .k{position:absolute;right:10px;top:10px}
@@ -180,7 +200,7 @@ body.night #h-clock b{background:linear-gradient(180deg,#fff,var(--mint));-webki
 .card.ban{outline:3px dashed var(--rd);outline-offset:3px}
 .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;align-items:center}
 .hint{font-size:12px;opacity:.75;text-align:center;margin-top:12px}
-@media (max-width:760px){.cards{grid-template-columns:minmax(0,1fr);gap:10px;margin:14px 0}.card{min-height:0;padding:12px}.card .ic{width:42px;height:42px}.card canvas{height:64px}}
+@media (max-width:760px){.cards{grid-template-columns:minmax(0,1fr);gap:10px;margin:14px 0}.card{min-height:0;padding:12px;--rh:64px}.card .ic{width:42px;height:42px}.card canvas{height:64px}}
 /* garage */
 .bd{display:grid;grid-template-columns:250px minmax(0,1fr) 250px;gap:16px;align-items:start;margin-top:14px}
 .bd-box{border:2px solid rgba(255,179,71,.7);padding:12px 14px;background:rgba(29,11,42,.85)}
@@ -348,7 +368,9 @@ body.touch .bd-tools{display:flex}
 .prof{display:flex;gap:22px;align-items:flex-start;border:2px solid rgba(255,244,224,.2);background:rgba(42,16,51,.9);padding:18px;max-width:640px}
 .prof img{width:132px;height:159px;image-rendering:pixelated;flex:none}.prof.fell img{filter:grayscale(.85)}
 .prof b{font:italic 22px var(--fa);display:block;margin-bottom:6px}.prof small{display:block;font:600 12px var(--fm);opacity:.9;margin:3px 0}
-.prof .epi{font:italic 15px var(--fa);opacity:.8;margin:12px 0}
+.prof .epi{font:italic 15px var(--fa);opacity:.8;margin:12px 0}.prof>div{flex:1;min-width:0}
+.lp-car{margin:4px 0 12px;border:2px solid rgba(255,244,224,.14);background:rgba(18,6,28,.5);padding:6px 8px 4px;max-width:380px}.lp-car canvas{display:block;width:100%;height:170px}
+.lp-car small{opacity:.75!important;letter-spacing:.08em}.prof.fell .lp-car canvas{filter:grayscale(.55) brightness(.82) sepia(.25)}
 .resp{margin-top:6px;background:none;border:1px dashed rgba(255,244,224,.25);color:rgba(255,244,224,.55);font:600 11px var(--fm);letter-spacing:.06em;padding:8px 10px;cursor:pointer}
 .resp:hover{color:var(--cream);border-color:rgba(255,244,224,.6)}.resp.lit{border-style:solid;border-color:#ffb347;color:#ffd27a;cursor:default;box-shadow:0 0 18px rgba(255,179,71,.25)}
 @media (max-width:560px){.prof{flex-direction:column;align-items:center;text-align:center}}
@@ -371,7 +393,7 @@ body.touch .bd-tools{display:flex}
 'use strict';
 {
 /* ===== CORE: constants, palette, helpers, shuffle bags, options, input ===== */
-const VERSION = '0.9.0';
+const VERSION = '0.10.0';
 /* Sunset Wasteland by day, Glowmarsh by night. INK is the outline colour of everything drawn. */
 const C = { INK: '#2a1033', SAND: '#f2b66e', DUNE: '#d97a5c', SUN: '#ffe36a', ROSE: '#ff4f6d', AMBER: '#ffb347', TEAL: '#1fd1c1', ORNG: '#ff8a3d', CREAM: '#fff4e0',
   MINT: '#5effc8', VIOL: '#b48cff', FIRE: '#e6ff7a', ACID: '#86f05a', RD: '#ff3b3b', STEEL: '#9aa0a6', NIGHT: '#04131a', PINK: '#ff9ad8' };
@@ -934,12 +956,20 @@ function buildSprites(R){
     g.addColorStop(0, 'rgba(134,240,90,.75)'); g.addColorStop(.62, 'rgba(134,240,90,.5)'); g.addColorStop(1, 'rgba(134,240,90,0)'); c.fillStyle = g; c.beginPath(); c.arc(S / 2, S / 2, S / 2, 0, TAU); c.fill();
     c.fillStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.ellipse(S * .38, S * .4, S * .12, S * .04, -.3, 0, TAU); c.fill(); SPR.puddle = cv; }
   // crates: supply (amber), elite (teal), boss (violet)
-  SPR.crate = {}; for (const [kind, col] of [['supply', C.AMBER], ['elite', C.TEAL], ['boss', C.VIOL]]){ const w = 52, cv = mkCanvas(w * R, w * R), c = cv.getContext('2d'); c.scale(R, R); c.translate(w / 2, w / 2 + 4);
-    c.fillStyle = 'rgba(42,16,51,.35)'; c.beginPath(); c.ellipse(5, 15, 20, 6, 0, 0, TAU); c.fill();
-    c.fillStyle = col; c.strokeStyle = C.INK; c.lineWidth = 2.5; c.beginPath(); c.roundRect(-16, -14, 32, 28, 4); c.fill(); c.stroke();
-    c.save(); c.beginPath(); c.rect(-16, -14, 32, 8); c.clip(); c.fillStyle = C.INK; for (let i = -30; i < 30; i += 8){ c.beginPath(); c.moveTo(i, -14); c.lineTo(i + 4, -14); c.lineTo(i + 12, -6); c.lineTo(i + 8, -6); c.fill(); } c.restore();
-    c.strokeStyle = C.INK; c.lineWidth = 2; c.strokeRect(-16, -14, 32, 8); c.fillStyle = C.CREAM; c.font = `15px ${FA}`; c.textAlign = 'center'; c.fillText(kind === 'boss' ? '★' : '?', 0, 10);
-    SPR.crate[kind] = { c: cv, ax: w / 2, ay: w / 2 + 4, w, h: w }; }
+  SPR.crate = {}; for (const [kind, lid, body, seam] of [['supply', '#e0a440', '#9a6428', '#fff1b0'], ['elite', '#3fb8b0', '#1d6a6a', '#b8fbff'], ['boss', '#a070e8', '#5a3290', '#ffe36a']]){ const w = 64, cv = mkCanvas(w * R, w * R), c = cv.getContext('2d'); c.scale(R, R); c.translate(w / 2, w / 2 + 6);
+    c.lineJoin = 'round'; c.fillStyle = 'rgba(42,16,51,.38)'; c.beginPath(); c.ellipse(5, 18, 25, 7, 0, 0, TAU); c.fill();
+    c.fillStyle = body; c.strokeStyle = C.INK; c.lineWidth = 2.5; c.beginPath(); c.roundRect(-20, -7, 40, 23, 3); c.fill(); c.stroke();
+    c.strokeStyle = 'rgba(20,8,24,.35)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-18, 2); c.lineTo(18, 2); c.moveTo(-18, 9); c.lineTo(18, 9); c.stroke();
+    c.fillStyle = seam; c.fillRect(-19, -8, 38, 3);
+    c.fillStyle = lid; c.strokeStyle = C.INK; c.lineWidth = 2.5; c.beginPath(); c.roundRect(-22, -24, 44, 17, 4); c.fill(); c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.28)'; c.fillRect(-19, -22, 38, 3); c.fillStyle = 'rgba(20,8,24,.18)'; c.fillRect(-19, -13, 38, 4);
+    c.fillStyle = '#2a2230'; for (const sx of [-14, 10]){ c.fillRect(sx, -24, 4, 17); c.fillRect(sx, -5, 4, 21); } c.fillStyle = '#8a8f9c'; for (const sx of [-14, 10]) c.fillRect(sx - 1, -9, 6, 4);
+    c.fillStyle = '#6a7080'; c.strokeStyle = C.INK; c.lineWidth = 1.5; for (const [bx, by] of [[-23, -25], [17, -25], [-21, 10], [15, 10]]){ c.fillRect(bx, by, 6, 6); c.strokeRect(bx, by, 6, 6); }
+    c.fillStyle = '#d8dce4'; c.strokeStyle = C.INK; c.lineWidth = 2; c.beginPath(); c.roundRect(-6, -10, 12, 13, 2); c.fill(); c.stroke(); c.fillStyle = kind === 'boss' ? '#a070e8' : kind === 'elite' ? '#1d6a6a' : '#9a6428';
+    c.font = `9px ${FA}`; c.textAlign = 'center'; c.fillText(kind === 'boss' ? '★' : '⚙', 0, 0);
+    c.fillStyle = 'rgba(20,8,24,.45)'; c.font = `7px ${FA}`; c.fillText(kind === 'boss' ? 'HOARD' : kind === 'elite' ? 'ELITE' : 'Ω-7', 0, -15);
+    c.strokeStyle = C.INK; c.lineWidth = 1.5; c.beginPath(); c.moveTo(16, -24); c.lineTo(16, -31); c.stroke();
+    SPR.crate[kind] = { c: cv, ax: w / 2, ay: w / 2 + 6, w, h: w, seam }; }
   // soft biome tints, laid over the sand by day
   SPR.tint = {}; for (const [b, col] of [['salt', '255,246,235,.62'], ['canyon', '190,70,55,.42'], ['scrap', '70,45,60,.32'], ['glade', '255,226,140,.32'], ['deep', '10,46,36,.4'], ['bog', '70,120,100,.3']]){ const S = 128, cv = mkCanvas(S, S), c = cv.getContext('2d'), g = c.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
     g.addColorStop(0, `rgba(${col})`); g.addColorStop(.55, `rgba(${col})`.replace(/,[\d.]+\)$/, m => ',' + (parseFloat(m.slice(1)) * .7) + ')')); g.addColorStop(1, `rgba(${col.replace(/,[\d.]+$/, ',0')})`); c.fillStyle = g; c.fillRect(0, 0, S, S); SPR.tint[b] = cv; }
@@ -1149,21 +1179,22 @@ const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 let S16 = 60 / 112 / 4;
 const TH = {
   menu: { bpm: 72, ch: [[47, [61, 62, 66, 69]], [43, [59, 62, 66, 71]], [40, [59, 62, 66, 67]], [42, [61, 64, 66, 67]]], dr: 0, arp: 2, vox: 1, drone: 1, lead: 7, amb: [300, .03, 0] },
-  wastes: { bpm: 112, ch: [[38, [57, 60, 64, 65]], [46, [58, 62, 65, 69]], [43, [58, 62, 65, 67]], [45, [57, 62, 64, 70]]], dr: 1, arp: 1, lead: 11, amb: [420, .045, 0] },
-  wastesN: { bpm: 112, ch: [[38, [57, 60, 62, 65]], [39, [58, 62, 63, 67]], [43, [58, 62, 65, 67]], [45, [57, 61, 64, 70]]], dr: 2, arp: 2, drone: 1, vox: 1, lead: 12, amb: [380, .05, 0] },
-  city: { bpm: 118, ch: [[37, [56, 59, 63, 64]], [45, [57, 61, 63, 64]], [42, [57, 61, 64, 68]], [44, [56, 60, 63, 66]]], dr: 3, arp: 1, lead: 21, amb: [170, .06, 0] },
-  cityN: { bpm: 118, ch: [[37, [56, 59, 61, 64]], [38, [57, 61, 62, 66]], [42, [57, 61, 64, 68]], [44, [56, 60, 62, 66]]], dr: 2, arp: 2, drone: 1, vox: 1, lead: 22, amb: [150, .07, 0], fx: 'siren' },
-  forest: { bpm: 96, ch: [[40, [59, 62, 66, 67]], [36, [59, 60, 64, 67]], [38, [57, 59, 62, 66]], [47, [57, 62, 66, 69]]], dr: 4, arp: 1, lead: 31, amb: [1600, .014, 0] },
-  forestN: { bpm: 96, ch: [[40, [59, 62, 64, 67]], [41, [57, 60, 64, 65]], [40, [59, 62, 66, 67]], [47, [57, 60, 63, 66]]], dr: 5, arp: 2, drone: 1, vox: 1, lead: 32, amb: [1400, .012, 0], fx: 'crickets' },
-  ship: { bpm: 126, ch: [[41, [56, 60, 65, 67]], [37, [56, 60, 61, 65]], [46, [58, 61, 65, 68]], [48, [58, 61, 64, 67]]], dr: 6, arp: 1, acid: 1, lead: 41, amb: [110, .07, .035], fx: 'alarm' },
-  shipN: { bpm: 126, ch: [[41, [56, 60, 63, 65]], [42, [58, 61, 65, 66]], [41, [56, 60, 63, 67]], [40, [58, 61, 64, 67]]], dr: 6, arp: 2, acid: 1, drone: 1, vox: 1, lead: 42, amb: [100, .08, .04], fx: 'alarm' },
+  wastes: { bpm: 94, ch: [[38, [57, 60, 64, 65]], [46, [58, 62, 65, 69]], [43, [58, 62, 65, 67]], [45, [57, 60, 64, 67]]], dr: 8, arp: 1, vox: 1, lead: 13, amb: [420, .045, 0] },
+  wastesN: { bpm: 94, ch: [[38, [57, 60, 62, 65]], [34, [58, 62, 65, 67]], [43, [58, 62, 65, 67]], [45, [57, 60, 64, 67]]], dr: 2, arp: 2, drone: 1, vox: 1, lead: 12, amb: [380, .05, 0] },
+  city: { bpm: 98, ch: [[37, [56, 59, 63, 64]], [45, [57, 61, 63, 64]], [42, [57, 61, 64, 68]], [44, [56, 59, 63, 66]]], dr: 9, arp: 1, vox: 1, lead: 23, amb: [170, .06, 0] },
+  cityN: { bpm: 98, ch: [[37, [56, 59, 61, 64]], [33, [57, 61, 64, 68]], [42, [57, 61, 64, 68]], [44, [56, 59, 62, 66]]], dr: 2, arp: 2, drone: 1, vox: 1, lead: 22, amb: [150, .07, 0], fx: 'siren' },
+  forest: { bpm: 82, ch: [[40, [59, 62, 66, 67]], [36, [59, 60, 64, 67]], [38, [57, 59, 62, 66]], [47, [57, 62, 66, 69]]], dr: 4, arp: 1, vox: 1, lead: 33, amb: [1600, .014, 0] },
+  forestN: { bpm: 82, ch: [[40, [59, 62, 64, 67]], [36, [59, 60, 64, 67]], [40, [59, 62, 66, 67]], [47, [57, 62, 64, 66]]], dr: 5, arp: 2, drone: 1, vox: 1, lead: 32, amb: [1400, .012, 0], fx: 'crickets' },
+  ship: { bpm: 112, ch: [[41, [56, 60, 65, 67]], [37, [56, 60, 61, 65]], [46, [58, 61, 65, 68]], [48, [58, 60, 63, 67]]], dr: 6, arp: 1, acid: 1, vox: 1, lead: 43, amb: [110, .07, .035], fx: 'alarm' },
+  shipN: { bpm: 112, ch: [[41, [56, 60, 63, 65]], [37, [56, 60, 61, 65]], [41, [56, 60, 63, 67]], [43, [58, 62, 63, 67]]], dr: 6, arp: 2, acid: 1, drone: 1, vox: 1, lead: 42, amb: [100, .08, .04], fx: 'alarm' },
   peace: { bpm: 54, ch: [[41, [57, 60, 64, 69]], [45, [59, 60, 64, 67]], [38, [57, 60, 62, 65]], [40, [56, 59, 62, 64]]], dr: 0, arp: 2, vox: 1, drone: 1, lead: 61, amb: [520, .05, 0] },
   boss: { bpm: 138, ch: [[41, [56, 60, 63, 65]], [42, [58, 61, 65, 66]], [44, [56, 59, 63, 68]], [40, [58, 61, 64, 67]]], dr: 7, arp: 1, acid: 2, drone: 1, vox: 1, lead: 51, amb: [100, .08, .05] },
 };
 /* drum patterns: k kick, s snare, g ghost, t tom, m metal hit, h hats (1 eighths, 2 sixteenths) */
 const DR = [null, { k: [0, 7, 10], s: [4, 12], g: [9, 15], h: 1 }, { k: [0, 11], s: [8], g: [], h: 0, t: [14] }, { k: [0, 6, 10], s: [4, 12], g: [14], h: 2 },
   { k: [0, 8], s: [], g: [], h: 0, t: [3, 6, 10, 12, 15] }, { k: [0], s: [], g: [], h: 0, t: [6, 14] }, { k: [0, 4, 8, 12], s: [4, 12], g: [], h: 1, m: [2, 10] },
-  { k: [0, 3, 4, 8, 11, 12], s: [4, 12], g: [7, 15], h: 2, m: [2, 6, 10, 14] }];
+  { k: [0, 3, 4, 8, 11, 12], s: [4, 12], g: [7, 15], h: 2, m: [2, 6, 10, 14] },
+  { k: [0, 10], s: [8], g: [15], h: 1 }, { k: [0, 7, 10], s: [8], g: [11, 14], h: 1 }];   /* 8, 9: half time, for the sadder world themes */
 const ARP_GATE = [1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1];
 const ARP_IDX = [0, 2, 1, 3, 4, 3, 2, 5, 0, 3, 1, 4, 5, 4, 2, 3];
 const BASS = { 0: 0, 3: 0, 6: 12, 8: 0, 11: 0, 14: 12 };
@@ -1336,6 +1367,8 @@ const AU = {
   splash(){ if (this.ok('splash', .3)) this.noiseHit(this.ctx.currentTime, 'lowpass', 1200, .7, .35, .3, this.sfx); },
   crash(){ if (this.ok('crash', .25)){ this.tone('square', 130, 45, .18, .16); this.noiseHit(this.ctx.currentTime, 'lowpass', 900, .6, .3, .22, this.sfx); } },
   click(){ if (this.ok('click', .03)) this.tone('square', 2200, 1800, .02, .04); },
+  reel(){ if (this.ctx && this.ok('reel', .05)) this.tone('square', 1500, 1250, .014, .018); },
+  reelStop(i){ if (!this.ctx) return; this.tone('triangle', 330 + i * 110, 200 + i * 60, .1, .09); this.tone('square', 2600, 2100, .02, .03); },
   /* the new horde and the Overseer */
   spit(){ if (!this.ok('spit', .12)) return; this.noiseHit(this.ctx.currentTime, 'bandpass', 900, 2, .16, .16, this.sfx); this.tone('sine', 320, 110, .14, .07); },
   ezap(){ if (this.ok('ezap', .1)) this.tone('square', 1300, 320, .1, .025); },
@@ -1963,14 +1996,27 @@ function cityChunk(o, cx, cy, R){ const wx0 = cx * CHUNK, wy0 = cy * CHUNK, { ad
   for (const [lx, ly] of [[L - 9, T - 9], [Rr + 9, T - 9], [L - 9, B + 9], [Rr + 9, B + 9]]) if (bio === 'plaza' || R() < .5) o.lamps.push([lx - wx0, ly - wy0, bio === 'plaza' ? 1 : R() < .45 ? 0 : R() < .7 ? 1 : 2, R() * TAU]); }
 /* Seedship Ω-7: vat decks on a corridor grid. A landing bay at the start, rows of breeding vats, pillar halls, cargo bays, machinery, a reactor, and glass floors over open space */
 function shipBlock(cx, cy){ if (cx >= -1 && cx <= 0 && cy >= -1 && cy <= 0) return 'bay'; const a = vnoise(cx / 5, cy / 5, 61), v = rng((cx * 92837111) ^ (cy * 689287499) ^ 0x5b1)();
-  if (a > .62) return v < .45 ? 'vats' : v < .75 ? 'reactor' : 'machine';
-  return v < .22 ? 'vats' : v < .4 ? 'hall' : v < .58 ? 'cargo' : v < .74 ? 'machine' : v < .86 ? 'window' : 'vats'; }
+  if (a > .62) return v < .34 ? 'vats' : v < .56 ? 'reactor' : v < .8 ? 'flesh' : 'machine';
+  if (v > .9 && Math.hypot(cx, cy) > 6) return 'flesh';
+  return v < .15 ? 'vats' : v < .27 ? 'hall' : v < .4 ? 'cargo' : v < .5 ? 'machine' : v < .6 ? 'window' : v < .74 ? 'pods' : v < .87 ? 'garden' : 'flesh'; }
 function shipChunk(o, cx, cy, R){ const wx0 = cx * CHUNK, wy0 = cy * CHUNK, { add, box } = obsAdder(o, cx, cy), bio = o.bio, SW = 16;
   const L = wx0 + stW(cx) + SW, T = wy0 + stW(cy) + SW, Rr = wx0 + CHUNK - stW(cx + 1) - SW, B = wy0 + CHUNK - stW(cy + 1) - SW; o.blk = [L - wx0, T - wy0, Rr - wx0, B - wy0];
-  const far = (x, y, r) => Math.hypot(x, y) > 440 + r, near = (x, y, r, gap) => o.obs.some(q => Math.hypot(q.x - x, q.y - y) < q.rad + r + gap);
+  const far = (x, y, r) => Math.hypot(x, y) > 440 + r, near = (x, y, r, gap) => o.obs.some(q => Math.hypot(q.x - x, q.y - y) < q.rad + r + gap); o.creep = []; o.tubes = [];
+  // the Spill growing over the deck: a soft blob, veins and pustules that breathe (floor only, nothing to hit)
+  const creep = (x, y, r) => { const pts = []; for (let k = 0; k < 11; k++){ const a = k / 11 * TAU, q = r * (.7 + R() * .45); pts.push([Math.cos(a) * q, Math.sin(a) * q * .78]); }
+    o.creep.push([x - wx0, y - wy0, r, pts, Array.from({ length: 2 + Math.floor(R() * 3) }, () => [(R() - .5) * r * .9, (R() - .5) * r * .55, 3 + R() * 5, R() * TAU]), Array.from({ length: 4 }, () => { const a = R() * TAU; return [Math.cos(a) * r * .9, Math.sin(a) * r * .7, (R() - .5) * r * .6]; })]); };
   const cargo = (x, y, vert) => { const hw = vert ? 22 + R() * 6 : 46 + R() * 22, hh = vert ? 46 + R() * 22 : 22 + R() * 6; if (!far(x, y, Math.max(hw, hh)) || near(x, y, Math.max(hw, hh), 40)) return; box('cargo', x, y, hw, hh, { v: Math.floor(R() * 4), bb: [-hw - 2, -hh - 20, hw + 10, hh + 10] }); };
-  if (bio === 'vats'){ for (let x = L + 46; x < Rr - 30; x += 104) for (let y = T + 52; y < B - 20; y += 112){ if (!far(x, y, 30) || R() < .22) continue; const br = R() < .16;
-      add('vat', x, y, [[0, 0, 21]], { v: br ? 1 : 0, ph: R() * TAU, bb: [-30, -66, 32, 28] }); if (br && R() < .8) o.pools.push([x - wx0 + 10, y - wy0 + 36, 30 + R() * 16, Array.from({ length: 8 }, (_, k) => [Math.cos(k / 8 * TAU) * 34, Math.sin(k / 8 * TAU) * 20 + 6, .7 + R() * .5, 0, R()]), .6, .06, R() * TAU, R() * TAU]); } }
+  if (bio === 'vats'){ for (let y = T + 52; y < B - 20; y += 112){ let a = 1e9, b = -1e9; for (let x = L + 46; x < Rr - 30; x += 104){ if (!far(x, y, 30) || R() < .22) continue; const br = R() < .16;
+      add('vat', x, y, [[0, 0, 21]], { v: br ? 1 : 0, ph: R() * TAU, bb: [-30, -66, 32, 28] }); a = Math.min(a, x); b = Math.max(b, x); if (br) creep(x + 8, y + 30, 26 + R() * 18);
+      if (br && R() < .8) o.pools.push([x - wx0 + 10, y - wy0 + 36, 30 + R() * 16, Array.from({ length: 8 }, (_, k) => [Math.cos(k / 8 * TAU) * 34, Math.sin(k / 8 * TAU) * 20 + 6, .7 + R() * .5, 0, R()]), .6, .06, R() * TAU, R() * TAU]); }
+      if (b > a) o.tubes.push([a - wx0, y - wy0, b - wx0]); } }
+  else if (bio === 'pods'){ for (let y = T + 70; y < B - 40; y += 150) for (let x = L + 50; x < Rr - 30; x += 100){ if (!far(x, y, 40) || R() < .2) continue; const v = R() < .14 ? 2 : R() < .2 ? 1 : R() < .3 ? 3 : 0;
+      add('pod', x, y, [[0, -14, 16], [0, 14, 16]], { v, ph: R() * TAU, bb: [-24, -50, 26, 36] }); if (v === 2) creep(x + 4, y + 34, 20 + R() * 12); } }
+  else if (bio === 'garden'){ for (let y = T + 60; y < B - 30; y += 104){ const hw = 70 + R() * 30, x = (L + Rr) / 2 + (R() - .5) * 50; if (!far(x, y, hw) || R() < .15) continue;
+      box('bed', x, y, hw, 22, { pl: Array.from({ length: Math.floor(hw / 8) }, (_, k) => [-hw + 11 + k * 16 + (R() - .5) * 6, k % 2 ? -22 : -6, 5.5 + R() * 4.5, Math.floor(R() * 3)]).filter(q => q[0] < hw - 9), bb: [-hw - 2, -62, hw + 10, 32] }); } }
+  else if (bio === 'flesh'){ for (let k = 0, m = 4 + Math.floor(R() * 4); k < m; k++) creep(L + 40 + R() * (Rr - L - 80), T + 40 + R() * (B - T - 80), 40 + R() * 55);
+    for (let k = 0, m = 2 + Math.floor(R() * 3); k < m; k++){ const r = 20 + R() * 14, x = L + 60 + R() * (Rr - L - 120), y = T + 60 + R() * (B - T - 120); if (!far(x, y, r) || near(x, y, r, 70)) continue;
+      add('growth', x, y, [[0, 0, r * .85]], { r, eye: R() < .55, ph: R() * TAU, lb: Array.from({ length: 5 }, () => [(R() - .5) * r * .9, (R() - .5) * r * .5 - r * .15, r * (.42 + R() * .25)]), bb: [-r * 1.4, -r * 1.5, r * 1.4, r * .9] }); } }
   else if (bio === 'hall'){ for (let x = L + 60; x < Rr - 40; x += 128) for (let y = T + 60; y < B - 40; y += 128) if (far(x, y, 20) && R() < .85) add('pillar', x, y, [[0, 0, 15]], { bb: [-20, -52, 22, 20] }); }
   else if (bio === 'cargo'){ if (R() < .16 && Math.hypot(wx0 + 256, wy0 + 256) > 1100) add('garage', (L + Rr) / 2, (T + B) / 2 - 30, [[-66, -24, 40], [0, -24, 44], [66, -24, 40]], { glow: true, pad: [0, 65], bb: [-112, -78, 112, 112] });
     else for (let k = 0, m = 2 + Math.floor(R() * 3); k < m; k++) cargo(L + 70 + R() * (Rr - L - 140), T + 60 + R() * (B - T - 120), R() < .4); }
@@ -1982,10 +2028,11 @@ function shipChunk(o, cx, cy, R){ const wx0 = cx * CHUNK, wy0 = cy * CHUNK, { ad
   else if (bio === 'reactor'){ const x = (L + Rr) / 2, y = (T + B) / 2; if (far(x, y, 80)){ add('reactor', x, y, [[0, 0, 62]], { bb: [-84, -120, 86, 76] }); for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) add('pillar', x + dx * 140, y + dy * 130, [[0, 0, 15]], { bb: [-20, -52, 22, 20] }); } }
   else if (bio === 'window'){ o.stars = Array.from({ length: 70 }, () => [L - wx0 + R() * (Rr - L), T - wy0 + R() * (B - T), R() < .15 ? 2.2 : 1.2, R()]); o.planet = R() < .3 ? [L - wx0 + R() * (Rr - L), T - wy0 + R() * (B - T), 30 + R() * 50, Math.floor(R() * 3)] : null; }
   else if (bio === 'bay'){ const fx = cx === 0 ? Rr - 60 : L + 60, fy = cy === 0 ? B - 50 : T + 50; for (let k = 0; k < 2; k++) cargo(fx + (R() - .5) * 60, fy + (cy === 0 ? -1 : 1) * k * 70, R() < .3); }
+  if (bio !== 'window' && bio !== 'bay' && bio !== 'flesh' && R() < (Math.hypot(cx, cy) > 5 ? .35 : .12)) creep(L + 40 + R() * (Rr - L - 80), T + 40 + R() * (B - T - 80), 24 + R() * 30);
   if (bio !== 'window' && bio !== 'bay') for (let i = 0, n = 3 + Math.floor(R() * 5); i < n; i++) o.debris.push([L - wx0 + R() * (Rr - L), T - wy0 + R() * (B - T), 4 + R() * 8, 3 + R() * 4, Math.floor(R() * 3)]);
   // red emergency lamps on the corners: [x, y, 0 dead / 1 on / 2 flickering, phase]
   for (const [lx, ly] of [[L - 9, T - 9], [Rr + 9, T - 9], [L - 9, B + 9], [Rr + 9, B + 9]]) if (bio === 'bay' || R() < .6) o.lamps.push([lx - wx0, ly - wy0, bio === 'bay' ? 1 : R() < .25 ? 0 : R() < .7 ? 1 : 2, R() * TAU]); }
-const SHIPF = { bay: ['rgba(255,200,90,.12)', 'rgba(255,90,60,.06)'], vats: ['rgba(120,255,120,.1)', 'rgba(94,255,160,.07)'], reactor: ['rgba(120,230,255,.12)', 'rgba(90,220,255,.08)'], cargo: ['rgba(255,220,120,.08)', 'rgba(0,0,0,.1)'], hall: ['rgba(255,255,255,.06)', 'rgba(0,0,0,.1)'], machine: ['rgba(0,0,0,.08)', 'rgba(0,0,0,.15)'] };
+const SHIPF = { pods: ['rgba(140,200,255,.1)', 'rgba(90,180,255,.07)'], garden: ['rgba(110,200,120,.1)', 'rgba(60,255,160,.06)'], flesh: ['rgba(200,80,140,.16)', 'rgba(160,40,120,.12)'], bay: ['rgba(255,200,90,.12)', 'rgba(255,90,60,.06)'], vats: ['rgba(120,255,120,.1)', 'rgba(94,255,160,.07)'], reactor: ['rgba(120,230,255,.12)', 'rgba(90,220,255,.08)'], cargo: ['rgba(255,220,120,.08)', 'rgba(0,0,0,.1)'], hall: ['rgba(255,255,255,.06)', 'rgba(0,0,0,.1)'], machine: ['rgba(0,0,0,.08)', 'rgba(0,0,0,.15)'] };
 function drawShipChunk(d, ox, oy, D){ const [L, T, R2, B] = d.blk, n = sstep(.05, .85, D), w = R2 - L, h = B - T, nt = D > .5;
   const two = (dc, nc, f) => { X.fillStyle = dc; f(); if (n > .02){ X.globalAlpha = n; X.fillStyle = nc; f(); X.globalAlpha = 1; } };
   if (d.bio === 'window'){ X.fillStyle = '#04020a'; X.fillRect(ox + L, oy + T, w, h);
@@ -1997,16 +2044,61 @@ function drawShipChunk(d, ox, oy, D){ const [L, T, R2, B] = d.blk, n = sstep(.05
   if (d.bio === 'bay'){ X.save(); X.beginPath(); X.rect(ox + L, oy + T, w, h); X.clip(); X.fillStyle = nt ? 'rgba(255,120,40,.18)' : 'rgba(255,190,60,.75)'; for (let q = -h; q < w; q += 28){ X.beginPath(); X.moveTo(ox + L + q, oy + T); X.lineTo(ox + L + q + 14, oy + T); X.lineTo(ox + L + q + 14 - 14, oy + T + 14); X.lineTo(ox + L + q - 14, oy + T + 14); X.fill(); X.beginPath(); X.moveTo(ox + L + q, oy + B - 14); X.lineTo(ox + L + q + 14, oy + B - 14); X.lineTo(ox + L + q, oy + B); X.lineTo(ox + L + q - 14, oy + B); X.fill(); } X.restore(); }
   else if (d.bio === 'reactor'){ X.strokeStyle = nt ? 'rgba(90,220,255,.12)' : 'rgba(40,50,70,.35)'; X.lineWidth = 3; const cx2 = ox + (L + R2) / 2, cy2 = oy + (T + B) / 2; for (const rr2 of [110, 150, 190]){ X.beginPath(); X.ellipse(cx2, cy2, rr2, rr2 * .8, 0, 0, TAU); X.stroke(); } }
   else if (d.bio === 'cargo'){ X.strokeStyle = nt ? 'rgba(255,200,90,.1)' : 'rgba(255,210,90,.55)'; X.lineWidth = 3; X.setLineDash([16, 10]); X.strokeRect(ox + L + 20, oy + T + 20, w - 40, h - 40); X.setLineDash([]); }
-  else { X.strokeStyle = nt ? 'rgba(90,160,220,.08)' : 'rgba(30,36,50,.22)'; X.lineWidth = 1.5; X.beginPath(); for (let q = L + 64; q < R2; q += 64){ X.moveTo(ox + q, oy + T); X.lineTo(ox + q, oy + B); } for (let q = T + 64; q < B; q += 64){ X.moveTo(ox + L, oy + q); X.lineTo(ox + R2, oy + q); } X.stroke(); }
+  else if (d.bio !== 'flesh'){ X.strokeStyle = nt ? 'rgba(90,160,220,.08)' : 'rgba(30,36,50,.22)'; X.lineWidth = 1.5; X.beginPath(); for (let q = L + 64; q < R2; q += 64){ X.moveTo(ox + q, oy + T); X.lineTo(ox + q, oy + B); } for (let q = T + 64; q < B; q += 64){ X.moveTo(ox + L, oy + q); X.lineTo(ox + R2, oy + q); } X.stroke(); }
+  if (d.tubes) for (const [ax, y, bx] of d.tubes){ X.fillStyle = nt ? '#080b10' : '#3a3f4c'; X.fillRect(ox + ax, oy + y - 5, bx - ax, 10); X.fillStyle = nt ? `rgba(94,255,160,${.22 + .12 * Math.sin(G.t * 2 + ax)})` : 'rgba(134,240,90,.85)'; X.fillRect(ox + ax, oy + y - 2, bx - ax, 4); }
+  if (d.creep) drawCreep(d, ox, oy, nt);
   for (const [x, y, ww, hh, ci] of d.debris){ X.fillStyle = nt ? '#10161e' : ['#5a6070', '#8a6a50', '#3a4050'][ci]; X.fillRect(ox + x, oy + y, ww, hh); }
   for (const p of d.pools) drawPool(ox + p[0], oy + p[1], p, nt);
   for (const Lm of d.lamps){ const x = ox + Lm[0], y = oy + Lm[1]; X.fillStyle = nt ? '#140808' : '#2a2a36'; X.fillRect(x - 5, y - 5, 10, 10); X.fillStyle = nt ? (lampOn(Lm) ? '#6a1a14' : '#1a0a0a') : '#ff6a5a'; X.fillRect(x - 3, y - 3, 6, 6); } }
+function blobPath(cx, cy, pts, s){ const n = pts.length, mid = i => [(pts[i % n][0] + pts[(i + 1) % n][0]) / 2 * s, (pts[i % n][1] + pts[(i + 1) % n][1]) / 2 * s]; let m = mid(0);
+  X.beginPath(); X.moveTo(cx + m[0], cy + m[1]); for (let i = 1; i <= n; i++){ const q = pts[i % n]; m = mid(i); X.quadraticCurveTo(cx + q[0] * s, cy + q[1] * s, cx + m[0], cy + m[1]); } X.closePath(); }
+function drawCreep(d, ox, oy, nt){ for (const [x, y, r, pts, pu, vn] of d.creep){ const cx = ox + x, cy = oy + y;
+    blobPath(cx, cy, pts, 1); X.fillStyle = nt ? '#1a0716' : '#5e2448'; X.fill(); blobPath(cx, cy, pts, .72); X.fillStyle = nt ? '#260a20' : '#80325f'; X.fill();
+    X.strokeStyle = nt ? 'rgba(255,90,180,.14)' : 'rgba(40,6,30,.45)'; X.lineWidth = 2; X.beginPath(); for (const [vx, vy, b] of vn){ X.moveTo(cx, cy); X.quadraticCurveTo(cx + vx * .5 + b, cy + vy * .5 - b, cx + vx, cy + vy); } X.stroke();
+    for (const [px, py, pr, ph] of pu){ const s = pr * (1 + .14 * Math.sin(G.t * 2.4 + ph)); X.fillStyle = nt ? '#5a1846' : '#c45a96'; X.beginPath(); X.arc(cx + px, cy + py, s, 0, TAU); X.fill();
+      X.fillStyle = nt ? 'rgba(255,120,200,.35)' : 'rgba(255,230,240,.6)'; X.beginPath(); X.arc(cx + px - s * .3, cy + py - s * .3, s * .35, 0, TAU); X.fill(); } } }
+/* seedship corridors: bulkhead walls with pipes, hazard trim, steel deck plates, grated junctions with a vent fan, and guide lights that run down the middle */
+let HZP = null;
+function hazPat(){ if (HZP) return HZP; const mk = (a, b) => { const cv = mkCanvas(16, 16), c = cv.getContext('2d'); c.fillStyle = a; c.fillRect(0, 0, 16, 16); c.fillStyle = b; c.beginPath(); c.moveTo(0, 0); c.lineTo(8, 0); c.lineTo(0, 8); c.fill();
+    c.beginPath(); c.moveTo(16, 0); c.lineTo(16, 8); c.lineTo(8, 16); c.lineTo(0, 16); c.fill(); return X.createPattern(cv, 'repeat'); }; return (HZP = [mk('#e0a030', '#1a1a20'), mk('#2a1a06', '#050508')]); }
+function drawShipHalls(x0, y0, x1, y1){ const n = sstep(.05, .85, G.D), gx0 = Math.ceil((x0 - 110) / CHUNK), gx1 = Math.floor((x1 + 110) / CHUNK), gy0 = Math.ceil((y0 - 110) / CHUNK), gy1 = Math.floor((y1 + 110) / CHUNK), hp = hazPat();
+  const V = (w, f) => { X.fillStyle = f; for (let g = gx0; g <= gx1; g++){ const q = w(g); X.fillRect(g * CHUNK - q, y0 - 10, q * 2, y1 - y0 + 20); } }, H = (w, f) => { X.fillStyle = f; for (let g = gy0; g <= gy1; g++){ const q = w(g); X.fillRect(x0 - 10, g * CHUNK - q, x1 - x0 + 20, q * 2); } };
+  for (const [a, nt] of [[1, 0], [n, 1]]){ if (a < .02) continue; X.globalAlpha = a;
+    const wall = nt ? '#0a0d14' : '#6a7182', deck = nt ? '#05070b' : '#2d313d'; V(g => stW(g) + 16, wall); H(g => stW(g) + 16, wall); V(g => stW(g) + 6, hp[nt]); H(g => stW(g) + 6, hp[nt]); V(stW, deck); H(stW, deck);
+    // pipes along the bulkheads, broken at every junction, with a flange every 128px
+    const fl = []; X.fillStyle = nt ? '#151a22' : '#9aa1b0'; X.beginPath();
+    for (let g = gx0; g <= gx1; g++){ const w = stW(g) + 11, cx = g * CHUNK; for (let h = gy0 - 1; h <= gy1; h++){ const a0 = h * CHUNK + stW(h) + 16, b0 = (h + 1) * CHUNK - stW(h + 1) - 16; if (b0 < y0 - 20 || a0 > y1 + 20) continue;
+      X.rect(cx - w - 2.5, a0, 5, b0 - a0); X.rect(cx + w - 2.5, a0, 5, b0 - a0); for (let y = a0 + 40; y < b0 - 20; y += 128) fl.push([cx - w - 4.5, y, 9, 5], [cx + w - 4.5, y, 9, 5]); } }
+    for (let h = gy0; h <= gy1; h++){ const w = stW(h) + 11, cy = h * CHUNK; for (let g = gx0 - 1; g <= gx1; g++){ const a0 = g * CHUNK + stW(g) + 16, b0 = (g + 1) * CHUNK - stW(g + 1) - 16; if (b0 < x0 - 20 || a0 > x1 + 20) continue;
+      X.rect(a0, cy - w - 2.5, b0 - a0, 5); X.rect(a0, cy + w - 2.5, b0 - a0, 5); for (let x = a0 + 40; x < b0 - 20; x += 128) fl.push([x, cy - w - 4.5, 5, 9], [x, cy + w - 4.5, 5, 9]); } }
+    X.fill(); X.fillStyle = nt ? '#0a0d12' : '#4a505e'; X.beginPath(); for (const [x, y, w, h] of fl) X.rect(x, y, w, h); X.fill();
+    // deck plates: a seam across the corridor every 48px and two channels along it
+    X.fillStyle = nt ? 'rgba(90,130,180,.07)' : 'rgba(0,0,0,.28)'; X.beginPath();
+    for (let g = gx0; g <= gx1; g++){ const w = stW(g), cx = g * CHUNK; for (let y = Math.floor((y0 - 10) / 48) * 48; y < y1 + 10; y += 48) X.rect(cx - w, y, w * 2, 2); X.rect(cx - w * .5 - 1, y0 - 10, 2, y1 - y0 + 20); X.rect(cx + w * .5 - 1, y0 - 10, 2, y1 - y0 + 20); }
+    for (let h = gy0; h <= gy1; h++){ const w = stW(h), cy = h * CHUNK; for (let x = Math.floor((x0 - 10) / 48) * 48; x < x1 + 10; x += 48) X.rect(x, cy - w, 2, w * 2); X.rect(x0 - 10, cy - w * .5 - 1, x1 - x0 + 20, 2); X.rect(x0 - 10, cy + w * .5 - 1, x1 - x0 + 20, 2); }
+    X.fill();
+    // junctions: a grate with a vent fan, and the rails of a blast door at every mouth
+    for (let g = gx0; g <= gx1; g++) for (let h = gy0; h <= gy1; h++){ const cx = g * CHUNK, cy = h * CHUNK, wx = stW(g), wy = stW(h);
+      X.fillStyle = nt ? '#07090e' : '#3a3f4c'; X.fillRect(cx - wx, cy - wy, wx * 2, wy * 2);
+      X.fillStyle = nt ? 'rgba(90,130,180,.06)' : 'rgba(0,0,0,.35)'; X.beginPath(); for (let q = -wx + 8; q < wx; q += 10) X.rect(cx + q, cy - wy, 2, wy * 2); for (let q = -wy + 8; q < wy; q += 10) X.rect(cx - wx, cy + q, wx * 2, 2); X.fill();
+      const r = Math.min(wx, wy) * .52; X.fillStyle = nt ? '#020306' : '#1c1f27'; X.beginPath(); X.arc(cx, cy, r, 0, TAU); X.fill(); X.strokeStyle = nt ? '#10141c' : '#7a8192'; X.lineWidth = 4; X.stroke();
+      X.save(); X.translate(cx, cy); X.rotate(G.t * 1.6 + g * 1.3 + h); X.fillStyle = nt ? '#141a22' : '#5a6070'; for (let k = 0; k < 4; k++){ X.rotate(TAU / 4); X.beginPath(); X.ellipse(r * .45, 0, r * .42, r * .16, .35, 0, TAU); X.fill(); } X.restore();
+      X.fillStyle = nt ? '#0c0f15' : '#1d2029'; X.beginPath(); X.rect(cx - wx, cy - wy - 12, wx * 2, 6); X.rect(cx - wx, cy + wy + 6, wx * 2, 6); X.rect(cx - wx - 12, cy - wy, 6, wy * 2); X.rect(cx + wx + 6, cy - wy, 6, wy * 2); X.fill(); } }
+  X.globalAlpha = 1; if (G.D < .7) shipLeds(x0, y0, x1, y1, 1 - sstep(.3, .7, G.D)); }
+function shipLeds(x0, y0, x1, y1, A){ if (A < .03) return; const gx0 = Math.ceil((x0 - 10) / CHUNK), gx1 = Math.floor((x1 + 10) / CHUNK), gy0 = Math.ceil((y0 - 10) / CHUNK), gy1 = Math.floor((y1 + 10) / CHUNK), t = G.t * 3; X.fillStyle = '#7ee8ff';
+  for (let g = gx0; g <= gx1; g++){ const cx = g * CHUNK; for (let y = Math.floor(y0 / 32) * 32; y < y1 + 8; y += 32){ const h = Math.round(y / CHUNK); if (Math.abs(y - h * CHUNK) < stW(h) + 8) continue; const q = Math.sin(y / 70 - t + g * 2); X.globalAlpha = A * (.18 + .82 * (q > 0 ? q * q * q : 0)); X.fillRect(cx - 3, y - 3, 6, 6); } }
+  for (let h = gy0; h <= gy1; h++){ const cy = h * CHUNK; for (let x = Math.floor(x0 / 32) * 32; x < x1 + 8; x += 32){ const g = Math.round(x / CHUNK); if (Math.abs(x - g * CHUNK) < stW(g) + 8) continue; const q = Math.sin(x / 70 - t + h * 2); X.globalAlpha = A * (.18 + .82 * (q > 0 ? q * q * q : 0)); X.fillRect(x - 3, cy - 3, 6, 6); } }
+  X.globalAlpha = 1; }
 /* vats glow green and the reactor pulses through the blackout */
 function shipGlow(x0, y0, x1, y1, D){ if (D < .3) return; const k = sstep(.3, .6, D), GL = OVL.glow; X.save(); X.globalCompositeOperation = 'lighter';
-  eachChunk(x0 - 200, y0 - 200, x1 + 200, y1 + 200, d => { for (const o of d.obs){ if (o.x < x0 - 160 || o.x > x1 + 160 || o.y < y0 - 200 || o.y > y1 + 160) continue;
+  eachChunk(x0 - 200, y0 - 200, x1 + 200, y1 + 200, (d, ox, oy) => { for (const cr of d.creep || []){ const q = cr[4][0]; if (!q) continue; X.globalAlpha = (.25 + .15 * Math.sin(G.t * 2.4 + q[3])) * k; X.drawImage(GL.p, ox + cr[0] + q[0] - 20, oy + cr[1] + q[1] - 20, 40, 40); }
+    for (const o of d.obs){ if (o.x < x0 - 160 || o.x > x1 + 160 || o.y < y0 - 200 || o.y > y1 + 160) continue;
     if (o.k === 'vat' && !o.v){ X.globalAlpha = (.35 + .1 * Math.sin(G.t * 1.6 + o.ph)) * k; X.drawImage(GL.v, o.x - 60, o.y - 84, 120, 110); }
+    else if (o.k === 'pod' && o.v !== 1){ X.globalAlpha = (.3 + .08 * Math.sin(G.t * 1.3 + o.ph)) * k; X.drawImage(GL.c, o.x - 42, o.y - 62, 84, 104); }
+    else if (o.k === 'bed'){ X.globalAlpha = .34 * k; X.drawImage(GL.v, o.x - o.hw * 1.2, o.y - 64, o.hw * 2.4, 100); }
+    else if (o.k === 'growth'){ X.globalAlpha = (.25 + .2 * Math.sin(G.t * 2 + o.ph)) * k; X.drawImage(GL.p, o.x - o.r * 2, o.y - o.r * 2.4, o.r * 4, o.r * 4); }
     else if (o.k === 'reactor'){ const p = .6 + .4 * Math.sin(G.t * 2.4); X.globalAlpha = .55 * k * p; X.drawImage(GL.c, o.x - 170, o.y - 200, 340, 300); } } });
-  X.restore(); }
+  X.globalAlpha = 1; shipLeds(x0, y0, x1, y1, k); X.restore(); }
 /* Thornwood: glades, woods, deep woods and bogs. Trees keep a gap a machine fits through (a little tighter in the deep woods) */
 function forestChunk(o, cx, cy, R){ const wx0 = cx * CHUNK, wy0 = cy * CHUNK, { add } = obsAdder(o, cx, cy), bio = o.bio;
   const ok = (x, y, r, gap) => Math.hypot(x, y) > 440 + r && roadDist(x, y) > ROAD_W + r + 12 && !o.obs.some(q => Math.hypot(q.x - x, q.y - y) < q.rad + r + gap);
@@ -2118,6 +2210,40 @@ function drawObs(c, o, night){ const P = (o.pal === 'c' ? OPALC : o.pal === 'f' 
     c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(-14, br ? -24 : -46, 3, br ? 18 : 40);
     if (br){ c.fillStyle = 'rgba(200,240,255,.6)'; for (const [sx, sy] of [[-12, -30], [6, -28], [14, -24]]){ c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx + 4, sy - 8); c.lineTo(sx + 7, sy); c.fill(); } }
     else { c.fillStyle = night ? '#1a222c' : '#7a8090'; c.beginPath(); c.ellipse(0, -50, 21, 9, 0, 0, TAU); c.fill(); c.stroke(); c.fillStyle = night ? '#ff3b3b' : '#ffe36a'; c.beginPath(); c.arc(0, -52, 2.5, 0, TAU); c.fill(); } }
+  else if (o.k === 'pod'){ const v = o.v, ink = P.ink;
+    c.fillStyle = P.sh; c.beginPath(); c.ellipse(6, 10, 22, 28, 0, 0, TAU); c.fill();
+    c.fillStyle = night ? '#141a24' : '#8a92a4'; c.strokeStyle = ink; c.lineWidth = 2.5; c.beginPath(); c.roundRect(-17, -42, 34, 68, 17); c.fill(); c.stroke();
+    c.fillStyle = night ? '#0c1018' : '#5a6070'; c.fillRect(-16, 10, 32, 7); c.strokeRect(-16, 10, 32, 7);
+    c.fillStyle = v === 1 ? (night ? '#05070c' : '#2a2f3a') : night ? 'rgba(60,200,255,.28)' : 'rgba(160,225,255,.8)'; c.beginPath(); c.roundRect(-12, -36, 24, 42, 12); c.fill(); c.stroke();
+    if (v !== 1){ const sk = night ? 'rgba(40,110,70,.85)' : v === 3 ? '#7aa04a' : '#4f8a3a'; c.fillStyle = sk; c.beginPath(); c.ellipse(0, -6, 8.5, 9, 0, 0, TAU); c.fill();
+      c.beginPath(); c.arc(0, -23, 6.5, 0, TAU); c.fill(); c.beginPath(); if (v === 3){ c.moveTo(-5, -25); c.lineTo(-12, -31); c.lineTo(-5, -21); c.moveTo(5, -25); c.lineTo(12, -31); c.lineTo(5, -21); } else { c.moveTo(-5, -25); c.lineTo(-9, -27); c.lineTo(-6, -21); c.moveTo(5, -25); c.lineTo(9, -27); c.lineTo(6, -21); } c.fill();
+      c.strokeStyle = night ? 'rgba(0,0,0,.5)' : 'rgba(20,40,20,.6)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(-3, -23); c.lineTo(-1, -23); c.moveTo(1, -23); c.lineTo(3, -23); c.stroke();
+      c.strokeStyle = night ? 'rgba(90,240,255,.3)' : 'rgba(90,120,150,.7)'; c.beginPath(); c.moveTo(-6, -6); c.quadraticCurveTo(-12, 4, -8, 8); c.moveTo(6, -6); c.quadraticCurveTo(12, 4, 8, 8); c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.38)'; c.fillRect(-9, -31, 3, 30); c.fillStyle = 'rgba(255,255,255,.18)'; c.beginPath(); c.arc(-4, -30, 3, 0, TAU); c.arc(6, -10, 2, 0, TAU); c.fill(); }
+    else { c.strokeStyle = night ? '#1a222c' : '#7a8090'; c.lineWidth = 2; c.beginPath(); c.moveTo(-4, -34); c.quadraticCurveTo(-8, -16, -2, -4); c.moveTo(4, -34); c.quadraticCurveTo(8, -20, 3, -10); c.stroke(); }
+    if (v === 2){ c.strokeStyle = night ? 'rgba(200,240,255,.35)' : 'rgba(255,255,255,.85)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-2, -30); c.lineTo(3, -20); c.lineTo(-1, -12); c.moveTo(3, -20); c.lineTo(9, -18); c.stroke();
+      c.fillStyle = night ? 'rgba(94,255,160,.4)' : 'rgba(134,240,90,.75)'; c.beginPath(); c.ellipse(5, 24, 14, 5, 0, 0, TAU); c.fill(); }
+    for (const [lx, col] of [[-10, v === 2 ? '#ff3b3b' : '#5effa0'], [-4, '#5effa0'], [3, '#ffe36a']]){ c.fillStyle = night ? col : col; c.globalAlpha = night ? .7 : 1; c.fillRect(lx, 12, 4, 3); } c.globalAlpha = 1; }
+  else if (o.k === 'growth'){ const r = o.r, ink = P.ink, lb = [[0, -r * .2, r * .72], ...o.lb];
+    c.fillStyle = P.sh; c.beginPath(); c.ellipse(6, r * .45, r * 1.15, r * .5, 0, 0, TAU); c.fill();
+    c.fillStyle = ink; for (const [x, y, q] of lb){ c.beginPath(); c.arc(x, y, q + 2.5, 0, TAU); c.fill(); }
+    c.fillStyle = night ? '#2a0a22' : '#8e3468'; for (const [x, y, q] of lb){ c.beginPath(); c.arc(x, y, q, 0, TAU); c.fill(); }
+    c.fillStyle = night ? '#3a1030' : '#b8508c'; for (const [x, y, q] of lb){ c.beginPath(); c.arc(x - q * .2, y - q * .25, q * .7, 0, TAU); c.fill(); }
+    c.strokeStyle = night ? 'rgba(255,90,180,.25)' : 'rgba(60,8,40,.55)'; c.lineWidth = 1.6; c.beginPath(); for (const [x, y, q] of lb){ c.moveTo(x - q * .6, y + q * .1); c.quadraticCurveTo(x, y - q * .5, x + q * .5, y + q * .2); } c.stroke();
+    if (o.eye){ const ey = -r * .32; c.fillStyle = night ? '#d8c8d8' : '#fff4e8'; c.strokeStyle = ink; c.lineWidth = 2; c.beginPath(); c.ellipse(0, ey, r * .42, r * .27, 0, 0, TAU); c.fill(); c.stroke();
+      c.fillStyle = '#b04dff'; c.beginPath(); c.arc(r * .05, ey, r * .17, 0, TAU); c.fill(); c.fillStyle = '#12061c'; c.beginPath(); c.ellipse(r * .05, ey, r * .05, r * .13, 0, 0, TAU); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.8)'; c.beginPath(); c.arc(-r * .06, ey - r * .08, r * .05, 0, TAU); c.fill();
+      c.strokeStyle = 'rgba(200,40,60,.6)'; c.lineWidth = 1; c.beginPath(); c.moveTo(-r * .4, ey); c.lineTo(-r * .22, ey - r * .03); c.moveTo(r * .4, ey + r * .02); c.lineTo(r * .24, ey); c.stroke(); }
+    else { c.fillStyle = night ? '#5a1846' : '#e07ab4'; for (const [x, y, q] of lb.slice(1, 4)){ c.beginPath(); c.arc(x + q * .2, y - q * .3, q * .22, 0, TAU); c.fill(); } } }
+  else if (o.k === 'bed'){ const hw = o.hw, hh = o.hh, hg = 10, ink = P.ink;
+    c.fillStyle = P.sh; c.fillRect(-hw + 8, -hh + 6, hw * 2, hh * 2);
+    c.fillStyle = night ? '#10161e' : '#6a7080'; c.strokeStyle = ink; c.lineWidth = 2.5; c.fillRect(-hw, -hh - hg, hw * 2, hh * 2 + hg); c.strokeRect(-hw, -hh - hg, hw * 2, hh * 2 + hg);
+    c.fillStyle = night ? '#0a0e14' : '#4a5060'; c.fillRect(-hw, hh - hg, hw * 2, hg); c.strokeRect(-hw, hh - hg, hw * 2, hg);
+    c.fillStyle = night ? '#08140c' : '#3e2c22'; c.fillRect(-hw + 5, -hh - hg + 5, hw * 2 - 10, hh * 2 - 8);
+    c.fillStyle = night ? 'rgba(94,255,160,.5)' : '#86f05a'; for (let x = -hw + 12; x < hw - 8; x += 26) c.fillRect(x, hh - hg + 3, 8, 3);
+    for (const [px, py, s, k] of o.pl){ c.strokeStyle = night ? '#1a3a2a' : '#e8e0c8'; c.lineWidth = 2; c.beginPath(); c.moveTo(px, py + 4); c.lineTo(px, py - 4); c.stroke();
+      c.fillStyle = night ? ['#5effa0', '#7ee8ff', '#c8ff50'][k] : ['#6ab04a', '#4aa8b0', '#c0b040'][k]; c.strokeStyle = ink; c.lineWidth = 1.5; c.beginPath(); c.ellipse(px, py - 5, s, s * .62, 0, Math.PI, TAU); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(px - s * .35, py - 5 - s * .3, 1.2, 0, TAU); c.fill(); } }
   else if (o.k === 'pillar'){ c.fillStyle = P.sh; c.fillRect(-12, -4, 32, 18); c.fillStyle = night ? '#121820' : '#5a6070'; c.strokeStyle = P.ink; c.lineWidth = 2.5; c.fillRect(-15, -40, 30, 52); c.strokeRect(-15, -40, 30, 52);
     c.fillStyle = night ? '#1c2430' : '#8a92a4'; c.fillRect(-15, -48, 30, 14); c.strokeRect(-15, -48, 30, 14); c.fillStyle = night ? '#3a2408' : '#e0a030'; c.fillRect(-15, -10, 30, 8); c.fillStyle = P.ink; for (let q = -12; q < 15; q += 8) c.fillRect(q, -10, 4, 8); }
   else if (o.k === 'cargo'){ const hw = o.hw, hh = o.hh, hgt = 16, col = (night ? ['#2a1418', '#10222a', '#2a2410', '#1a1c22'] : ['#b0503a', '#3a8a8a', '#d89a3a', '#7a7e8a'])[o.v];
@@ -2221,7 +2347,8 @@ function lightBuild(){
   if (G.D > .3){ const k = sstep(.3, .55, G.D); for (const d of DRUMS) lgCircle(d.x, d.y, 150 + Math.sin(G.t * 9 + d.ph) * 8, .8 * k); for (const v of VATS) lgCircle(v.x, v.y - 18, 115, .6 * k); if (G.rift && G.rift.r > 1) lgCircle(G.rift.x, G.rift.y, G.rift.r * 3, 1); }
   if (WORLD !== 'wastes' && G.D > .3){ const k = sstep(.3, .6, G.D); eachChunk(LG.x0 - 200, LG.y0 - 200, LG.x0 + w * cs + 200, LG.y0 + h * cs + 200, (d, ox, oy) => {
     for (const L of d.lamps) if (lampOn(L)) lgCircle(ox + L[0], oy + L[1], WORLD === 'ship' ? 150 : 175, (WORLD === 'ship' ? .6 : .85) * k);
-    if (WORLD === 'ship') for (const ob of d.obs){ if (ob.k === 'vat' && !ob.v) lgCircle(ob.x, ob.y - 20, 115, .65 * k); else if (ob.k === 'reactor') lgCircle(ob.x, ob.y - 30, 300, .9 * k); }
+    if (WORLD === 'ship') for (const ob of d.obs){ if (ob.k === 'vat' && !ob.v) lgCircle(ob.x, ob.y - 20, 115, .65 * k); else if (ob.k === 'reactor') lgCircle(ob.x, ob.y - 30, 300, .9 * k);
+      else if (ob.k === 'pod' && ob.v !== 1) lgCircle(ob.x, ob.y - 8, 72, .45 * k); else if (ob.k === 'bed') lgCircle(ob.x, ob.y - 10, 120, .5 * k); else if (ob.k === 'growth') lgCircle(ob.x, ob.y - 10, 80, .35 * k); }
     for (const s of d.swarms) lgCircle(ox + s[0] + Math.sin(G.t * .4 + s[2]) * 30, oy + s[1] + Math.cos(G.t * .3 + s[2]) * 20, 100, .7 * k);
     for (const ob of d.obs) if (ob.neon) lgCircle(ob.x + ob.neon[0], ob.y + ob.hh + 30, 125, .7 * k); }); }
   const x0 = LG.x0, y0 = LG.y0, x1 = x0 + w * cs, y1 = y0 + h * cs;
@@ -2915,12 +3042,16 @@ function drawRift(){ const R = G.rift, r = R.r, x = R.x, y = R.y, a = R.a; if (r
 /* the beach beyond the rift: green headland with tree ferns and a pohutukawa, snowy alps far off, a sea stack, a turquoise bay at golden hour, and the pilot on the sand */
 const END_TXT = ['Finally, I’m at peace…', '…or am I?', '…will you miss me?'];
 const CRED_NAMES = ['Mr Komodowaran', 'Herr Sandokan', 'Drenog der Orcschamane', 'Mit Liebe von der Hexemeisterin Tifly', 'Endlos Teile??', 'Vielleicht sieht das ja auch der Chief?', 'Beinhold Relz', 'Banger-T', 'Beton',
-  'Rainbow Trader 307', 'Die Härte', 'El-Dat', 'Terminator', 'Biwak Enjoyer', 'Künstler aus der Regenstadt', 'Iraq Lobster', 'Dessen Name nicht Willi ist', 'Borat Enjoyer', 'Benja', 'Der Bär', 'Adonisreiling', 'Fibizam',
-  'persian assasin of love', 'Gentzlich Unbekannt'];
+  'Rainbow Trader 307', 'Die Härte', 'El-Dat', 'Terminator', 'Biwak Enjoyer', 'Künstler aus der Regenstadt', 'Iraq Lobster', 'Dessen Name nicht Willi ist', 'Borat Enjoyer', 'Benja', 'Der Bär', 'Der mit nur einem N', 'Fibizam',
+  'persian assasin of love', 'Gentzlich Unbekannt', 'Selaniels', 'Jakob the bold', 'Emma the wise', 'abichs', 'The polish art tradesman', 'the swabian dog whisperer', 'the blue centurios',
+  'Bambarea, Bambarea', 'Chirp, Chirp'];
+const CRED_PAWS = [['Head of Security', 'Jack the terminator cat'], ['Most Valuable Player', 'Bobka the Dog MVP'], ['Snow Patrol', 'Belka the white dog']];
+const CRED_MEM = ['never forget Longhaxada', 'never forget the siberian policeofficer'];
 const CRED_JOBS = ['Lead Vat Inspector', 'Chief Scrap Officer', 'Head of Horde Relations', 'Senior Mud Physicist', 'Night Shift Lamp Holder', 'Director of Explosions', 'Junior Tentacle Wrangler', 'Overseer Eye Doctor',
   'Principal Bug Breeder', 'Tow Crate Insurance', 'Brine Sommelier', 'Wheel Reinvention Department', 'Ogre Footwear Designer', 'Goblin Rights Activist', 'Hover Skirt Tailor', 'Acid Puddle Quality Assurance', 'Chief Morale Officer',
   'Minister of Sludge', 'Professional Respect Payer', 'Ammo Belt Fashion Advisor', 'Rock Placement Artist', 'Wormhole Navigator', 'Railgun Safety Inspector', 'Seedship Janitor', 'Tesla Coil Hairdresser', 'Emotional Support Orc',
-  'Catering (Mostly Brine)', 'Head of Darkness', 'Power Grid Accountant', 'Beach Scout'];
+  'Catering (Mostly Brine)', 'Head of Darkness', 'Power Grid Accountant', 'Beach Scout', 'Slot Machine Mechanic', 'Kia Ora Ambassador',
+  'Head of Melancholy', 'Lineage Archivist', 'Wormhole Lifeguard', 'Crate Spin Technician', 'Chief Vibe Officer'];
 let EN = null;
 function openEnding(){ if (G.state === 'end') return; G.state = 'end'; G.ending = true; M.ending = (M.ending || 0) + 1; hudShow(false); warn(false);
   const sh = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }, jobs = sh(CRED_JOBS), names = sh(CRED_NAMES);
@@ -2928,7 +3059,9 @@ function openEnding(){ if (G.state === 'end') return; G.state = 'end'; G.ending 
   el.innerHTML = `<canvas id="endc"></canvas><div class="end-txt">${END_TXT.map((t, i) => `<p id="et${i}">${t}</p>`).join('')}</div>
     <div class="credits" id="credits"><div class="roll" id="roll"><h1 class="grad">HORDEFALL</h1><div class="by">BUILT BY CLAUDE</div><div class="by sm">with the fantasy and creativity and input from SASCH</div>
       <div class="sec">THE CREW</div>${names.map((n, i) => `<div class="cr"><small>${jobs[i % jobs.length]}</small><b>${esc(n)}</b></div>`).join('')}
-      <div class="sec">ALSO STARRING</div><div class="cr"><b>The Orcs · The Goblins · The Lizardfolk · The Ogres</b></div><div class="cr"><small>as itself</small><b>The Horde</b></div><div class="cr"><small>in memoriam</small><b>The Overseer</b></div>
+      <div class="sec">ALSO STARRING</div><div class="cr"><b>The Orcs · The Goblins · The Lizardfolk · The Ogres</b></div><div class="cr"><small>as itself</small><b>The Horde</b></div>
+      <div class="sec">THE FOUR-LEGGED CREW</div>${CRED_PAWS.map(([j, n]) => `<div class="cr"><small>${j}</small><b>${esc(n)}</b></div>`).join('')}
+      <div class="sec">IN MEMORIAM</div>${CRED_MEM.map(n => `<div class="cr"><b>${esc(n)}</b></div>`).join('')}<div class="cr"><small>who only wanted to watch</small><b>The Overseer</b></div>
       <div class="sec">WITH THANKS</div><div class="cr"><small>for never letting go</small><b>Vampire Survivors</b></div><div class="cr"><small>where the vats come from</small><b>VATBORN</b></div><div class="cr"><small>and every pilot in your lineage</small><b>${M.life + 1} so far</b></div></div></div>
     <div class="end-fin" id="endfin"><h2>THANK YOU FOR PLAYING</h2><p>Sincerely, your Sasch &lt;3</p><button class="btn on" id="end-go"><span>CONTINUE <span class="key">ENTER</span></span></button></div>
     <div class="end-skip">${TOUCH ? 'TAP' : 'ESC'} · SKIP</div>`;
@@ -2968,6 +3101,9 @@ function drawBeach(c, W, H, t, sp, dim){
   for (let k = 0; k < 40; k++){ const yy = y0 + 3 + (k / 40) ** 1.6 * H * .18, w = W * .045 * (1 - k / 60) * (.35 + .65 * Math.abs(Math.sin(t * 2 + k * 1.7))); c.fillStyle = `rgba(255,240,200,${Math.max(0, .55 - k / 80)})`; c.fillRect(sx - w / 2 + Math.sin(t * .8 + k) * 6, yy, w, 1.6); }
   { const bx = W * .86, by = y0 + H * .07, s = H * .16; c.fillStyle = '#8f7f6a'; c.beginPath(); c.moveTo(bx - s * .7, by); c.lineTo(bx - s * .6, by - s * .72); c.quadraticCurveTo(bx, by - s * 1.05, bx + s * .55, by - s * .78); c.lineTo(bx + s * .72, by);
     c.lineTo(bx + s * .26, by); c.quadraticCurveTo(bx, by - s * .52, bx - s * .26, by); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(60,44,40,.28)'; c.beginPath(); c.moveTo(bx + s * .2, by - s * .86); c.quadraticCurveTo(bx + s * .5, by - s * .7, bx + s * .72, by); c.lineTo(bx + s * .4, by); c.quadraticCurveTo(bx + s * .36, by - s * .5, bx + s * .2, by - s * .86); c.fill();
+    c.save(); c.translate(bx - s * .02, by - s * .6); c.rotate(-.07); c.font = `italic ${Math.round(s * .19)}px "Archivo Black", "Arial Black", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.lineWidth = Math.max(2, s * .03); c.lineJoin = 'round'; c.strokeStyle = 'rgba(40,24,30,.55)'; c.strokeText('Kia Ora!', 0, 0); c.fillStyle = 'rgba(255,246,226,.9)'; c.fillText('Kia Ora!', 0, 0); c.restore();
     c.fillStyle = '#5d8a4a'; c.beginPath(); c.ellipse(bx - s * .02, by - s * .9, s * .52, s * .11, -.08, 0, TAU); c.fill(); c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(bx - s * .76, by - 1, s * 1.52, 2.5); }
   const hx = [0, W * .12, W * .22, W * .37], hy = [y0 - H * .17, y0 - H * .21, y0 - H * .05, shore(W * .37) + 2], bz = (u, P) => (1 - u) ** 3 * P[0] + 3 * (1 - u) ** 2 * u * P[1] + 3 * (1 - u) * u * u * P[2] + u ** 3 * P[3];
   g = c.createLinearGradient(0, y0 - H * .2, 0, H * .8); g.addColorStop(0, '#5a9449'); g.addColorStop(1, '#1f4a2a'); c.fillStyle = g; c.beginPath(); c.moveTo(0, H); c.lineTo(0, hy[0]); c.bezierCurveTo(hx[1], hy[1], hx[2], hy[2], hx[3], hy[3]); c.lineTo(W * .3, H); c.closePath(); c.fill();
@@ -3054,7 +3190,7 @@ function gemsUpdate(dt){
 }
 function gainXp(v){ v *= (M.dev && M.dev.xp) || 1; PL.xp += v; G.xpGot += v; let up = 0; while (PL.xp >= PL.next){ PL.xp -= PL.next; PL.lvl++; PL.next = xpNeed(PL.lvl); G.pendingLv++; if (PL.lvl % 5 === 0) up++; }
   if (up){ G.pwB = (G.pwB || 0) + up; vehCompute(); VEH.dirty = true; banner(`+${up * LVFIT[0]} MW GRID · +${up * LVFIT[1]} TF CPU`, '#5ad1ff'); } }
-function cratesUpdate(dt){ for (const k of CRATES){ k.t += dt; if (Math.hypot(PL.x - k.x, PL.y - k.y) < 40 + VEH.st.rad){ k.taken = true; if (k.kind === 'egg'){ G.eggs++; banner('BROOD EGG', C.VIOL); AU.levelup(); continue; } G.crates++; dropScrap(k.x, k.y, SCRAPV.crate[k.kind] || 0); openCrate(k.kind); break; } } CRATES = CRATES.filter(k => !k.taken); }
+function cratesUpdate(dt){ for (const k of CRATES){ k.t += dt; if (Math.hypot(PL.x - k.x, PL.y - k.y) < 40 + VEH.st.rad){ k.taken = true; if (k.kind === 'egg'){ G.eggs++; banner('BROOD EGG', C.VIOL); AU.levelup(); continue; } G.crates++; openCrate(k.kind); break; } } CRATES = CRATES.filter(k => !k.taken); }
 function effectsUpdate(dt){
   for (let i = 0; i < PA.top; i++){ if (!PA.on[i]) continue; PA.life[i] -= dt; if (PA.life[i] <= 0){ PA.on[i] = 0; PA.free.push(i); PA.count--; continue; } PA.x[i] += PA.vx[i] * dt; PA.y[i] += PA.vy[i] * dt; PA.vx[i] *= .92; PA.vy[i] *= .92; }
   for (const d of DN){ d.t -= dt; d.y -= 38 * dt; } DN = DN.filter(d => d.t > 0);
@@ -3129,8 +3265,14 @@ function crateOffer(kind){
   { const k = G.modBag.drawWhere(k => MOD[k].kind !== 'weapon' && !keys.includes(k) && fed(k)); if (k) keys.push(k); }
   while (keys.length < 3){ const k = G.modBag.drawWhere(k => !keys.includes(k) && fed(k)); if (!k) break; keys.push(k); }
   keys.length = Math.min(3, keys.length); keys.sort(() => rnd() - .5);
-  return { rar, kind, mods: keys.map(k => newMod(k, rar)) };
+  return { rar, kind, mods: keys.map(k => newMod(k, rar)), scrap: crateScrap(kind) };
 }
+/* crate scrap: tiers from a shuffle bag of 20 that lives in the save, so over any 20 crates you see 11 small, 5 nice, 3 big and 1 jackpot,
+   in random order. Elite crates pay at least NICE, colossus hoards at least BIG. The world, Finder, heat and modifiers multiply it */
+const CTIER = [{ n: 'SCRAP', v: 3 }, { n: 'NICE', v: 6 }, { n: 'BIG', v: 12 }, { n: 'JACKPOT', v: 30 }], CBAG = [[0, 11], [1, 5], [2, 3], [3, 1]];
+function crateScrap(kind){ if (!Array.isArray(M.cbag) || !M.cbag.length){ const b = []; for (const [v, n] of CBAG) for (let i = 0; i < n; i++) b.push(v); for (let i = b.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } M.cbag = b; }
+  let t = M.cbag.pop(); if (kind === 'elite') t = Math.max(t, 1); else if (kind === 'boss') t = Math.min(3, Math.max(t + 1, 2));
+  return { t, amt: Math.max(1, Math.round(CTIER[t].v * rr(.85, 1.2) * scrapMul())) }; }
 /* ===== META: save, scrap, upgrades, race prestige, unlocks (achievements), scrapyard, veterans, lineage, workshop ===== */
 const SAVE_KEY = 'hordefall.save.v2';
 const BASE_BP = ['turret', 'sprayer', 'plow', 'flamer', 'mines', 'armor', 'tank', 'engine', 'magnet', 'incbelt', 'battery', 'cpu', 'finder'];
@@ -3217,8 +3359,13 @@ const prestReady = sp => { const P = prest(sp); return P.lv < PREST.max && P.xp 
 const prestCanPay = sp => { const l = prest(sp).lv; return l < PREST.max && M.eggs >= PREST.eggs[l] && M.scrap >= PREST.scrap[l]; };
 function prestUp(sp){ const P = prest(sp), l = P.lv; if (!prestReady(sp) || !prestCanPay(sp)) return false; M.eggs -= PREST.eggs[l]; M.scrap -= PREST.scrap[l]; P.xp -= PREST.xp[l]; P.lv++; saveMeta(); return true; }
 const runPrestXp = win => Math.round((G.t / 6 + (win ? 40 : 0) + G.colossi * 15) * (G.ultra ? 1.5 : 1));
+/* fair dice: a shuffle bag for odds that change (prestige moves them). Every roll adds each rank's chance to its credit, the roll is weighted by the credit
+   each rank is owed, and the winner pays one back. Over many rolls every rank comes up exactly as often as its odds say, but without the long
+   droughts and streaks of plain dice: at the base odds the longest wait for a Rare drops from about 90 yards to about 19 */
+function fairPick(c, odds){ const sum = odds.reduce((a, b) => a + b, 0); let pos = 0; odds.forEach((o, i) => { c[i] = (c[i] || 0) + o / sum; pos += Math.max(0, c[i]); });
+  let r = rnd() * pos, k = 0; for (let i = 0; i < odds.length; i++){ const w = Math.max(0, c[i]); if (w <= 0) continue; k = i; r -= w; if (r < 0) break; } c[k] -= 1; return k; }
 function rollYard(sp){
-  const w = yardOdds(sp), rank = pickW(Math.random, w.map((n, i) => [i, n])), chs = SPECIES[sp].chassis.slice().sort(() => rnd() - .5), offers = [];
+  const w = yardOdds(sp), dice = M.ydice || (M.ydice = {}), rank = fairPick(dice[sp] || (dice[sp] = []), w), chs = SPECIES[sp].chassis.slice().sort(() => rnd() - .5), offers = [];
   for (let k = 0; k < 3; k++){ const r = k === 2 && rank < 3 && rnd() < .15 ? rank + 1 : rank, v = genVehicle(ri(1, 2e9), sp, r, { ch: chs[k % chs.length], heir: k === 0 ? M.heir : null });
     offers.push({ v, p: genPilot(ri(1, 2e9), sp) }); }
   M.yard = { sp, offers, free: M.shop.favor || 0 }; M.heir = null; saveMeta(); return M.yard;
@@ -3235,7 +3382,9 @@ function presetFor(ch){ if (!M.unl.workshop || !M.useLoadout) return null; let p
 
 /* ---- a run ends: rewards, unlocks, lineage. A win waits for the stay-or-retire choice ---- */
 function lineageRec(status, heir){ const r = RUN; return { n: M.life, name: r.pilot.name, serial: r.pilot.serial, pseed: r.pilot.seed, sp: r.pilot.sp, veh: r.veh.name, ch: r.veh.ch, rank: r.veh.rank,
-  stars: r.vet !== undefined && M.vets[r.vet] ? M.vets[r.vet].stars : 0, time: Math.round(G.t), kills: G.kills, cause: status === 'fallen' ? (G.cause || 'the horde') : '', status, heir: heir || null, runs: (r.vetRuns || 0) + 1, world: WORLD, at: Date.now() }; }
+  stars: r.vet !== undefined && M.vets[r.vet] ? M.vets[r.vet].stars : 0, time: Math.round(G.t), kills: G.kills, cause: status === 'fallen' ? (G.cause || 'the horde') : '', status, heir: heir || null, runs: (r.vetRuns || 0) + 1, world: WORLD, at: Date.now(), car: carRec() }; }
+/* the machine as it was at the end: its look and every part on the grid, enough to draw it again in the lineage */
+function carRec(){ try { const v = RUN.veh; return { v: { seed: v.seed, sp: v.sp, ch: v.ch, rank: v.rank, t: v.t, quirks: v.quirks, name: v.name }, mods: VEH.mods.filter(m => m.placed !== false && m.x >= 0).map(m => ({ key: m.key, x: m.x, y: m.y, cells: m.cells, id: m.id })) }; } catch (e){ return null; } }
 function endRun(win){
   if (RUN.stress) return { stress: true };
   const t = G.t, st = VEH.st;
@@ -3367,7 +3516,7 @@ function cityGlow(x0, y0, x1, y1, k){ const win = [[], [], []], GL = OVL.glow;
       if (o.neon){ const [nx, nw, ci] = o.neon, fy = o.y + o.hh - o.hgt, gx = o.x + nx; X.globalAlpha = .4 * k; X.drawImage(GL['pcg'[ci]], gx - nw, fy - 8 - nw * .5, nw * 2, nw); X.globalAlpha = k; X.fillStyle = NEONC[ci]; X.fillRect(gx - nw / 2 + 2, fy - 10, nw - 4, 4); } } });
   X.globalAlpha = k; win.forEach((a, ci) => { if (!a.length) return; X.fillStyle = WINC[ci]; X.beginPath(); for (let i = 0; i < a.length; i += 2) X.rect(a[i], a[i + 1], 7, 6); X.fill(); }); X.globalAlpha = 1; }
 /* streets: sidewalks, asphalt, lane marks between the crossings and zebra crossings, all at fixed world positions */
-function drawStreets(x0, y0, x1, y1){ const n = sstep(.05, .85, G.D), gx0 = Math.ceil((x0 - 110) / CHUNK), gx1 = Math.floor((x1 + 110) / CHUNK), gy0 = Math.ceil((y0 - 110) / CHUNK), gy1 = Math.floor((y1 + 110) / CHUNK);
+function drawStreets(x0, y0, x1, y1){ if (WORLD === 'ship'){ drawShipHalls(x0, y0, x1, y1); return; } const n = sstep(.05, .85, G.D), gx0 = Math.ceil((x0 - 110) / CHUNK), gx1 = Math.floor((x1 + 110) / CHUNK), gy0 = Math.ceil((y0 - 110) / CHUNK), gy1 = Math.floor((y1 + 110) / CHUNK);
   const V = (w, col) => { X.fillStyle = col; for (let g = gx0; g <= gx1; g++){ const q = w(g); X.fillRect(g * CHUNK - q, y0 - 10, q * 2, y1 - y0 + 20); } }, H = (w, col) => { X.fillStyle = col; for (let g = gy0; g <= gy1; g++){ const q = w(g); X.fillRect(x0 - 10, g * CHUNK - q, x1 - x0 + 20, q * 2); } };
   for (const [a, night] of [[1, 0], [n, 1]]){ if (a < .02) continue; X.globalAlpha = a;
     const sh = WORLD === 'ship', sw = sh ? (night ? '#0c1018' : '#9096a6') : night ? '#162a2e' : '#e0c2ae', cb = sh ? (night ? '#3a2408' : '#e0a030') : night ? '#05121a' : '#a0707a', as = sh ? (night ? '#05070c' : '#3a3e4c') : night ? '#0a181c' : '#6e5466';
@@ -3450,7 +3599,10 @@ function render(now){
       X.fillStyle = '#f1e4ff'; X.strokeStyle = C.INK; X.lineWidth = 3; X.beginPath(); X.moveTo(0, -17); X.bezierCurveTo(11, -17, 14, 2, 13, 7); X.bezierCurveTo(12, 15, 6, 18, 0, 18); X.bezierCurveTo(-6, 18, -12, 15, -13, 7); X.bezierCurveTo(-14, 2, -11, -17, 0, -17); X.fill(); X.stroke();
       X.fillStyle = C.VIOL; for (const [ex, ey, er] of [[-4, -6, 3], [5, 1, 2.4], [-3, 8, 2], [4, -11, 1.6]]){ X.beginPath(); X.arc(ex, ey, er, 0, TAU); X.fill(); } X.restore(); continue; }
     const s = SPR.crate[k.kind]; X.fillStyle = D > .5 ? 'rgba(255,240,180,.1)' : 'rgba(255,227,106,.22)'; X.beginPath(); X.moveTo(k.x - 12, k.y); X.lineTo(k.x - 30, k.y - 240); X.lineTo(k.x + 30, k.y - 240); X.lineTo(k.x + 12, k.y); X.fill();
-    X.drawImage(s.c, k.x - s.ax, k.y - s.ay + b, s.w, s.h); }
+    X.drawImage(s.c, k.x - s.ax, k.y - s.ay + b, s.w, s.h);
+    const bl = Math.sin(k.t * 5) > 0; X.fillStyle = bl ? s.seam : 'rgba(42,16,51,.6)'; X.beginPath(); X.arc(k.x + 16, k.y - 32 + b, 2.6, 0, TAU); X.fill();
+    for (let q = 0; q < 2; q++){ const ph = (k.t * .7 + q * .5) % 1, a = Math.sin(ph * Math.PI); if (a < .05) continue; const sx = k.x + (q ? 19 : -21), sy = k.y - 22 + b - ph * 8, r = 2 + a * 3.5;
+      X.fillStyle = `rgba(255,244,224,${a})`; X.beginPath(); X.moveTo(sx, sy - r); X.lineTo(sx + r * .3, sy - r * .3); X.lineTo(sx + r, sy); X.lineTo(sx + r * .3, sy + r * .3); X.lineTo(sx, sy + r); X.lineTo(sx - r * .3, sy + r * .3); X.lineTo(sx - r, sy); X.lineTo(sx - r * .3, sy - r * .3); X.fill(); } }
   // the horde, sorted into rows by y
   const nb = Math.min(4096, Math.ceil((y1 - y0 + 400) / 12)); BKT.fill(-1, 0, nb); let vis = 0, ne = 0;
   for (let i = 0; i < E.top; i++){ if (!E.on[i]) continue; const x = E.x[i], y = E.y[i]; if (x < x0 - 90 || x > x1 + 90 || y < y0 - 40 || y > y1 + 220) continue;
@@ -3749,14 +3901,38 @@ function shapeCanvas(m, cv){ const r = cv.getBoundingClientRect(), d = DPR, c = 
   drawModule(c, m, cs, (r.width - w * cs) / 2, (r.height - h * cs) / 2, { at: [0, 0], ghost: true }); }
 function modTags(m){ const d = MOD[m.key], t = []; if (fitTxt(m.key)) t.push(fitTxt(m.key)); if (m.key === 'battery') t.push(`+${CELLPG[m.rar]} MW GRID · HEAVY`); else if (m.key === 'cpu') t.push(`+${CPUTF[m.rar]} TF CPU · FRAGILE`); else if (d.vuln) t.push('FRAGILE'); if (d.front) t.push('FRONT EDGE'); if (d.rear) t.push('REAR EDGE');
   if (d.kind === 'weapon'){ const owned = [...VEH.mods, ...VEH.stash].some(o => MOD[o.key].wpn === d.wpn); t.unshift(owned ? '+1 MOUNT' : 'NEW WEAPON'); } return t.join(' · '); }
+/* the crate is a slot machine: three reels roll through parts and stop one by one on what you are offered, then the scrap window lands on its tier */
+const PIMG = {};
+function modImg(m){ const S = 96, cv = document.createElement('canvas'); cv.width = cv.height = S; const c = cv.getContext('2d'), w = Math.max(...m.cells.map(q => q[0])) + 1, h = Math.max(...m.cells.map(q => q[1])) + 1, cs = Math.min(30, (S - 10) / Math.max(w, h));
+  drawModule(c, m, cs, (S - w * cs) / 2, (S - h * cs) / 2, { at: [0, 0], ghost: true }); return cv.toDataURL(); }
+const partImg = k => PIMG[k] || (PIMG[k] = modImg(newMod(k, 0)));
+let SLOT = null;
 function renderCrate(){
-  const o = G.offer, R = RAR[o.rar], left = G.rarBag.items, cnt = [0, 1, 2].map(r => left.filter(v => v === r).length);
-  $('#scr-crate').innerHTML = `<div class="pan"><h2 class="ttl grad">${o.kind === 'boss' ? "COLOSSUS HOARD" : o.kind === 'elite' ? 'ELITE CRATE' : 'SUPPLY CRATE'}</h2>
+  const o = G.offer, R = RAR[o.rar], spin = !o.paid, pool = Object.keys(MOD).filter(modUnlocked), sc = o.scrap || { t: 0, amt: 0 };
+  const strip = i => { const ks = []; for (let k = 0, n = 10 + i * 4; k < n; k++) ks.push(partImg(pool[Math.floor(rnd() * pool.length)])); ks.push(modImg(o.mods[i])); return ks.map(s => `<img src="${s}" alt="">`).join(''); };
+  $('#scr-crate').innerHTML = `<div class="pan slotm ${o.kind}"><div class="bulbs">${'<i></i>'.repeat(15)}</div><h2 class="ttl grad">${o.kind === 'boss' ? "COLOSSUS HOARD" : o.kind === 'elite' ? 'ELITE CRATE' : 'SUPPLY CRATE'}</h2>
     <p class="sub" style="color:${R.col}">${R.name} · TAKE ONE</p>
-    <div class="cards">${o.mods.map((m, i) => { const d = MOD[m.key]; return `<button class="card" data-i="${i}" style="--c:${R.col}"><span class="key k">${i + 1}</span><canvas data-i="${i}"></canvas><h3>${d.name}</h3><div class="tg"><b>${R.name}</b>${d.kind.toUpperCase()}</div><p>${d.desc}</p><div class="fl">${modTags(m)}</div></button>`; }).join('')}</div>
-    <div class="row"><button class="btn" id="cr-skip"><span>SKIP · +XP <span class="key">ESC</span></span></button></div></div>`;
-  const el = $('#scr-crate'); el.querySelectorAll('.card').forEach(b => b.onclick = () => takeMod(+b.dataset.i)); el.querySelectorAll('canvas').forEach(cv => shapeCanvas(o.mods[+cv.dataset.i], cv)); $('#cr-skip').onclick = skipCrate;
+    <div class="jack ${spin ? 'spin' : 't' + sc.t}" id="jack"><span class="jl">${spin ? 'SCRAP' : CTIER[sc.t].n}</span><span class="jn" id="jn">⚙ ${spin ? '··' : '+' + sc.amt}</span></div>
+    <div class="cards">${o.mods.map((m, i) => { const d = MOD[m.key]; return `<button class="card${spin ? ' spin' : ''}" data-i="${i}" style="--c:${R.col}"><span class="key k">${i + 1}</span><div class="rw"><canvas data-i="${i}"></canvas>${spin ? `<div class="strip" id="rs${i}">${strip(i)}</div>` : ''}</div><h3>${d.name}</h3><div class="tg"><b>${R.name}</b>${d.kind.toUpperCase()}</div><p>${d.desc}</p><div class="fl">${modTags(m)}</div></button>`; }).join('')}</div>
+    <div class="row cr-row${spin ? ' spin' : ''}"><button class="btn" id="cr-skip"><span>SKIP · +XP <span class="key">ESC</span></span></button>${spin ? `<p class="hint cr-hint">${TOUCH ? 'TAP' : 'ANY KEY'} · STOP THE REELS</p>` : ''}</div></div>`;
+  const el = $('#scr-crate'); el.querySelectorAll('.card').forEach(b => b.onclick = e => { e.stopPropagation(); if (SLOT) slotPay(); else takeMod(+b.dataset.i); }); el.querySelectorAll('canvas').forEach(cv => shapeCanvas(o.mods[+cv.dataset.i], cv));
+  $('#cr-skip').onclick = e => { e.stopPropagation(); if (SLOT) slotPay(); else skipCrate(); }; el.onclick = () => { if (SLOT) slotPay(); };
+  if (spin) slotStart();
 }
+function slotStart(){ const o = G.offer; if (SLOT) slotClear(); SLOT = { ids: [], iv: 0 };
+  requestAnimationFrame(() => requestAnimationFrame(() => { for (let i = 0; i < 3; i++){ const s = $('#rs' + i); if (!s) continue; const h = s.parentElement.clientHeight;
+    s.style.transition = `transform ${.95 + i * .4}s cubic-bezier(.2,.62,.28,1.04)`; s.style.transform = `translateY(${-(s.children.length - 1) * h}px)`; } }));
+  for (let i = 0; i < 3; i++) SLOT.ids.push(setTimeout(() => slotStop(i), 950 + i * 400));
+  SLOT.ids.push(setTimeout(slotPay, 950 + 3 * 400 + 200));
+  SLOT.iv = setInterval(() => { AU.reel(); const jn = $('#jn'); if (jn && !o.paid) jn.textContent = '⚙ ' + Math.floor(rnd() * 90 + 1); }, 75); }
+function slotClear(){ if (!SLOT) return; SLOT.ids.forEach(clearTimeout); clearInterval(SLOT.iv); SLOT = null; }
+function slotStop(i){ const c = $(`#scr-crate .card[data-i="${i}"]`); if (!c || !c.classList.contains('spin')) return; c.classList.remove('spin'); c.classList.add('hit'); AU.reelStop(i); }
+/* the scrap lands: it goes straight into the run's scrap. Stopping early pays the same */
+function slotPay(){ const o = G.offer; slotClear(); if (!o || o.paid) return; o.paid = 1; for (let i = 0; i < 3; i++) slotStop(i);
+  const s = o.scrap; if (s){ G.scrapF += s.amt; G.scrap = Math.floor(G.scrapF + 1e-6); const j = $('#jack');
+    if (j){ j.className = 'jack t' + s.t; j.querySelector('.jl').textContent = CTIER[s.t].n + (s.t === 3 ? '!' : ''); j.querySelector('.jn').textContent = '⚙ +' + s.amt; }
+    if (s.t === 3) AU.levelup(); else AU.coin(s.t >= 2 ? 20 : s.t ? 5 : 1); }
+  const r = $('#scr-crate .cr-row'); if (r) r.classList.remove('spin'); const hn = $('#scr-crate .cr-hint'); if (hn) hn.remove(); }
 /* the reveal: the two weapons slide together, flash, and the super weapon rises out of it */
 function openEvo(id){ const V = EVO[id], A = WPN[V.a], B = WPN[V.b]; G.state = 'evo'; G.evoId = id; AU.evo(); showScreen('crate');
   $('#scr-crate').innerHTML = `<div class="pan evo" style="--ec:${V.col}"><h2 class="ttl grad">UPGRADE AVAILABLE</h2><p class="sub" style="color:${V.col}">SUPER WEAPON</p>
@@ -3769,13 +3945,14 @@ function fuseEvo(){ if (G.state !== 'evo') return; const id = G.evoId, V = EVO[i
   AU.levelup(); resumePlay(); banner(V.name, V.col); boomFx(PL.x, PL.y, 120); RINGS.push({ x: PL.x, y: PL.y, max: 260, t: 0, col: '255,244,224' }); burst(PL.x, PL.y, 30, 7, 320); shake(6);
   query(PL.x, PL.y, 220, (i, d2) => { const d = Math.sqrt(d2) || 1; E.kx[i] += (E.x[i] - PL.x) / d * 420; E.ky[i] += (E.y[i] - PL.y) / d * 420; }); }
 function skipEvo(){ if (G.state !== 'evo') return; G.evoMiss = 1; G.state = 'crate'; G.offer = crateOffer('supply'); renderCrate(); }
-function takeMod(i){ const m = G.offer.mods[i]; if (!m) return; AU.click(); M.bp[m.key] = 1; BD.held = m; BD.grab = [0, 0]; openGarage(); }
-function skipCrate(){ gainXp(8 * (G.offer.rar + 1)); resumePlay(); }
+function takeMod(i){ slotPay(); const m = G.offer.mods[i]; if (!m) return; AU.click(); M.bp[m.key] = 1; BD.held = m; BD.grab = [0, 0]; openGarage(); }
+function skipCrate(){ slotPay(); gainXp(8 * (G.offer.rar + 1)); resumePlay(); }
 
 /* ---- garage (shared drawing with the workshop) ---- */
 const BD = { cs: 56, ox: 0, oy: 0, hover: null, grab: [0, 0], msg: '', start: null, back: 'play', held: null, mode: 'run' };
 function openGarage(){
   if (!['crate', 'levelup', 'play', 'roadshop'].includes(G.state)) return; // a new part, a level-up weapon, the stash or a roadside workshop
+  $('#scr-ws').innerHTML = '';   // the workshop holds the same ids (canvas#bdc): a leftover copy would swallow the garage
   BD.mode = 'run'; BD.back = 'play'; BD.sel = null; G.state = 'build'; AU.pauseDuck(true); BD.start = { ...VEH.st }; BD.msg = '';
   $('#scr-build').innerHTML = `<div class="pan" style="width:min(1240px,100%)"><h2 class="ttl grad" style="font-size:clamp(34px,5vw,56px)">GARAGE</h2>
     <p class="sub">BOLT IT ON · MIND GRID AND CPU · IT IS WELDED WHEN YOU DRIVE ON</p>
@@ -4038,7 +4215,7 @@ function gameOver(win, slow){
   const statsHtml = `<div class="stats">${[['SURVIVED', fmtTime(G.t)], ['LEVEL', PL.lvl], ['KILLS', fmtNum(G.kills)], ['CRATES', G.crates], ['COLOSSI', G.colossi], ['BEST', fmtTime(M.best.time)]].map(([a, b]) => `<div><small>${a}</small><span class="big">${b}</span></div>`).join('')}</div>`;
   const unl = r => r.newly && r.newly.length ? `<div class="unlk">${r.newly.map(a => `<div><b>UNLOCKED · ${a.name}</b>${a.rtxt}</div>`).join('')}</div>` : '';
   const rewards = r => `<div class="row" style="margin-top:14px"><span class="cur"><i>⚙</i> +${fmtNum(r.scrap)} SCRAP</span>${r.eggs ? `<span class="cur eg">${icon('egg', C.VIOL, 15)} +${r.eggs} BROOD EGG${r.eggs > 1 ? 'S' : ''}</span>` : ''}${r.pxp && prest(r.psp).lv < PREST.max ? `<span class="cur">+${r.pxp} ${SPECIES[r.psp].name.slice(0, -1)} PRESTIGE</span>` : ''}</div>`;
-  const buttons = `<div class="row" style="margin-top:18px"><button class="btn on" id="ov-m"><span>BACK TO THE HUB <span class="key">ENTER</span></span></button><button class="btn" id="ov-a"><span>SCRAPYARD <span class="key">Y</span></span></button></div>`;
+  const buttons = `<div class="row" style="margin-top:18px"><button class="btn on" id="ov-m"><span>BACK TO THE MENU <span class="key">ENTER</span></span></button><button class="btn" id="ov-a"><span>SCRAPYARD <span class="key">Y</span></span></button></div>`;
   const bind = () => { $('#ov-a').onclick = () => openYard(); $('#ov-m').onclick = openHub; };
   if (res.stress){ el.innerHTML = `<div class="pan" style="width:min(760px,100%);text-align:center"><h2 class="ttl grad">STRESS TEST OVER</h2>${statsHtml}${buttons}</div>`; bind(); showScreen('over'); return; }
   if (!win){
@@ -4131,7 +4308,7 @@ function onKey(e){
     case 'play': if (k === 'escape' || k === 'p') pauseGame(); else if (k === 'g' && VEH.stash.length) openGarage(); break;
     case 'levelup': if (k === '1' || k === '2' || k === '3') pickCard(+k - 1); else if (k === 'r') reroll(); else if (k === 'b' && G.banish && M.unl.banish){ G.banMode = !G.banMode; renderLevelUp(); } break;
     case 'evo': if (k === 'enter' || k === ' ') fuseEvo(); else if (k === 'escape') skipEvo(); break;
-    case 'crate': if (k === '1' || k === '2' || k === '3') takeMod(+k - 1); else if (k === 'escape') skipCrate(); break;
+    case 'crate': if (SLOT){ slotPay(); break; } if (k === '1' || k === '2' || k === '3') takeMod(+k - 1); else if (k === 'escape') skipCrate(); break;
     case 'build': if (k === 'r') rotateHeld(); else if (k === 'x' || k === 'delete' || k === 'backspace') scrapHeld(); else if (k === 'enter' || k === 'escape') closeGarage(); break;
     case 'pause': if (k === 'escape' || k === 'p') resumeFromPause(); break;
     case 'over': if ((k === 'enter' || k === 'escape') && $('#ov-m')) openHub(); else if (k === 'y' && $('#ov-a')) openYard(); break;
@@ -4145,11 +4322,12 @@ CV.addEventListener('pointermove', e => { if (IN.joy !== e.pointerId) return; le
 const joyEnd = e => { if (IN.joy === e.pointerId){ IN.joy = null; IN.jx = IN.jy = 0; } };
 CV.addEventListener('pointerup', joyEnd); CV.addEventListener('pointercancel', joyEnd);
 /* ===== HUB: main menu, scrapyard, upgrades, unlocks, lineage, workshop ===== */
-const curs = () => `<span class="cur"><i>⚙</i> ${fmtNum(M.scrap)} SCRAP</span>${M.eggs || Object.values(M.prest).some(P => P.lv) ? `<span class="cur eg">${icon('egg', C.VIOL, 15)} ${M.eggs}</span>` : ''}`;
-const backBtn = (id, to = 'HUB') => `<button class="btn sm" id="${id}"><span>◀ ${to} <span class="key">ESC</span></span></button>`;
+const curs = () => `<button class="cur cur-s" title="Upgrades"><i>⚙</i> ${fmtNum(M.scrap)} SCRAP</button>${M.eggs || Object.values(M.prest).some(P => P.lv) ? `<span class="cur eg">${icon('egg', C.VIOL, 15)} ${M.eggs}</span>` : ''}`;
+const backBtn = (id, to = 'MENU') => `<button class="btn on bk" id="${id}"><span>◀ ${to === 'MENU' ? 'BACK TO THE MENU' : to} <span class="key">ESC</span></span></button>`;
 let hubSel = 0;
 const HUBL = () => [['PLAY', WDEF[curWorld()].name, () => openWorlds()], ['UPGRADES', `${fmtNum(M.scrap)} ⚙`, () => openShop()], ['UNLOCKS', `${ACH.filter(a => M.ach[a.id]).length}/${ACH.length}`, () => openUnl()],
   ['LINEAGE', `${M.life} PILOT${M.life === 1 ? '' : 'S'}`, () => openLin()], ['WORKSHOP', M.unl.workshop ? `${workshopCredits()} CREDITS` : '🔒 GET EXTRACTED', () => openWs()], ['OPTIONS', 'SOUND · SAVE', () => openOptions('hub')], ['HOW TO PLAY', '', () => openHelp('hub')], ['ABOUT', 'WHO MADE THIS', () => openAbout()]];
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.cur-s'); if (b && HUBST.has(G.state) && G.state !== 'shop'){ AU.init(); AU.click(); openShop(); } });
 function openHub(){ G.pwB = 0; G.tow = null; AU.muffle(20000, .5); G.state = 'hub'; hudShow(false); AU.setIntensity(0); warn(false); document.body.classList.remove('night'); renderHub(); showScreen('hub'); }
 function renderHub(){
   const L = HUBL(), next = ACH.find(a => !M.ach[a.id]);
@@ -4266,7 +4444,7 @@ function openAbout(){ G.state = 'about'; const el = $('#scr-about');
   $('#ab-back').onclick = openHub; showScreen('about'); }
 function openDev(){ G.state = 'dev'; renderDev(); showScreen('dev'); }
 function renderDev(){ const d = DEV(), el = $('#scr-dev'), tg = (on, t, a) => `<button class="btn sm ${on ? 'on' : ''}" data-t="${a}"><span>${t}</span></button>`;
-  el.innerHTML = `<div class="hub"><div class="hdr"><h2 class="grad">DEVELOPER</h2><p>CHEATS. THEY CHANGE YOUR SAVE.</p><span class="sp"></span>${curs()}<button class="btn sm" id="d-back"><span>◀ OPTIONS <span class="key">ESC</span></span></button></div>
+  el.innerHTML = `<div class="hub"><div class="hdr"><h2 class="grad">DEVELOPER</h2><p>CHEATS. THEY CHANGE YOUR SAVE.</p><span class="sp"></span>${curs()}${backBtn('d-back', 'OPTIONS')}</div>
     ${DEVA.map(([h, L], gi) => `<div class="sec">${h}</div><div class="row" style="justify-content:flex-start;flex-wrap:wrap">${L.map(([t], i) => `<button class="btn sm" data-a="${gi}.${i}"><span>${t}</span></button>`).join('')}</div>`).join('')}
     <div class="sec">EVERY RUN</div>
     <div class="row" style="justify-content:flex-start;flex-wrap:wrap">${tg(d.god, d.god ? 'GOD MODE: ON' : 'GOD MODE: OFF', 'god')}</div>
@@ -4320,15 +4498,17 @@ function openLinP(i, newly){ const r = M.lineage[i]; if (!r){ openLin(); return;
       ${r.at ? `<small>${new Date(r.at).toLocaleDateString()}</small>` : ''}
       <small style="color:${fell ? '#ff8a8a' : C.MINT}">${fell ? 'FELL · ' + esc(r.cause) : 'RETIRED' + (r.heir ? ' · heirloom ' + esc(r.heir) : '')}</small>
       <p class="epi">“${ep}”</p>
+      <div class="lp-car"><canvas id="lp-car"></canvas><small>${fell ? 'THE MACHINE THEY FELL IN' : 'THE MACHINE THEY RETIRED'} · ${esc(r.veh)}</small></div>
       ${fell ? (r.resp ? '<div class="resp lit">🕯 YOU PAID YOUR RESPECT</div>' : '<button class="resp" id="lp-f">PRESS TO PAY RESPECT TO THE FALLEN PILOT</button>') : ''}
       ${newly && newly.length ? `<div class="unlk">${newly.map(a => `<div><b>UNLOCKED · ${a.name}</b>${a.rtxt}</div>`).join('')}</div>` : ''}
     </div></div></div>`;
-  $('#lp-back').onclick = () => { AU.click(); openLin(); }; if ($('#lp-f')) $('#lp-f').onclick = () => payRespect(i); showScreen('lin'); }
+  $('#lp-back').onclick = () => { AU.click(); openLin(); }; if ($('#lp-f')) $('#lp-f').onclick = () => payRespect(i); showScreen('lin');
+  const cv = $('#lp-car'); if (cv && CHASSIS[r.ch]){ try { const car = r.car && r.car.v && CHASSIS[r.car.v.ch] ? r.car : { v: genVehicle(r.pseed || 1, r.sp, r.rank, { ch: r.ch }), mods: [] }; drawVehicleCard(cv, car.v, { mods: car.mods }); } catch (e){ cv.parentElement.remove(); } } else if (cv) cv.parentElement.remove(); }
 function payRespect(i){ const r = M.lineage[i]; if (!r || r.resp || r.status === 'retired') return; r.resp = 1; M.respect = (M.respect || 0) + 1; const nw = checkAch(); saveMeta(); AU.respect(); openLinP(i, nw); }
 
 /* ---- workshop: build a loadout per chassis, paid with credits ---- */
 let WS_CH = 'buggy';
-function openWs(){ G.state = 'ws'; BD.mode = 'ws'; BD.held = null; BD.msg = ''; const el = $('#scr-ws');
+function openWs(){ G.state = 'ws'; BD.mode = 'ws'; BD.held = null; BD.msg = ''; const el = $('#scr-ws'); $('#scr-build').innerHTML = '';
   if (!M.unl.workshop){ el.innerHTML = `<div class="hub"><div class="hdr"><h2 class="grad">WORKSHOP</h2><span class="sp"></span>${backBtn('w-back')}</div><div class="pn" style="padding:18px;max-width:560px">🔒 <b>LOCKED.</b> Get extracted once to open the workshop. Here you pre-load parts onto each chassis before a run, paid with workshop credits.</div></div>`;
     $('#w-back').onclick = openHub; showScreen('ws'); return; }
   const chs = SP_KEYS.filter(sp => M.species[sp]).flatMap(sp => SPECIES[sp].chassis); if (!chs.includes(WS_CH)) WS_CH = chs[0];
@@ -4382,7 +4562,7 @@ function boot(){
   requestAnimationFrame(frame);
 }
 window.HFT = { getChunk, roadHy, roadDist, terrainAt, OBS: () => OBS, biomeAt, mudAt, heightAt, slopeAt, hRaw, cam };
-window.HF = { openEnding, endSkip, riftUpdate, get EN(){ return EN; }, kitFor, VATS: () => VATS, vatHurt, vatsArea, FIT, fitWhy, finderSt, openLinP, payRespect, openWorlds, endRun, showScreen, openGarage, setWorld, getChunk, W: () => WORLD, OBSL: () => OBS, cpt, worldOpen, curWorld, WORLDS, obsHit, DRIVE, dWt, PA, DN: () => DN, makeOffer, cardInfo, pickR, STATC, TIRE, PR, ETYPE, spawnPoint, damagePlayer, shellCells, ARM, plateMax, canPlace, SCRAPV, dropScrap, SCRAP: () => SCRAP, DRUMS: () => DRUMS, migrateMarks, TJ, applyCard, hurtEnemy, inputDir, inputTick, yardOdds, prestUp, openOptions, gameOver, keyCar, RUTS: () => RUTS, TRAIL: () => TRAIL, G, PL, E, VEH, GM, OPT, M, AU, IN, BD, RUN: () => RUN, CRATES: () => CRATES, LG, newRun, step, spawnEnemy, vehCompute, bakeVehicle, openGarage, closeGarage, openCrate, openLevelUp, pickCard, takeMod, bdClick, rotateHeld,
+window.HF = { fairPick, crateScrap, slotPay, CTIER, get SLOT(){ return SLOT; }, carRec, openEnding, endSkip, riftUpdate, get EN(){ return EN; }, kitFor, VATS: () => VATS, vatHurt, vatsArea, FIT, fitWhy, finderSt, openLinP, payRespect, openWorlds, endRun, showScreen, openGarage, setWorld, getChunk, W: () => WORLD, OBSL: () => OBS, cpt, worldOpen, curWorld, WORLDS, obsHit, DRIVE, dWt, PA, DN: () => DN, makeOffer, cardInfo, pickR, STATC, TIRE, PR, ETYPE, spawnPoint, damagePlayer, shellCells, ARM, plateMax, canPlace, SCRAPV, dropScrap, SCRAP: () => SCRAP, DRUMS: () => DRUMS, migrateMarks, TJ, applyCard, hurtEnemy, inputDir, inputTick, yardOdds, prestUp, openOptions, gameOver, keyCar, RUTS: () => RUTS, TRAIL: () => TRAIL, G, PL, E, VEH, GM, OPT, M, AU, IN, BD, RUN: () => RUN, CRATES: () => CRATES, LG, newRun, step, spawnEnemy, vehCompute, bakeVehicle, openGarage, closeGarage, openCrate, openLevelUp, pickCard, takeMod, bdClick, rotateHeld,
   render, resize, crateOffer, makeOffer, MOD, placeMod, liftMod, canPlace, newMod, gainXp, damagePlayer, pauseGame, openHub, openYard, openShop, openUnl, openLin, openWs, startFromYard, startVet, genVehicle, genPilot,
   rollYard, setupVehicle, autoPlace, skipCrate, openWorlds, renderLevelUp, endRun, prestigeStay, prestigeRetire, checkAch, saveMeta, resetMeta, metaFx, lightBuild, canSee, litAt, CHASSIS, SPECIES, ETYPE, buySpecies, buyShop, wsClick, gameOver, resumePlay,
   get FPS(){ return FPS; }, get RS(){ return RS; }, get ZOOM(){ return ZOOM; }, spawnOverseer, get OV(){ return OV; }, get EB(){ return EB; }, TH, bdDraw, openDev, openEvo, fuseEvo, evoReady, EVO };

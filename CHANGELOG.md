@@ -2,6 +2,40 @@
 
 All notable changes to HORDEFALL. Play the latest version at https://drenog256.github.io/hordefall-play/
 
+## 0.10.0 (2026-12-07)
+
+### Crates are slot machines
+- Opening a crate spins three reels through parts and gadgets. They stop one by one on what you are offered, and a scrap window lands on what the crate pays: SCRAP, NICE, BIG or JACKPOT. Tap or press any key to stop the reels at once (it pays the same).
+- Scrap now comes from the crate itself, in tiers drawn from a **shuffle bag of 20 crates** kept in your save: 11 small, 5 nice, 3 big and 1 jackpot, in random order. No long dry runs, and a jackpot comes about once every 20 crates. Elite crates pay at least NICE, colossus hoards at least BIG. World, Scrap Finder, heat and modifiers multiply it.
+- Crates in the world are new: strapped cargo cases with a lit seam, a lock plate, a blinking beacon and a glint.
+
+### Fairer scrapyard
+- Machine ranks are rolled with **fair dice**: every rank builds up credit at its own odds, and the roll favours the ranks that are owed. The odds stay exactly as shown, but the streaks are gone: at the base odds the longest wait for a Rare drops from about 90 scrapyards to about 19, and the longest run of Junk from 19 to 5.
+
+### Seedship Ω-7, rebuilt
+- The corridors are ship corridors now: bulkhead walls with pipes, hazard trim, steel deck plates, grated junctions with turning vent fans and guide lights that run down the middle (and glow in the blackout).
+- New decks: **cryo pods** with sleepers inside (some empty, some broken), **spore gardens** with glowing beds and decks **the flesh has taken**, with growths that stare back. The deeper you go, the more the Spill creeps over the floor.
+- The vats in a row are joined by glowing feed pipes.
+
+### Music
+- The world themes are slower and sadder: Aeolian minor without the bright chords, half-time drums and a choir by day. The boss theme stays as it was.
+
+### Menu
+- "Hub" is now the **menu**. Every screen has a big **BACK TO THE MENU** button, and a finished run offers BACK TO THE MENU first.
+- The scrap counter is smaller, and tapping it opens the upgrades.
+
+### Lineage
+- A pilot's profile shows the machine they fell (or retired) in, with every part as it was at the end.
+
+### The end
+- Someone left a greeting on the rock in the bay, and the credits have grown.
+
+### Icons
+- The app icon and the favicon say HORDEFALL, like VATBORN's.
+
+### Fixes
+- After opening the workshop (for example with cheats), the garage in a run showed no grid until a reload, so crate parts could not be placed. The workshop's hidden copy of the grid got in the way; it no longer does.
+
 ## 0.9.0 (2026-12-06)
 
 ### Fitting, after EVE Online
